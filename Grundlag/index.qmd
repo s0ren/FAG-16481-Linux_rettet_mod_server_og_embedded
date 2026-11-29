@@ -1,0 +1,12 @@
+---
+title: "Grundlag"
+date: 2026-11-29
+listing:
+  contents:
+    - "*.qmd"
+  type: table
+  fields: [title, subtitle, date]
+  sort: "title"
+---
+
+Det grundlæggende fra tidligere fag og forløb. Brug siderne som opslag, når du skal genopfriske noget.

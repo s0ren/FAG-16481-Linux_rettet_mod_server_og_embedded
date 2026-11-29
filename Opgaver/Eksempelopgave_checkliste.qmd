@@ -1,0 +1,11 @@
+---
+title: "Checkliste: Projektopgave, eksempel"
+subtitle: "Spørgsmål som indgår i bedømmelsen"
+date: 2026-11-29
+draft: true
+format: {html: default, typst: default}
+---
+
+Hører til [Projektopgave, eksempel](Eksempelopgave.qmd).
+
+{{< include _checkliste_eksempelopgave.qmd >}}

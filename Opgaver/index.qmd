@@ -1,0 +1,15 @@
+---
+title: "Opgaver"
+date: 2026-11-29
+listing:
+  contents:
+    - "*.qmd"
+    - "*/index.qmd"
+    # Checklister er egne sider, men står under deres opgave
+    - "!*_checkliste.qmd"
+  type: table
+  fields: [title, subtitle, date]
+  sort: "title"
+---
+
+Øvelser og projektopgaver i forløbet. Hver opgave kan også hentes som PDF fra opgavens side.

@@ -1,0 +1,52 @@
+---
+title: "Eksempel (slides)"
+subtitle: "Skabelon: kopier filen og omdøb den"
+date: 2026-11-29
+draft: true
+toc: false
+format:
+  revealjs:
+    width: 1280
+    height: 720
+    smaller: true
+    margin: 0.05          # revealjs: luft om sliden som brøkdel; overskriver PDF-margin fra _quarto.yml
+    slide-number: true
+    preview-links: false
+---
+
+## {background-color="black"}
+
+<!--
+Et bevidst tomt, sort slide (pause før start). Kommentarer før den første overskrift
+giver ellers et tomt slide.
+Hver slide: én idé, højst ca. 8 punkter eller 15 linjer kode. Link til siden for hele teksten.
+Tjek højden efter render: python3 _scripts/slide_hoejde.py output/Slides/<navn>.html
+-->
+
+# Første kapitel {background-color="#cfe8f7"}
+
+## En slide med tekst og billede {background-color="#cfe8f7"}
+
+:::: {.columns}
+::: {.column width="60%"}
+- Teksten står til venstre
+- Billedet står til højre, i sin egen kolonne
+- Billeder ligger i `Slides/images/`
+:::
+::: {.column width="40%"}
+::: {.billede-mangler}
+Billede til højre
+:::
+:::
+::::
+
+::: notes
+Talenoter: vises kun i præsentationsvisningen (tasten S).
+:::
+
+# Andet kapitel {background-color="#f3dfa2"}
+
+## Næste slide {background-color="#f3dfa2"}
+
+- Hvert kapitel (`#`) og dets slides (`##`) har samme baggrundsfarve
+- Lys blå `#cfe8f7`, lys okkergul `#f3dfa2`, lyserød `#f8d3dc`

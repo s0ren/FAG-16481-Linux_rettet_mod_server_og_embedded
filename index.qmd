@@ -1,0 +1,22 @@
+---
+title: "{{< var fag.nummer >}} {{< var fag.titel >}}"
+date: 2026-11-29
+---
+
+<!-- FAG: forsiden. Kort intro til faget og forløbet, det udstyr og de værktøjer, der bruges, og ugeplanen. -->
+
+Her er faget ***{{< var fag.titel >}}***.
+
+Skriv to-tre afsnit om, hvad faget handler om, hvad eleverne skal kunne bagefter, og hvordan forløbet hænger sammen med tidligere fag.
+
+## Værktøjer
+
+Hvilke programmer, sprog og eventuelt hardware bruger vi? Link til siderne i Grundlag.
+
+## Forløb
+
+#### Uge 1
+
+| Mandag | Tirsdag | Onsdag | Torsdag | Fredag |
+|--------|---------|--------|---------|--------|
+|        |         |        |         |        |

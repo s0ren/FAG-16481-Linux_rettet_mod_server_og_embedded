@@ -1,0 +1,41 @@
+---
+title: "Om sitet"
+date: 2026-11-29
+---
+
+Sitet samler undervisningsmaterialet til faget **{{< var fag.nummer >}} {{< var fag.titel >}}** på {{< var fag.uddannelse >}}.
+
+## Sådan bruger du sitet
+
+Siderne findes i menuen i venstre side. De er delt op sådan:
+
+Forside
+: Introduktion til forløbet, de værktøjer vi bruger, og **ugeplanen**. Start her, når du skal finde ud af, hvad der sker i dag.
+
+Grundlag
+: Det, du skal kunne fra tidligere fag og forløb. Brug siderne som opslag, når du skal genopfriske noget.
+
+Emner
+: Fagets stof: forklaringer, eksempler og øvelser.
+
+Opgaver
+: Øvelser og projektopgaver, som vi arbejder med undervejs i forløbet, med tilhørende checklister.
+
+Slides
+: Præsentationer fra undervisningen. Hver præsentation hører til en side eller en opgave, som har hele teksten.
+
+Læringsmål
+: Fagets officielle mål, og hvilke sider der arbejder med dem.
+
+Referencer
+: Links til dokumentation og opslagsværker.
+
+Du kan søge i alle sider med søgefeltet øverst. Nogle sider kan også hentes som PDF via linket i højre side.
+
+## Om sitet
+
+Sitet er lavet af {{< meta author >}}, {{< meta affiliations.1.name >}}.
+
+Det er bygget med [Quarto](https://quarto.org){lang="en"}, og kildeteksten ligger på GitHub: [{{< var site.github >}}]({{< var site.github >}}). Sitet udgives på [{{< var site.url >}}]({{< var site.url >}}).
+
+Indholdet bliver løbende opdateret, og hvert forløb har sin egen udgave. Finder du en fejl, et dødt link eller noget, der er svært at forstå, så sig det til din lærer eller opret et *issue* på GitHub.

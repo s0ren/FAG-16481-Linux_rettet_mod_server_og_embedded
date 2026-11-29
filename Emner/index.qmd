@@ -1,0 +1,12 @@
+---
+title: "Emner"
+date: 2026-11-29
+listing:
+  contents:
+    - "*.qmd"
+  type: table
+  fields: [title, subtitle, date]
+  sort: "title"
+---
+
+Fagets stof: forklaringer, eksempler og øvelser, ét emne pr. side.

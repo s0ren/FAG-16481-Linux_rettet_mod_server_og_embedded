@@ -1,0 +1,28 @@
+---
+title: "Læringsmål"
+date: 2026-11-29
+listing:
+  id: dækning
+  # Oversigtssider og de selvstændige checklister har ingen målpinde
+  contents:
+    - "Grundlag/*.qmd"
+    - "Emner/*.qmd"
+    - "Opgaver/**/*.qmd"
+    - "!**/index.qmd"
+    - "!Opgaver/*_checkliste.qmd"
+  type: table
+  fields: [title, maalpinde]
+  field-display-names:
+    maalpinde: "Målpinde"
+  sort: "title"
+  filter-ui: false
+---
+
+{{< include _fagbeskrivelse/fagbeskrivelse.md >}}
+
+## Hvilke sider dækker hvilke målpinde
+
+Tabellen viser de sider, der har angivet målpinde (feltet `maalpinde` øverst i siden).
+
+::: {#dækning}
+:::

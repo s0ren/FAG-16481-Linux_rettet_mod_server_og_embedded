@@ -1,0 +1,6 @@
+---
+title: "Referencer"
+date: 2026-11-29
+---
+
+Links til dokumentation, referencemanualer og opslagsværker, som siderne bygger på.

@@ -1,0 +1,12 @@
+<!-- Bedømmelseskriterier for Eksempelopgave.
+     Inkluderes i Eksempelopgave.qmd og Eksempelopgave_checkliste.qmd. Ret kun her. -->
+
+-   [ ] Løsningen
+    -   [ ] Arkitektur
+    -   [ ] Teknologier
+-   [ ] Programmering
+    -   [ ] overskuelig kode
+    -   [ ] kommentarer, der forklarer hvorfor
+-   [ ] Dokumentation
+    -   [ ] hvordan systemet sættes op og startes
+-   [ ] Præsentation
