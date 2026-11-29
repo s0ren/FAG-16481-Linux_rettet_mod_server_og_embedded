@@ -1,28 +1,30 @@
 # Fagregler
 
-FAG: the subject's own rules for teaching pages. The skill (SKILL.md) reads this file; fill it in for the subject.
-Keep it short and concrete: what an example must look like, and where facts are checked.
+The subject's own rules for teaching pages (16481 Linux rettet mod server og embedded). The skill (SKILL.md) reads this file.
 
 ## Language and tools
 
-- Language and version: <fx Python 3.12, C# 12 / .NET 8>
-- Editor or IDE the students use: <fx VS Code>
-- Libraries or frameworks, with pinned versions: <…>
+- Systems: Ubuntu (server and desktop) and Raspberry Pi OS. <!-- TJEK: hvilke versioner? fx Ubuntu 24.04 LTS og Raspberry Pi OS (Bookworm) -->
+- Shell: bash. Scripting: bash and Python 3. Other languages (e.g. C#) only where the teacher asks.
+- Students work in a terminal: on their own Linux machine or VM, over SSH to a server, or on a Raspberry Pi.
 
 ## What an example looks like
 
-- Files the student creates, and where: <fx `main.py` i en ny mappe; et nyt konsolprojekt med `dotnet new console`>
-- How it is run: <fx `python main.py`, `dotnet run`>
-- Code style: <fx navngivning, kommentarer på dansk, ingen globale variabler>
+- Commands the student types: a `bash` code block with one command per line and no prompt, so it can be copied. Show the output in a separate block (`text`) when it matters.
+- Commands that need root use `sudo` and say why.
+- Scripts: a file with a shebang (`#!/usr/bin/env bash` or `#!/usr/bin/env python3`), made executable with `chmod +x`, and a code block with `filename=`.
+- Say where a command or file differs between Ubuntu and Raspberry Pi OS.
+- Never put real passwords, keys or IP addresses of the school's machines on the pages; use placeholders like `<brugernavn>` and documentation addresses (`192.0.2.x`).
 
-## Hardware or standard setup (if any)
+## Hardware or standard setup
 
-- <Ingen, eller en fast opstilling, som eksemplerne bruger, med link til siden i Grundlag/>
+- Raspberry Pi for embedded Linux. <!-- TJEK: model og standardopstilling, hvis der er en -->
 
 ## Where facts are checked
 
-- <Officiel dokumentation, fx docs.python.org, learn.microsoft.com>
+- The man pages (<https://man7.org/linux/man-pages/>, and `man <kommando>`), the GNU Bash manual, the Python documentation (<https://docs.python.org/3/>), Ubuntu's documentation (<https://documentation.ubuntu.com/>) and the Raspberry Pi documentation (<https://www.raspberrypi.com/documentation/>).
 
 ## How examples are tested
 
-- <Køres i devcontaineren / kompileres i et demo-repo (navn) / afprøves af læreren>
+- Bash and Python examples that need neither root nor hardware can be run in the dev container (Ubuntu 22.04); say so in the IKKE AFPRØVET comment when they have been.
+- Everything else (services, packages, networking, Raspberry Pi) is tested by the teacher.

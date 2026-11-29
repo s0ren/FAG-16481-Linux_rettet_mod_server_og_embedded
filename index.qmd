@@ -3,15 +3,16 @@ title: "{{< var fag.nummer >}} {{< var fag.titel >}}"
 date: 2026-11-29
 ---
 
-<!-- FAG: forsiden. Kort intro til faget og forløbet, det udstyr og de værktøjer, der bruges, og ugeplanen. -->
-
 Her er faget ***{{< var fag.titel >}}***.
 
-Skriv to-tre afsnit om, hvad faget handler om, hvad eleverne skal kunne bagefter, og hvordan forløbet hænger sammen med tidligere fag.
+<!-- Udkast: skriv introen færdig. -->
+
+Faget handler om Linux: at arbejde i en shell, at forstå hvordan et Linux-system er bygget op, og at programmere og drifte løsninger på Linux-servere og på embedded Linux som Raspberry Pi. Til sidst bygger og dokumenterer du selv en Linux-baseret løsning ud fra en case.
 
 ## Værktøjer
 
-Hvilke programmer, sprog og eventuelt hardware bruger vi? Link til siderne i Grundlag.
+- Ubuntu (server og desktop) og Raspberry Pi OS
+- bash og Python, evt. C#
 
 ## Forløb
 
