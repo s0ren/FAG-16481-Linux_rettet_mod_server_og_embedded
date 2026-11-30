@@ -33,4 +33,4 @@ The official målpinde are in `_fagbeskrivelse/fagbeskrivelse.md`. There are 10.
 
 ## Course runs
 
-No course-run branch yet; the site is on `main`. Create the first run's branch (e.g. `Januar_2027`) from `main`.
+- `November_2026`: the first run, branched from `main`. The current run.
