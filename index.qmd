@@ -11,7 +11,7 @@ Faget handler om Linux: at arbejde i en shell, at forstå hvordan et Linux-syste
 
 ## Værktøjer
 
-- Ubuntu (server og desktop) og Raspberry Pi OS
+- Raspberry Pi 4 med Raspberry Pi OS Lite
 - bash og Python, evt. C#
 
 ## Forløb
