@@ -4,7 +4,8 @@ The subject's own rules for teaching pages (16481 Linux rettet mod server og emb
 
 ## Language and tools
 
-- Systems: Ubuntu (server and desktop) and Raspberry Pi OS. <!-- TJEK: hvilke versioner? fx Ubuntu 24.04 LTS og Raspberry Pi OS (Bookworm) -->
+- Systems: Ubuntu (server and desktop) and Raspberry Pi OS Lite. <!-- TJEK: hvilken Ubuntu-version? fx 24.04 LTS -->
+- Raspberry Pi OS: always the latest Raspberry Pi OS Lite (64-bit), which changes over time. Installation instructions tell the student to choose the latest Lite version, not a named one. Each page that depends on the OS says which version it was written and tested for (Debian release name and Raspberry Pi OS release date), e.g. in a callout near the top: "Siden er lavet til Raspberry Pi OS Lite (<udgave>, <dato>)". Look up the current version when writing the page; don't guess it.
 - Shell: bash. Scripting: bash and Python 3. Other languages (e.g. C#) only where the teacher asks.
 - Students work in a terminal: on their own Linux machine or VM, over SSH to a server, or on a Raspberry Pi.
 
@@ -18,7 +19,10 @@ The subject's own rules for teaching pages (16481 Linux rettet mod server og emb
 
 ## Hardware or standard setup
 
-- Raspberry Pi for embedded Linux. <!-- TJEK: model og standardopstilling, hvis der er en -->
+- The school has a class set of Raspberry Pi 4. Write for the Pi 4; mention other models only where it matters.
+- No fixed setup: each student installs everything from scratch, starting with flashing Raspberry Pi OS Lite to the SD card. Pages must not assume anything is preinstalled or configured beyond what earlier pages have covered.
+- The Pi has no desktop (Lite), so the student works over SSH or on an attached screen and keyboard.
+- The Pi must use a specific school WiFi network. Never put its name or password on the pages: use placeholders (`<skolens-wifi>`, `<wifi-adgangskode>`) and say the teacher hands them out.
 
 ## Where facts are checked
 

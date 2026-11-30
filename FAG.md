@@ -27,7 +27,7 @@ The official målpinde are in `_fagbeskrivelse/fagbeskrivelse.md`. There are 10.
 
 ## Subject conventions
 
-- Linux: Ubuntu (server and desktop) and Raspberry Pi OS. Say which one an example is for when they differ.
+- Linux: Ubuntu (server and desktop) and Raspberry Pi OS Lite on a class set of Raspberry Pi 4, installed from scratch by each student. Say which one an example is for when they differ.
 - Languages: bash and Python, possibly C# and others. Code rules for teaching pages: `.claude/skills/undervisningsside/fagregler.md`
 - The template's example assignment (`Opgaver/Eksempelopgave*.qmd`) and slides (`Slides/eksempel_slides.qmd`) are still here; delete them when the first real ones exist.
 
