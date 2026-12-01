@@ -25,7 +25,7 @@ TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
 Firmaets kunde har fået bygget et board, der skal aflæse temperatur og luftfugtighed og vise dem på et display. Boardet er ikke klar endnu, så du udvikler og tester softwaren på en Raspberry Pi med en Sense HAT. I denne øvelse gør du Pi'en klar: du skriver operativsystemet ud på SD-kortet, logger ind over netværket og forbinder VS Code til den.
 
 ::: {.callout-note}
-Siden er lavet til Raspberry Pi OS Lite (64-bit), Debian 13 "Trixie", udgivet 1. december 2026.
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
 :::
 
 ## Formål

@@ -1,0 +1,328 @@
+---
+title: "Signaler og pæn nedlukning"
+subtitle: "Fang SIGTERM og SIGINT, og ryd op, før programmet slutter"
+date: 2026-12-01
+maalpinde: [7, 8, 9]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. uden_handler.py og paen_nedlukning.py kræver hverken root eller hardware og kan køres i dev containeren. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør kill -l i bash på Pi'en, og se, at de første to linjer i output svarer til blokken på siden.
+2. Kør uden_handler.py, stop den med Ctrl+C, og se KeyboardInterrupt-tracebacken og echo $? = 130.
+3. Kør uden_handler.py igen, stop den med kill <PID> fra en anden terminal, og se, at bash skriver "Terminated" og echo $? = 143.
+4. Kør paen_nedlukning.py, stop den både med Ctrl+C og med kill <PID>, og se, at output svarer til siden, og at echo $? = 0.
+5. Kør paen_nedlukning.py og stop den med kill -9 <PID>: "Rydder op" må ikke blive skrevet, og bash skriver "Killed".
+6. Byg Sense HAT-stykket ind i et lille testprogram på en Pi med Sense HAT, og se, at displayet slukker ved Ctrl+C og ved kill, men ikke ved kill -9.
+7. TJEK: at Emner/eksekverbare_scripts.qmd og Emner/systemd.qmd findes med præcis de filnavne, når workflowet er færdigt. Ellers skal de to links laves om til almindelig tekst.
+8. TJEK: at systemctl stop giver "Fik SIGTERM" og "Rydder op" i journalctl -u <navn>, når programmet kører som service med Environment=PYTHONUNBUFFERED=1, og at tællerlinjerne kommer løbende (testes sammen med emnesiden om systemd).
+9. BILLEDE: to terminaler side om side, hvor den ene kører paen_nedlukning.py og den anden sender kill.
+10. BILLEDE: Sense HAT'en med slukket display efter pæn nedlukning (gerne før/efter).
+11. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+
+Når du trykker Ctrl+C i terminalen, eller når systemd stopper en service, får programmet besked om at stoppe. Den besked er et *signal*. Gør programmet ingenting, dør det med det samme, midt i det, det var i gang med, og LED-displayet på Sense HAT'en bliver ved med at lyse. Et program, der fanger signalet, kan i stedet rydde op og lukke *pænt* ned ([graceful shutdown]{lang="en"}). Det er krav 3.2 i [Opgave 3](../Opgaver/Opgave_3_Service.qmd).
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
+:::
+
+## Formål
+
+- Du kan forklare, hvad et signal er, og finde signalerne med `kill -l` og `man 7 signal`.
+- Du kan forklare forskellen på SIGINT, SIGTERM og SIGKILL.
+- Du kan sende et signal til et program med Ctrl+C og med `kill`.
+- Du kan skrive et Python-program, der fanger SIGTERM og SIGINT, rydder op og afslutter.
+- Du ved, hvilket signal systemd sender, når en service stoppes.
+
+## Målpinde
+
+Siden arbejder med målpind 7, 8 og 9 (se [Læringsmål](../laeringsmaal.qmd)): signaler er en del af programmeringsmodellen i Linux (7), samme teknik bruges, når en service stoppes på en server, og når et embedded program skal slukke sin hardware (8), og du slår signalerne op i man-siderne (9).
+
+## Forudsætninger
+
+- Du kan logge ind på din Raspberry Pi med SSH og skrive og køre et Python-script (se [Øvelse 1](../Oevelser/Oevelse_1_Opsaetning.qmd) og [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd)).
+- Du kan åbne to terminaler (to SSH-forbindelser) til Pi'en på samme tid. Den ene kører programmet, den anden sender signaler.
+- Shebang-linjer og `chmod +x` er forklaret på [Eksekverbare scripts](eksekverbare_scripts.qmd).
+<!-- TJEK: at Emner/eksekverbare_scripts.qmd findes; ellers skal linket blive til almindelig tekst. -->
+
+## Hvad er et signal?
+
+Et signal er en lille besked, som kernen leverer til en proces. Det vigtigste i beskeden er et nummer, f.eks. 15, og hvert nummer har et navn, f.eks. `SIGTERM`. Signaler kan komme fra kernen selv, fra terminalen (når du trykker Ctrl+C) eller fra et andet program (`kill`, systemd).
+
+Når en proces får et signal, sker der en af tre ting:
+
+1. **Standardhandlingen** ([default action]{lang="en"}). For de fleste signaler er det at afslutte processen.
+2. Processen har sagt, at den vil **ignorere** signalet.
+3. Processen har installeret en **handler**: en funktion, der bliver kaldt, når signalet kommer. Det er den, du skriver for at lukke pænt ned.
+
+Undtagelsen er SIGKILL og SIGSTOP. Man-siden siger: "The signals SIGKILL and SIGSTOP cannot be caught, blocked, or ignored." Et program kan altså ikke rydde op efter SIGKILL.
+
+### Find signalerne
+
+Alle signaler og deres standardhandlinger står i man-siden `signal` i sektion 7 (oversigter):
+
+```bash
+man 7 signal
+```
+
+Shellens indbyggede `kill` kan liste navne og numre:
+
+```bash
+kill -l
+```
+
+Output begynder sådan her (resten er udeladt):
+
+```text
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+```
+
+`kill -l` kan også oversætte et tal til et navn, f.eks. `kill -l 15`.
+
+### De signaler, du skal kende
+
+Numrene gælder for Raspberry Pi (ARM) og almindelige pc'er (x86). På enkelte andre arkitekturer har nogle signaler andre numre, så brug navnene i din kode.
+
+| Signal | Nr. | Standard | Hvem sender det typisk |
+|---|---|---|---|
+| `SIGHUP` | 1 | afslut | terminalen lukkes, f.eks. når SSH-forbindelsen ryger |
+| `SIGINT` | 2 | afslut | du trykker Ctrl+C i terminalen |
+| `SIGQUIT` | 3 | afslut og lav core dump | du trykker Ctrl+\\ |
+| `SIGKILL` | 9 | afslut (kan ikke fanges) | `kill -9`, eller systemd, når programmet ikke stopper i tide |
+| `SIGTERM` | 15 | afslut | `kill` uden andre valg, og systemd ved `systemctl stop` |
+| `SIGTSTP` | 20 | stop (pause) | du trykker Ctrl+Z |
+
+Forskellen på de tre vigtigste:
+
+- **SIGINT** betyder "brugeren vil afbryde". Det kommer fra tastaturet.
+- **SIGTERM** betyder "vær venlig at afslutte". Det er det høflige signal fra et andet program, og det er her, du rydder op.
+- **SIGKILL** er ikke en besked til programmet. Kernen fjerner processen med det samme, uden at programmet får noget at vide. Brug det kun, når et program ikke reagerer på SIGTERM.
+
+### Send et signal
+
+Ctrl+C i terminalen sender SIGINT til det program, der kører i forgrunden.
+
+Fra en anden terminal bruger du `kill` med programmets proces-id (PID):
+
+```bash
+kill <PID>
+kill -s INT <PID>
+kill -9 <PID>
+```
+
+- `kill <PID>` sender SIGTERM. Det er standard, når du ikke angiver et signal.
+- `kill -s INT <PID>` sender SIGINT, ligesom Ctrl+C.
+- `kill -9 <PID>` sender SIGKILL. `kill -KILL <PID>` gør det samme og er lettere at læse.
+
+Navnet `kill` er misvisende: kommandoen sender et signal, og det er signalet, der afgør, om programmet dør. Du kan finde et programs PID med `pgrep -f <navn>` eller `ps aux`. Eksemplerne nedenfor skriver selv deres PID, når de starter.
+
+En almindelig bruger kan kun sende signaler til sine egne processer. Til andres processer, f.eks. en service, der kører som root, skal du bruge `sudo`.
+
+### Hvordan ser man, at et program blev dræbt af et signal?
+
+Når et program bliver afsluttet af et signal med nummer *n*, sætter bash afslutningskoden `$?` til 128 + *n*. Efter SIGTERM (15) er den altså 143, og efter SIGINT (2) er den 130. `kill -l 143` skriver navnet på signalet (`TERM`).
+
+## Signaler i Python
+
+Python har modulet `signal` i standardbiblioteket. Med det installerer du en handler:
+
+```python
+signal.signal(signal.SIGTERM, min_handler)
+```
+
+- Første argument er signalet, andet er funktionen, der skal kaldes. Funktionen returnerer den handler, der var der før.
+- Handleren kaldes med to argumenter: signalets nummer og den aktuelle [stack frame]{lang="en"}. Du behøver sjældent den sidste, men funktionen skal tage imod begge: `def min_handler(signum, frame):`.
+- I stedet for en funktion kan du give `signal.SIG_IGN` (ignorer signalet) eller `signal.SIG_DFL` (brug standardhandlingen).
+- `signal.Signals(signum).name` giver navnet, f.eks. `"SIGTERM"`, så du kan skrive det i loggen.
+
+Det skal du vide om, hvordan Python håndterer signaler:
+
+- **Python fanger allerede SIGINT.** Standard er, at Ctrl+C bliver til undtagelsen `KeyboardInterrupt`. SIGTERM har ingen handler i Python, så her bruges Linux' standardhandling: processen dør, uden at din kode får at vide det. Derfor skal du selv fange SIGTERM.
+- **Handleren kører i hovedtråden** og først mellem to Python-instruktioner. Et langt kald, der kører i C (f.eks. en stor regex-søgning), bliver ikke afbrudt.
+- **`time.sleep()` sover færdig.** Hvis signalet kommer under `time.sleep(5)`, og handleren ikke rejser en undtagelse, sover Python videre i resten af tiden, før løkken ser, at den skal stoppe. Brug derfor korte pauser i hovedløkken. Det samme gælder `show_message()` på Sense HAT'en: teksten ruller færdig, før løkken stopper.
+- **Hold handleren lille.** Lad den sætte en variabel, og lad hovedløkken gøre resten. Så sker oprydningen ét sted, uanset hvilket signal der kom.
+
+## Eksempel: et program uden handler
+
+Start med at se, hvad der sker, når du ikke gør noget. Opret `uden_handler.py`:
+
+```{.python filename="uden_handler.py"}
+#!/usr/bin/env python3
+"""Tæller op hvert sekund og fanger ingen signaler."""
+import os
+import time
+
+PAUSE = 1.0  # sekunder mellem hver optælling
+
+
+def main():
+    print(f"Kører med PID {os.getpid()}")
+    taeller = 0
+    while True:
+        taeller += 1
+        print(taeller)
+        time.sleep(PAUSE)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```bash
+chmod +x uden_handler.py
+./uden_handler.py
+```
+
+Tryk Ctrl+C efter et par sekunder. Python skriver en `KeyboardInterrupt`-traceback, og programmet slutter. Kør det igen, og send SIGTERM fra en anden terminal med `kill <PID>`. Nu slutter programmet uden en eneste linje fra Python, og bash skriver blot:
+
+```text
+Terminated
+```
+
+Kør `echo $?` lige bagefter i den første terminal. Du får 143 (128 + 15).
+
+## Eksempel: pæn nedlukning
+
+Denne udgave fanger både SIGTERM og SIGINT, stopper løkken og rydder op:
+
+```{.python filename="paen_nedlukning.py"}
+#!/usr/bin/env python3
+"""Tæller op hvert sekund og lukker pænt ned ved SIGTERM eller SIGINT."""
+import os
+import signal
+import sys
+import time
+
+PAUSE = 0.5  # sekunder mellem hver optælling; kort, så nedlukningen ikke venter længe
+STOP_SIGNALER = (signal.SIGTERM, signal.SIGINT)
+
+# Sættes af handleren. None betyder: intet stopsignal endnu.
+modtaget_signal = None
+
+
+def stop_handler(signum, frame):
+    # Handleren gør så lidt som muligt: den husker signalet, og hovedløkken stopper selv.
+    global modtaget_signal
+    modtaget_signal = signum
+
+
+def ryd_op():
+    # Her lukker et rigtigt program filer, forbindelser og hardware.
+    print("Rydder op")
+
+
+def main():
+    for sig in STOP_SIGNALER:
+        signal.signal(sig, stop_handler)
+
+    print(f"Kører med PID {os.getpid()}")
+    taeller = 0
+    try:
+        while modtaget_signal is None:
+            taeller += 1
+            print(taeller)
+            time.sleep(PAUSE)
+        print(f"Fik {signal.Signals(modtaget_signal).name}, lukker ned")
+    finally:
+        # finally kører også, hvis løkken stopper med en fejl, så oprydningen sker altid.
+        ryd_op()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+```bash
+chmod +x paen_nedlukning.py
+./paen_nedlukning.py
+```
+
+Stop programmet med `kill <PID>` fra den anden terminal. Output slutter med:
+
+```text
+Fik SIGTERM, lukker ned
+Rydder op
+```
+
+`echo $?` giver nu 0: programmet sluttede selv og normalt. Prøv det samme med Ctrl+C, som giver `Fik SIGINT, lukker ned`, og uden traceback. Terminalen viser `^C`, når du trykker.
+
+Prøv til sidst `kill -9 <PID>`. Programmet forsvinder, bash skriver `Killed`, og "Rydder op" bliver aldrig skrevet: SIGKILL kan ikke fanges.
+
+::: {.billede-mangler}
+To terminaler side om side: til venstre kører `paen_nedlukning.py` og slutter med "Fik SIGTERM, lukker ned" og "Rydder op", til højre er `kill <PID>` skrevet. Se lignende billeder: [man 7 signal](https://man7.org/linux/man-pages/man7/signal.7.html).
+:::
+
+## Eksempel: sluk Sense HAT'ens display
+
+I Opgave 3 er oprydningen at slukke LED-matrixen. `clear()` uden argumenter sætter alle LED'er til farven `(0, 0, 0)`, altså slukket. Det er det samme, du gjorde i [Opgave 2: clearHat](../Opgaver/Opgave_2_clearHat.qmd). I `paen_nedlukning.py` skal du kun tilføje importen, oprette `SenseHat`-objektet og skrive `ryd_op()` om:
+
+```python
+from sense_hat import SenseHat
+
+sense = SenseHat()
+
+
+def ryd_op():
+    # LED'erne beholder deres sidste farve, når programmet slutter, så de skal slukkes udtrykkeligt.
+    sense.clear()
+```
+
+Stykket kræver en Pi med Sense HAT og pakken `sense-hat` (se [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd)). Det kan ikke køres i dev containeren.
+
+::: {.billede-mangler}
+Sense HAT'en før og efter: først med tal eller tekst på displayet, så helt slukket efter `kill <PID>`. Se lignende billeder: [Sense HAT hos Raspberry Pi](https://www.raspberrypi.com/documentation/accessories/sense-hat.html).
+:::
+
+## Når systemd stopper en service
+
+<!-- TJEK: at Emner/systemd.qmd findes; ellers skal linket blive til almindelig tekst. -->
+Når din app kører som service (se [systemd](systemd.qmd)), og du skriver `sudo systemctl stop <navn>`, gør systemd som standard dette:
+
+1. Sender **SIGTERM** til alle processer i servicen. Det er standardværdien for `KillSignal=`, og `KillMode=control-group` (standard) betyder, at alle processer, servicen har startet, får signalet. Lige efter sender systemd også `SIGCONT`, så en proces, der er sat på pause, kan nå at reagere.
+2. **Venter.** Hvor længe står i `TimeoutStopSec=`. Standard er 90 sekunder (`DefaultTimeoutStopSec=`).
+3. Sender **SIGKILL** til de processer, der stadig kører.
+
+Din handler for SIGTERM er altså dét, der gør, at displayet bliver slukket, når servicen stoppes. Ryd hurtigt op: tager det mere end 90 sekunder, bliver programmet dræbt alligevel, og `systemctl stop` hænger imens.
+
+systemd regner det ikke som en fejl, hvis en service slutter med afslutningskode 0, eller hvis den dør af SIGHUP, SIGINT, SIGTERM eller SIGPIPE (gælder ikke `Type=oneshot`). Det, der skrives med `print`, havner i journalen og kan ses med `journalctl -u <navn>`. Men når Python ikke skriver til en terminal, samler det output i en buffer og skriver først, når bufferen er fuld, eller når programmet slutter. Så kommer tællerlinjerne ikke løbende i journalen, og efter SIGKILL er det, der stod i bufferen, tabt. Skriv `print(..., flush=True)`, eller sæt `Environment=PYTHONUNBUFFERED=1` i unit-filen, så linjerne kommer i journalen med det samme.
+
+<!-- TJEK: at "Fik SIGTERM, lukker ned" og "Rydder op" vises i journalctl -u <navn>, og at tællerlinjerne kommer løbende, når paen_nedlukning.py køres som service med Environment=PYTHONUNBUFFERED=1 og stoppes med systemctl stop. -->
+
+## Øvelser
+
+1. Kør `kill -l` og find numrene for SIGINT, SIGTERM og SIGKILL. Find derefter de samme tre signaler i `man 7 signal` (søg med `/` i `man`). Hvilken standardhandling har de? Skriv svarene ned.
+2. Kør `uden_handler.py`, og stop den først med Ctrl+C og så med `kill <PID>`. Skriv for hver gang ned, hvad der stod i terminalen, og hvad `echo $?` gav. Brug `kill -l` til at oversætte afslutningskoden til et signalnavn.
+3. Kør `paen_nedlukning.py`, og stop den med Ctrl+C, med `kill <PID>` og med `kill -9 <PID>`. I hvilke tilfælde blev "Rydder op" skrevet, og hvorfor ikke i det sidste?
+4. Sæt `PAUSE` til 10 sekunder, og send SIGTERM lige efter et tal er skrevet. Hvor længe går der, før programmet stopper? Forklar det ud fra, hvad der sker med `time.sleep()`, når et signal kommer.
+5. Byg Sense HAT-stykket ind i din app til [Opgave 3](../Opgaver/Opgave_3_Service.qmd), så displayet slukkes ved både SIGTERM og SIGINT. Vis læreren, at displayet slukker, når du stopper appen med Ctrl+C og med `kill`.
+6. *Ekstra:* Lad programmet fange SIGHUP og blot skrive "Fik SIGHUP, fortsætter" uden at stoppe. Send `kill -s HUP <PID>`. Mange servere bruger SIGHUP til at genindlæse deres konfiguration: find et eksempel med `man` eller på nettet, og skriv kort, hvad programmet gør, når det får SIGHUP.
+
+## Typiske fejl
+
+- **Kun SIGINT er fanget.** Programmet virker med Ctrl+C, men når systemd stopper servicen, dør det uden at rydde op, og displayet bliver ved med at lyse. Fang også SIGTERM, og test med `kill <PID>`.
+- **`TypeError: ... takes 0 positional arguments but 2 were given`:** handleren skal tage imod to argumenter, `signum` og `frame`, også selvom du ikke bruger dem.
+- **`signal.signal(signal.SIGTERM, stop_handler())`** med parenteser kalder funktionen med det samme. Python stopper med `TypeError: stop_handler() missing 2 required positional arguments`. Giv selve funktionen: `stop_handler` uden parenteser.
+- **Oprydningen sker ikke.** Tjek, at den ligger i `finally`, eller efter løkken, og at løkken faktisk ser på variablen, som handleren sætter.
+- **Programmet stopper langsomt.** En lang `time.sleep()` eller `show_message()` bliver gjort færdig, før løkken stopper. Brug korte pauser.
+- **`Operation not permitted` fra `kill`:** processen tilhører en anden bruger (f.eks. root, hvis servicen kører som root). Brug `sudo kill <PID>` eller hellere `sudo systemctl stop <navn>`.
+- **`kill -9` som første valg.** Så får programmet ingen chance for at rydde op. Send SIGTERM først.
+
+## Kilder
+
+- `signal(7)`, oversigt over signaler, numre og standardhandlinger: <https://man7.org/linux/man-pages/man7/signal.7.html>
+- `kill(1)`: <https://man7.org/linux/man-pages/man1/kill.1.html> (siden bruger bashs indbyggede `kill`, se bash-manualen nedenfor; valgmulighederne er lidt forskellige)
+- `kill(2)`, hvem må sende signaler til hvem: <https://man7.org/linux/man-pages/man2/kill.2.html>
+- `termios(3)`, hvilke taster der sender hvilke signaler: <https://man7.org/linux/man-pages/man3/termios.3.html>
+- GNU Bash-manualen, den indbyggede `kill`: <https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html>, og afslutningskoden 128 + *n*: <https://www.gnu.org/software/bash/manual/bash.html#Simple-Commands>
+- Python, modulet `signal`: <https://docs.python.org/3/library/signal.html>
+- Python, `time.sleep()` og signaler: <https://docs.python.org/3/library/time.html#time.sleep>
+- Python, buffering af `sys.stdout`: <https://docs.python.org/3/library/sys.html#sys.stdout>
+- systemd, `KillMode=`, `KillSignal=` og `SendSIGKILL=`: <https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html>
+- systemd, `SuccessExitStatus=` og `ExecStop=`: <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html>
+- systemd, `DefaultTimeoutStopSec=`: <https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html>
+- Sense HAT API, `clear()`: <https://sense-hat.readthedocs.io/en/latest/api/>

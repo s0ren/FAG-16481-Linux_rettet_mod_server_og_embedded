@@ -1,0 +1,414 @@
+---
+title: "Sense HAT i Python"
+subtitle: "LED-display, sensorer og joystick med biblioteket sense_hat"
+date: 2026-12-01
+maalpinde: [5, 7, 8, 9]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen og bibliotekets kildekode, men ikke kørt. De kræver en Sense HAT og kan ikke køres i dev containeren. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør pixels.py på en Pi 4 med Sense HAT og se den røde og blå pixel og derefter skakbrættet.
+2. Kør maal.py og se, at den skriver fire temperaturer og luftfugtigheden uden fejl.
+3. Kør cat /sys/class/thermal/thermal_zone0/type og /temp på Pi'en, og se, at det er CPU'ens zone (TJEK nedenfor).
+4. Kør kompensation.py og sammenlign den korrigerede temperatur med et termometer i lokalet.
+5. Kør joystick_log.py, tryk i alle fem retninger og hold en retning nede. Se, at der kommer pressed, held og released.
+6. Kør drej.py: midten skifter mellem T og F, de fire retninger drejer displayet. Ctrl+C slukker displayet.
+7. Kør kommandoerne med /sys/class/input og /dev/input, og se, at joysticket findes med navnet "Raspberry Pi Sense HAT Joystick".
+8. TJEK: hvilken version af python3-sense-hat Raspberry Pi OS Lite (trixie) installerer, og at API'et svarer til version 2.6.1 på GitHub.
+9. TJEK: at thermal_zone0 er CPU'en på en Pi 4 (type "cpu-thermal").
+10. TJEK: forklaringen på, hvorfor temperaturen er for høj (varme fra CPU'en og LED-displayet), har ingen officiel kilde. Se, om det passer: kør maal.py med slukket display og med hele displayet tændt hvidt.
+11. TJEK: FAKTOR = 1.5 i kompensation.py er et udbredt erfaringstal, ikke en officiel værdi. Find en værdi, der passer til klassens Pi'er og kabinetter.
+12. TJEK: at "HDMI-porten nedad" (dokumentationens beskrivelse af rotation 0) giver mening på en Pi 4 med Sense HAT, og hvilken vej displayet så vender i praksis.
+13. TJEK: at en almindelig bruger kan læse joysticket og skrive til displayet uden sudo (grupperne input og video).
+14. TJEK: om første måling efter start faktisk kan give 0.
+15. TJEK: skønnet "5–10 grader for høj" under Typiske fejl. Ret det til det, I måler.
+16. BILLEDE: Sense HAT'ens joystick tæt på.
+17. BILLEDE: drej.py med bogstavet T i to forskellige rotationer.
+18. BILLEDE: terminalen med output fra maal.py og kompensation.py.
+19. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+
+Sense HAT'en er et lille printkort med et LED-display på 8 × 8 lysdioder, et joystick og en række sensorer. I [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd) fik du tekst til at rulle hen over displayet. I [Opgave 3](../Opgaver/Opgave_3_Service.qmd) skal din app måle temperatur og luftfugtighed, vise dem på displayet og reagere på joysticket. Denne side gennemgår de dele af biblioteket `sense_hat`, du skal bruge til det, og forklarer, hvorfor temperaturen altid er for høj.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01) og biblioteket `sense_hat` version 2.6.1.
+:::
+<!-- TJEK: versionen 2.6.1 er den, der står i bibliotekets kildekode på GitHub (master); tjek med `apt policy python3-sense-hat`, hvilken version Raspberry Pi OS installerer. -->
+
+## Formål
+
+- Du kan tegne på LED-displayet med `clear`, `set_pixel`, `set_pixels`, `show_letter` og `show_message`.
+- Du kan aflæse temperatur, luftfugtighed og lufttryk.
+- Du kan forklare, hvorfor Sense HAT'ens temperatur er for høj, og korrigere den med CPU-temperaturen fra `/sys`.
+- Du kan læse joysticket med `wait_for_event` og `get_events` og dreje displayet med `set_rotation`.
+- Du kan slå funktioner op i bibliotekets API-dokumentation.
+
+## Målpinde
+
+Siden arbejder med målpind 5, 7, 8 og 9 (se [Læringsmål](../laeringsmaal.qmd)): du ser, hvordan kernen viser hardware som filer i `/sys` og `/dev` (5), bruger Linux' programmeringsmodel med enheder og hændelser (7) på en embedded Linux (8) og finder selv svar i dokumentationen (9).
+
+## Forudsætninger
+
+- [Øvelse 2: Sense HAT-biblioteket og displayet](../Oevelser/Oevelse_2_Sense_HAT.qmd): pakken `sense-hat` er installeret, Pi'en er genstartet, og `hej.py` virker. Installationen gentages ikke her.
+- Du kan skrive og køre et Python-program på Pi'en over SSH.
+
+## Sense HAT'en og biblioteket
+
+Alt går gennem ét objekt af klassen `SenseHat`:
+
+```python
+from sense_hat import SenseHat
+
+sense = SenseHat()
+```
+
+Når objektet bliver oprettet, finder biblioteket Sense HAT'ens display og joystick. Sidder Sense HAT'en ikke ordentligt, eller har du ikke genstartet efter installationen, får du en fejl allerede her (se [Typiske fejl](#typiske-fejl)).
+<!-- TJEK: at en almindelig bruger kan oprette SenseHat() og læse joysticket uden sudo (adgang til /dev/fb* og /dev/input via grupperne video og input). -->
+
+Biblioteket bruger britisk stavning: `colour`, ikke `color`. Farver angives som tre tal for rød, grøn og blå, hver fra 0 til 255, f.eks. `(255, 0, 0)` for rød. Du må bruge en tuple `( )` eller en liste `[ ]`.
+
+### LED-displayet
+
+| Funktion | Hvad den gør |
+|---|---|
+| `sense.clear()` | Slukker alle 64 LED'er. Med en farve, `sense.clear((0, 0, 255))`, farves hele displayet. |
+| `sense.set_pixel(x, y, farve)` | Sætter én LED. `x` og `y` går fra 0 til 7. |
+| `sense.set_pixels(liste)` | Sætter alle LED'er på én gang. Listen skal have præcis 64 farver, række for række. |
+| `sense.get_pixels()` | Giver en liste med de 64 farver, displayet viser nu. Farverne er afrundede, fordi displayet kun gemmer 16 bit pr. LED, så `(255, 0, 0)` kommer tilbage som `[248, 0, 0]`. |
+| `sense.show_letter("A")` | Viser ét tegn, der bliver stående. |
+| `sense.show_message("Hej")` | Ruller en tekst hen over displayet. |
+| `sense.low_light = True` | Dæmper lysstyrken. |
+
+`show_message` har tre valgfri parametre: `scroll_speed` (sekunder pr. trin, standard `0.1`), `text_colour` (standard hvid) og `back_colour` (standard sort, altså slukket). Funktionen *blokerer*: den vender først tilbage, når hele teksten er rullet forbi. Det betyder noget for joysticket, se [Joysticket mens teksten ruller](#joysticket-mens-teksten-ruller).
+
+Skrifttypen kender kun store og små bogstaver fra A til Z, tal og nogle tegn, bl.a. `%`, `.`, `-` og `:`. Andre tegn, f.eks. `°`, `æ`, `ø` og `å`, vises som et spørgsmålstegn. Skriv derfor `21.5C`, ikke `21.5°C`.
+
+### Sensorerne
+
+| Funktion | Giver |
+|---|---|
+| `sense.get_humidity()` | Relativ luftfugtighed i procent |
+| `sense.get_temperature()` | Temperatur i °C (samme som `get_temperature_from_humidity()`) |
+| `sense.get_temperature_from_humidity()` | Temperatur i °C, målt af fugtighedssensoren |
+| `sense.get_temperature_from_pressure()` | Temperatur i °C, målt af tryksensoren |
+| `sense.get_pressure()` | Lufttryk i millibar |
+
+Alle funktionerne giver et kommatal (`float`). Der er altså ikke én temperatursensor, men to sensorer, der begge måler temperatur som en del af deres arbejde. `get_temperature()` er bare et andet navn for `get_temperature_from_humidity()`.
+
+Hvis en måling ikke er gyldig, giver funktionerne `0` i stedet for en fejl. Får du `0` lige efter starten, så mål igen. Kan biblioteket slet ikke få kontakt med sensoren, får du derimod en fejl (se [Typiske fejl](#typiske-fejl)).
+<!-- TJEK: kildekoden returnerer 0, når sensoren melder ugyldig måling. Tjek, om det sker i praksis ved første måling. -->
+
+## Hvorfor temperaturen er for høj {#temperatur-for-hoej}
+
+Sense HAT'en sidder direkte oven på Pi'en, tæt på CPU'en. Varmen fra CPU'en stiger op i printkortet, så sensorerne måler deres egen omgivelse og ikke lokalets luft. Også LED-displayet varmer, når det lyser, så målingen afhænger af, hvad displayet viser. Resultatet er en temperatur, der typisk ligger flere grader over den rigtige, og jo hårdere Pi'en arbejder, jo mere.
+<!-- TJEK: forklaringen (varme fra CPU og LED-display) er udbredt, men står ikke i Raspberry Pis dokumentation. Afprøv den med slukket og fuldt tændt display. -->
+
+Du kan ikke fjerne varmen, men du kan *kompensere* for den. Ideen er: jo varmere CPU'en er i forhold til sensoren, jo mere har den varmet sensoren op. En udbredt formel er:
+
+$$
+T_\text{korrigeret} = T_\text{sensor} - \frac{T_\text{CPU} - T_\text{sensor}}{\text{FAKTOR}}
+$$
+
+`FAKTOR` er et erfaringstal, som du selv finder ved at sammenligne med et rigtigt termometer. Et udbredt startgæt er 1,5. Formlen er en tilnærmelse, ikke en præcis fysisk model, og den tager ikke højde for varmen fra LED-displayet.
+<!-- TJEK: FAKTOR 1,5 stammer fra udbredte eksempler på nettet, ikke fra officiel dokumentation. Vurdér, om eleverne skal finde den selv. -->
+
+### CPU-temperaturen ligger i en fil
+
+Linux-kernen viser hardware som filer. CPU-temperaturen ligger i *sysfs*, et filsystem under `/sys`, som kernen laver, mens systemet kører. Filerne findes ikke på SD-kortet; kernen skriver indholdet, hver gang du læser dem.
+
+```bash
+cat /sys/class/thermal/thermal_zone0/type
+cat /sys/class/thermal/thermal_zone0/temp
+```
+
+```text
+cpu-thermal
+48686
+```
+
+Den første fil fortæller, hvilken sensor zonen er. Den anden er temperaturen i *tusindedele grader* (millidegree Celsius, ifølge kernens dokumentation), så `48686` betyder 48,686 °C. I Python læser du filen som enhver anden tekstfil og dividerer med 1000.
+<!-- TJEK: at thermal_zone0 har typen "cpu-thermal" på en Pi 4 med Raspberry Pi OS Lite (trixie). Tallet i eksemplet er opfundet. -->
+
+## Joysticket
+
+Joysticket har fem retninger: op, ned, venstre, højre og tryk i midten. Hver gang der sker noget, laver biblioteket en *hændelse* ([event]{lang="en"}), et `InputEvent` med tre felter:
+
+| Felt | Indhold |
+|---|---|
+| `timestamp` | Tidspunktet i sekunder (kommatal) |
+| `direction` | `"up"`, `"down"`, `"left"`, `"right"` eller `"middle"` |
+| `action` | `"pressed"` (trykket ned), `"released"` (sluppet) eller `"held"` (holdes nede) |
+
+Ét tryk giver altså mindst to hændelser: `pressed` og `released`, og flere `held`, hvis du holder knappen nede. Vil du reagere én gang pr. tryk, så se kun på `pressed`. Biblioteket har konstanter til værdierne, f.eks. `ACTION_PRESSED` og `DIRECTION_MIDDLE`, som du importerer fra `sense_hat`.
+
+Der er to måder at læse hændelserne på:
+
+- `sense.stick.wait_for_event()` venter, til der kommer en hændelse, og giver den. Programmet står stille imens. Med `emptybuffer=True` smides gamle hændelser væk først (standard er `False`).
+- `sense.stick.get_events()` venter ikke. Den giver en liste med alle hændelser siden sidste kald, i den rækkefølge de skete. Er der ingen, får du en tom liste.
+
+Biblioteket kan også kalde en funktion for dig, f.eks. `sense.stick.direction_middle = min_funktion`. Det er beskrevet i API-dokumentationen; denne side bruger de to metoder ovenfor.
+
+::: {.billede-mangler}
+Sense HAT'ens joystick tæt på, så man kan se, hvor det sidder i forhold til LED-displayet. Se lignende billeder: [Sense HAT hos Raspberry Pi](https://www.raspberrypi.com/documentation/accessories/sense-hat.html).
+:::
+
+### Joysticket er en enhed i /dev/input
+
+Biblioteket gør ikke noget magisk. Kernens driver viser joysticket som en *inputenhed*, ligesom et tastatur, med en fil i `/dev/input/`. Biblioteket finder den rigtige fil ved at læse navnene i `/sys/class/input/`. Du kan gøre det samme:
+
+```bash
+ls /dev/input/
+cat /sys/class/input/event*/device/name
+```
+
+Én af linjerne er `Raspberry Pi Sense HAT Joystick`. Det er det navn, biblioteket leder efter.
+
+### Rotation
+
+`sense.set_rotation(grader)` drejer alt, hvad displayet viser: pixels, bogstaver og rullende tekst. Gyldige værdier er `0`, `90`, `180` og `270`; andre værdier giver en `ValueError`. Ifølge dokumentationen er `0` den stilling, hvor Pi'ens HDMI-port vender nedad. Som standard tegnes det, der står på displayet, igen i den nye retning (`redraw=True`).
+<!-- TJEK: hvordan "HDMI-porten nedad" passer på en Pi 4, som har to micro-HDMI-porte på langsiden. -->
+
+Joysticket drejer ikke med. `"up"` er altid den samme fysiske retning på printkortet, uanset hvordan displayet er drejet.
+
+## Eksempel: pixels
+
+```{.python filename="pixels.py"}
+#!/usr/bin/env python3
+"""Tegn enkelte pixels og derefter et skakbræt på Sense HAT'ens display."""
+import time
+
+from sense_hat import SenseHat
+
+ROED = (255, 0, 0)
+SORT = (0, 0, 0)
+PAUSE = 2  # sekunder mellem de to billeder
+
+
+def skakbraet():
+    # set_pixels vil have 64 farver i én liste: række 0 fra venstre mod højre, så række 1 osv.
+    return [ROED if (x + y) % 2 == 0 else SORT for y in range(8) for x in range(8)]
+
+
+def main():
+    sense = SenseHat()
+    sense.clear()
+    # Begge former virker; vælg den, der er lettest at læse
+    sense.set_pixel(0, 0, ROED)
+    sense.set_pixel(7, 7, 0, 0, 255)
+    time.sleep(PAUSE)
+    sense.set_pixels(skakbraet())
+    time.sleep(PAUSE)
+    sense.clear()  # efterlad ikke displayet tændt
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```bash
+chmod +x pixels.py
+./pixels.py
+```
+
+Gør det samme med de andre scripts på siden: `chmod +x <fil>.py` én gang, og kør dem med `./<fil>.py`.
+
+## Eksempel: mål temperatur og luftfugtighed
+
+```{.python filename="maal.py"}
+#!/usr/bin/env python3
+"""Skriv Sense HAT'ens målinger og CPU-temperaturen i terminalen."""
+from sense_hat import SenseHat
+
+# Kernen skriver CPU-temperaturen her i tusindedele grader
+CPU_TEMP_FIL = "/sys/class/thermal/thermal_zone0/temp"
+
+
+def cpu_temperatur():
+    with open(CPU_TEMP_FIL) as fil:
+        return int(fil.read()) / 1000
+
+
+def main():
+    sense = SenseHat()
+    print(f"Fra fugtighedssensoren: {sense.get_temperature_from_humidity():.1f} C")
+    print(f"Fra tryksensoren:       {sense.get_temperature_from_pressure():.1f} C")
+    print(f"CPU:                    {cpu_temperatur():.1f} C")
+    print(f"Luftfugtighed:          {sense.get_humidity():.1f} %")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+`:.1f` i f-strengen viser tallet med én decimal.
+
+## Eksempel: korrigeret temperatur på displayet
+
+```{.python filename="kompensation.py"}
+#!/usr/bin/env python3
+"""Vis Sense HAT'ens temperatur korrigeret for varmen fra CPU'en."""
+from sense_hat import SenseHat
+
+CPU_TEMP_FIL = "/sys/class/thermal/thermal_zone0/temp"
+# Erfaringstal: hvor meget CPU'en varmer sensoren. Justér mod et rigtigt termometer.
+FAKTOR = 1.5
+
+
+def cpu_temperatur():
+    with open(CPU_TEMP_FIL) as fil:
+        return int(fil.read()) / 1000
+
+
+def korrigeret_temperatur(sense):
+    sensor = sense.get_temperature()
+    cpu = cpu_temperatur()
+    # Jo større forskel mellem CPU og sensor, jo mere har CPU'en varmet sensoren op
+    return sensor - (cpu - sensor) / FAKTOR
+
+
+def main():
+    sense = SenseHat()
+    temperatur = korrigeret_temperatur(sense)
+    print(f"Korrigeret: {temperatur:.1f} C")
+    # Skrifttypen har ikke tegnet °, så der står bare C
+    sense.show_message(f"{temperatur:.1f}C", text_colour=(255, 128, 0))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+::: {.billede-mangler}
+Terminalen efter `./maal.py` og `./kompensation.py`, så man kan se forskellen mellem sensor, CPU og den korrigerede temperatur.
+:::
+
+## Eksempel: se joystickets hændelser
+
+```{.python filename="joystick_log.py"}
+#!/usr/bin/env python3
+"""Skriv hver joystick-hændelse i terminalen. Stop med Ctrl+C."""
+from sense_hat import SenseHat
+
+
+def main():
+    sense = SenseHat()
+    while True:
+        # Venter her, til der sker noget med joysticket
+        event = sense.stick.wait_for_event()
+        print(f"{event.timestamp:.2f}  {event.direction:6}  {event.action}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass  # Ctrl+C er den normale måde at stoppe på
+```
+
+Et kort tryk opad giver f.eks.:
+
+```text
+1796119201.37  up      pressed
+1796119201.52  up      released
+```
+
+Det første tal er sekunder siden 1. januar 1970 (Unix-tid).
+
+## Eksempel: drej displayet med joysticket
+
+Her viser displayet et bogstav. Tryk i midten skifter mellem `T` og `F`, og de fire retninger drejer displayet, som krav 3.7 i Opgave 3 beskriver.
+
+```{.python filename="drej.py"}
+#!/usr/bin/env python3
+"""Skift bogstav med midten af joysticket, og drej displayet med retningerne."""
+from sense_hat import ACTION_PRESSED, DIRECTION_MIDDLE, SenseHat
+
+# Joystickets retning -> displayets rotation i grader
+ROTATION = {"up": 0, "right": 90, "down": 180, "left": 270}
+BOGSTAVER = ["T", "F"]
+
+
+def main(sense):
+    valgt = 0
+    sense.show_letter(BOGSTAVER[valgt])
+    while True:
+        event = sense.stick.wait_for_event()
+        if event.action != ACTION_PRESSED:
+            continue  # released og held ignoreres, så ét tryk tæller én gang
+        if event.direction == DIRECTION_MIDDLE:
+            valgt = (valgt + 1) % len(BOGSTAVER)
+            sense.show_letter(BOGSTAVER[valgt])
+        else:
+            sense.set_rotation(ROTATION[event.direction])
+
+
+if __name__ == "__main__":
+    sense = SenseHat()
+    try:
+        main(sense)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sense.clear()  # sluk displayet, også når programmet stoppes
+```
+
+`finally` sørger for, at displayet bliver slukket ved Ctrl+C. Ctrl+C sender signalet SIGINT, som Python laver om til `KeyboardInterrupt`. En service bliver stoppet med SIGTERM, som Python ikke fanger af sig selv; det ser du på i [Signaler](signaler.qmd).
+
+::: {.billede-mangler}
+Sense HAT'en med bogstavet T i to rotationer, f.eks. 0 og 90 grader, side om side.
+:::
+
+## Joysticket mens teksten ruller {#joysticket-mens-teksten-ruller}
+
+I `drej.py` står programmet stille i `wait_for_event()`, til der sker noget. Det går, fordi bogstavet bliver stående af sig selv. Men i Opgave 3 skal displayet hele tiden vise en ny måling med `show_message`, og så kan programmet ikke bare vente på joysticket.
+
+Brug i stedet `get_events()`, som ikke venter. Mønsteret er en løkke, der skiftevis ser på joysticket og viser en måling:
+
+```python
+while True:
+    for event in sense.stick.get_events():
+        if event.action == ACTION_PRESSED:
+            ...  # skift visning eller rotation
+    sense.show_message(tekst)  # blokerer, mens teksten ruller
+```
+
+Hændelser, der sker, mens teksten ruller, går ikke tabt. De venter, til næste kald af `get_events()`. Til gengæld reagerer appen først, når beskeden er rullet færdig. En kort tekst og en lav `scroll_speed` (teksten ruller hurtigere) får appen til at reagere hurtigere.
+
+## Øvelser
+
+1. Kør `pixels.py`. Ret skakbrættet, så det bliver grønt og blåt. Hvilken fejl får du, hvis listen kun har 63 farver?
+2. Kør `maal.py` et par gange. Skriv de fire temperaturer ned. Hvor stor er forskellen mellem de to sensorer, og hvor langt ligger de over lokalets temperatur?
+3. Giv CPU'en noget at lave med `yes > /dev/null &`, og kør `maal.py` hvert halve minut i fem minutter. Hvad sker der med CPU-temperaturen og sensorernes temperatur? Stop `yes` med `kill %1`.
+4. Find en `FAKTOR` til `kompensation.py`, der passer til din Pi: sammenlign med et termometer i lokalet, og ret konstanten. Skriv den værdi ned, du ender med.
+5. Kør `joystick_log.py`. Tryk kort i alle fem retninger, og hold derefter én retning nede i et par sekunder. Hvor mange hændelser giver et kort tryk, og hvad sker der, når du holder?
+6. Kør `drej.py`, og drej displayet. Hvad sker der med bogstavet, hvis du ændrer kaldet til `sense.set_rotation(ROTATION[event.direction], redraw=False)`? Slå `redraw` op i [API-dokumentationen](https://sense-hat.readthedocs.io/en/latest/api/).
+7. *Ekstra:* Byg løkken fra [Joysticket mens teksten ruller](#joysticket-mens-teksten-ruller) ind i din app til Opgave 3, så den viser temperatur som standard og skifter til luftfugtighed ved tryk i midten.
+
+## Typiske fejl
+
+- **`OSError: Cannot detect RPi-Sense FB device`** når `SenseHat()` oprettes: biblioteket kan ikke finde displayet. Tjek, at Sense HAT'en sidder rigtigt på alle 40 ben, og at du har genstartet efter installationen.
+- **`OSError: Cannot access I2C. Please ensure I2C is enabled in raspi-config`:** I2C er ikke slået til. Genstart efter installationen af `sense-hat`, eller slå I2C til med `sudo raspi-config`.
+- **`RuntimeError: unable to locate SenseHAT joystick device`:** samme årsag som den første fejl, men for joysticket.
+- **`OSError: Humidity Init Failed` eller `Pressure Init Failed`:** biblioteket kan ikke tale med sensoren over I2C. Tjek, at Sense HAT'en sidder rigtigt, og at du har genstartet.
+- **`TypeError` om `color`:** parameteren hedder `text_colour` med britisk stavning.
+- **`?` på displayet:** teksten indeholder et tegn, skrifttypen ikke kender, f.eks. `°` eller `æøå`.
+- **`ValueError: Rotation must be 0, 90, 180 or 270 degrees`:** du har givet `set_rotation` en anden værdi, f.eks. en streng `"90"` i stedet for tallet `90`.
+- **`ValueError` fra `set_pixels`:** listen har ikke præcis 64 farver, eller en farve har et tal uden for 0–255.
+- **Ét tryk gør tingen to eller tre gange:** du reagerer på alle hændelser. Se kun på `action == "pressed"`.
+- **Displayet opdaterer ikke:** programmet står i `wait_for_event()` og venter på joysticket. Brug `get_events()`.
+- **Joysticket reagerer langsomt:** `show_message` blokerer, til teksten er rullet forbi. Hændelserne behandles først bagefter.
+- **Temperaturen er 5–10 grader for høj:** varmen fra CPU'en. Se [Hvorfor temperaturen er for høj](#temperatur-for-hoej).
+- **Displayet lyser stadig, efter programmet er stoppet:** LED'erne beholder deres sidste farve. Kald `sense.clear()` i en `finally`-blok.
+
+<!-- TJEK: "5–10 grader" er et skøn. Ret det til det, I måler på klassens Pi'er. -->
+
+## Kilder
+
+- Sense HAT-bibliotekets API-dokumentation (display, sensorer, joystick, rotation): <https://sense-hat.readthedocs.io/en/latest/api/>
+- Bibliotekets kildekode, version 2.6.1 (`sense_hat.py` og `stick.py`): <https://github.com/astro-pi/python-sense-hat>
+- Raspberry Pis dokumentation om Sense HAT: <https://www.raspberrypi.com/documentation/accessories/sense-hat.html>
+- Linux-kernens dokumentation af `/sys/class/thermal` (enheden millidegree Celsius): <https://kernel.org/doc/Documentation/ABI/testing/sysfs-class-thermal>
+- Python-dokumentationen om `try`/`finally` og `KeyboardInterrupt`: <https://docs.python.org/3/tutorial/errors.html>

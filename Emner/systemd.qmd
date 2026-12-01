@@ -1,0 +1,461 @@
+---
+title: "Services med systemd"
+subtitle: "Få dit program til at starte af sig selv og køre i baggrunden"
+date: 2026-12-01
+maalpinde: [2, 5, 8, 9]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. TJEK: systemctl --version (257).
+2. Læg tikker.py i /usr/local/bin/tikker på en Pi 4 med frisk Raspberry Pi OS Lite, og kør den fra kommandolinjen. Ctrl+C skal give "Fik signal SIGINT, stopper pænt".
+3. Opret /etc/systemd/system/tikker.service med <brugernavn> udskiftet, kør daemon-reload og start, og se, at systemctl status viser "active (running)".
+4. TJEK: at status-uddraget på siden ligner det, Pi'en viser (formatet varierer mellem systemd-versioner).
+5. TJEK: at den bruger, Raspberry Pi Imager opretter, er med i gruppen adm, så journalctl -u tikker virker uden sudo, og om sætningen "Ser du kun din egen log ..." passer (SplitMode=uid).
+6. Se "tik"-linjerne med journalctl -u tikker -f. Fjern Environment=PYTHONUNBUFFERED=1, kør daemon-reload og restart, og se, at linjerne udebliver (øvelse 3).
+7. Kør systemctl stop og se "Fik signal SIGTERM, stopper pænt" i journalen.
+8. Kør enable, genstart Pi'en, og se, at tikker kører igen efter genstart.
+9. Kill processen med kill -9 (uden sudo) og se, at systemd genstarter den efter 5 sekunder (Restart=on-failure).
+10. TJEK: at en Sense HAT-app kan køre som service med User=<brugernavn> uden root (grupperne i2c, input, video osv. følger med brugeren).
+11. TJEK: init.d-eksemplet er kun til illustration og er ikke kørt. Vil du vise det i timen, så prøv det på Pi'en (det kører via systemd-sysv-generator på trixie).
+12. TJEK: at status=203/EXEC og status=217/USER vises sådan i systemctl status på Pi'en (Typiske fejl).
+13. TJEK: rækkefølge og ordlyd af systemd's linjer i journalen ved stop (trin 4): Stopping, Fik signal SIGTERM, Deactivated successfully, Stopped.
+14. BILLEDE: skærmbillede af systemctl status tikker.
+15. BILLEDE: skærmbillede af journalctl -u tikker -f med tik-linjer og stop-beskeden.
+16. BILLEDE: Pi'en med Sense HAT, der viser temperaturen efter en genstart, uden at nogen er logget ind.
+17. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+
+Et program, du starter fra kommandolinjen, stopper, når du logger ud, og det starter ikke igen, når Pi'en genstarter. En vejrstation, en webserver eller et display på en maskine skal derimod køre hele tiden, også når ingen er logget ind. Sådan et program kaldes en *service* (eller *daemon*), og på Raspberry Pi OS er det programmet **systemd**, der starter, stopper og overvåger services. Her lærer du at gøre et Python-program til en service, og du ser, hvordan det blev gjort i gamle dage med init.d-scripts.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01), som har systemd version 257.
+:::
+<!-- TJEK: Systemd 257 er versionen i Debian trixie (packages.debian.org: 257.13-1~deb13u1); tjek med systemctl --version. -->
+
+## Formål
+
+- Du kan forklare, hvad en service er, og hvad systemd gør.
+- Du kan skrive en unit-fil til dit eget program og lægge den det rigtige sted.
+- Du kan starte, stoppe, genstarte og slå en service til ved opstart med `systemctl`.
+- Du kan læse en services log med `journalctl`.
+- Du kan forklare forskellen på systemd og det gamle SysV init med scripts i `/etc/init.d/`.
+
+## Målpinde
+
+Siden arbejder med målpind 2, 5, 8 og 9 (se [Læringsmål](../laeringsmaal.qmd)): services er en central del af Linux-miljøet (2), systemd er det første program, kernen starter (5), en service er programmeringsmodellen for både servere og embedded-enheder (8), og man-siderne til systemd er stedet, du finder svarene (9).
+
+## Forudsætninger
+
+- [Øvelse 1](../Oevelser/Oevelse_1_Opsaetning.qmd): du kan logge ind på Pi'en med SSH og bruge `sudo`.
+- Du kan gøre et Python-script eksekverbart med shebang og `chmod +x`, se [Eksekverbare scripts](eksekverbare_scripts.qmd) og [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd).
+- Det hjælper at kende [Signaler](signaler.qmd), for systemd stopper en service ved at sende et signal.
+
+## Hvad er systemd?
+
+Når Linux-kernen er startet, starter den ét program i brugerdelen af systemet: *init*-programmet. Det får proces-id (PID) 1, og det er dets job at starte alt det andet: netværk, SSH-serveren, logning og dine egne services. På Raspberry Pi OS, og på Debian siden Debian 8 "jessie", er init-programmet systemd.
+
+Du kan selv se det:
+
+```bash
+ps -p 1 -o comm=
+```
+
+```text
+systemd
+```
+
+systemd arbejder med *units*. En unit er noget, systemd kan styre, og hver unit er beskrevet i en tekstfil, en *unit-fil*. Der er flere slags units, og filendelsen siger, hvilken slags det er. En service er en `.service`-unit. Der findes også f.eks. `.timer` (planlagte jobs), `.mount` (filsystemer) og `.target` (en gruppe af units, der skal være startet, f.eks. `multi-user.target`, når systemet er klar til at logge ind på).
+
+### Hvor ligger unit-filerne?
+
+| Mappe | Hvad ligger der |
+|---|---|
+| `/usr/lib/systemd/system/` | Unit-filer, som distributionens pakker installerer. Rør dem ikke. |
+| `/etc/systemd/system/` | Unit-filer, som administratoren selv laver. Her lægger du dine egne. |
+
+Findes der en fil med samme navn begge steder, vinder den i `/etc/systemd/system/`. Det er samme idé som i [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd): distributionens filer i `/usr`, administratorens egne i `/etc` og `/usr/local`.
+
+## En unit-fil
+
+En unit-fil er en tekstfil med sektioner i firkantede parenteser og linjer på formen `Nøgle=værdi`. Her er den unit-fil, du bruger i eksemplet nedenfor:
+
+```{.ini filename="/etc/systemd/system/tikker.service"}
+[Unit]
+Description=Tikker, der skriver en linje hvert 5. sekund
+
+[Service]
+ExecStart=/usr/local/bin/tikker
+User=<brugernavn>
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**`[Unit]`** beskriver unit'en generelt.
+
+- `Description=` er en kort tekst, der vises i `systemctl status` og i loggen.
+
+**`[Service]`** siger, hvordan programmet køres.
+
+- `ExecStart=` er kommandoen, der starter programmet. Skriv den fulde sti. (Et navn uden `/` virker kun, hvis programmet ligger i en af systemd's faste mapper som `/usr/local/bin` eller `/usr/bin`, så den fulde sti er det sikre valg.)
+- `User=` er den bruger, programmet kører som. Uden `User=` kører en service som **root**. Kør kun som root, hvis programmet virkelig skal have det: en fejl i et program, der kører som root, kan ødelægge hele systemet. Med `User=` får programmet også brugerens grupper, f.eks. adgang til I²C og GPIO.
+- `Restart=` bestemmer, om systemd starter programmet igen, når det stopper. Standarden er `no`. `on-failure` genstarter, hvis programmet går ned eller slutter med en fejlkode, men ikke når du selv stopper det. `always` genstarter, uanset hvordan programmet sluttede, også når det slutter med exit-kode 0. Men heller ikke `always` genstarter, når du selv stopper det med `systemctl stop`.
+- `RestartSec=` er ventetiden før en genstart. Standarden er kun 100 ms, så et program, der går ned med det samme, bliver startet igen og igen. 5 sekunder giver ro til at læse loggen.
+- `Environment=` sætter en miljøvariabel for programmet. Her slår den Pythons buffer fra, se [Python og loggen](#python-og-loggen).
+
+**`[Install]`** bruges kun, når du slår servicen til eller fra med `systemctl enable` og `disable`.
+
+- `WantedBy=multi-user.target` betyder: start servicen, når systemet er startet op til det punkt, hvor brugere kan logge ind. Det er det normale valg for en service på en server eller en embedded-enhed.
+
+Der er ingen `Type=`-linje. Så bruger systemd `Type=simple`, som passer til et program, der bliver kørende i forgrunden, til det bliver stoppet. Det er sådan, du skal skrive dit program: det skal **ikke** selv gå i baggrunden. Det klarer systemd. Med `Type=simple` melder `systemctl start` heller ingen fejl, selvom stien i `ExecStart=` er forkert. Fejlen viser sig først i `systemctl status`, så kør den altid bagefter.
+
+## Kommandoerne
+
+Du styrer services med `systemctl` og læser deres log med `journalctl`. Kommandoer, der ændrer noget, kræver `sudo`, fordi de påvirker hele systemet. Kommandoer, der kun viser noget, gør ikke.
+
+| Kommando | Hvad den gør |
+|---|---|
+| `sudo systemctl daemon-reload` | Får systemd til at læse unit-filerne igen. Kør den, hver gang du har oprettet eller rettet en unit-fil. |
+| `sudo systemctl start tikker` | Starter servicen nu. |
+| `sudo systemctl stop tikker` | Stopper servicen nu. |
+| `sudo systemctl restart tikker` | Stopper og starter igen (starter den, hvis den ikke kørte). |
+| `systemctl status tikker` | Viser, om servicen kører, dens PID og de sidste 10 linjer af loggen. |
+| `sudo systemctl enable tikker` | Slår servicen til, så den starter ved opstart. Den starter **ikke** nu. |
+| `sudo systemctl enable --now tikker` | Slår til ved opstart og starter nu. |
+| `sudo systemctl disable tikker` | Slår opstart fra. Den stopper **ikke** en kørende service. |
+| `systemctl is-enabled tikker` | Skriver `enabled` eller `disabled`. |
+| `systemctl cat tikker` | Viser den unit-fil, systemd faktisk bruger. |
+| `journalctl -u tikker` | Viser hele servicens log. |
+| `journalctl -u tikker -f` | Følger loggen: nye linjer vises, efterhånden som de kommer. Stop med Ctrl+C. |
+| `journalctl -u tikker -b` | Kun loggen siden sidste opstart. |
+
+Du kan skrive `tikker` eller `tikker.service`. Uden endelse går `systemctl` ud fra, at det er en service.
+
+`start` og `enable` er to forskellige ting, og det er en klassisk fejl at blande dem sammen: `start` virker nu, men ikke efter genstart. `enable` virker efter genstart, men ikke nu.
+
+### Hvad sker der ved `systemctl stop`?
+
+systemd sender signalet **SIGTERM** til programmet. Har programmet ikke stoppet efter 90 sekunder, sender systemd **SIGKILL**, som ikke kan fanges, og programmet bliver slået ihjel med det samme. Derfor skal dit program fange SIGTERM og lukke pænt ned, f.eks. slukke LED-displayet. Hvordan du gør det i Python, står på siden [Signaler](signaler.qmd).
+
+### Python og loggen
+
+Alt, hvad en service skriver med `print()`, havner i systemd's log, *journalen*. Men Python skriver ikke altid med det samme. Når `print()` skriver til en terminal, sendes hver linje med det samme. Når den skriver til noget andet, f.eks. journalen, samler Python teksten i en buffer på flere kilobyte og sender den først, når bufferen er fuld. For et program, der skriver én kort linje hvert 5. sekund, kan der gå lang tid, før du ser noget i `journalctl`.
+
+Der er to måder at slå bufferen fra på:
+
+- miljøvariablen `PYTHONUNBUFFERED=1`, som i unit-filen ovenfor
+- `python3 -u` i `ExecStart=`
+
+Med en shebang-linje som `#!/usr/bin/env python3` kan du ikke uden videre tilføje `-u`, så miljøvariablen er den nemmeste løsning.
+
+## Eksempel: tikker som service
+
+Eksemplet bruger ikke Sense HAT'en, så du kan koncentrere dig om systemd. Bagefter bruger du det samme i [Opgave 3](../Opgaver/Opgave_3_Service.qmd).
+
+### Trin 1: Programmet
+
+Programmet skriver en linje hvert 5. sekund og lukker pænt ned, når det får SIGTERM eller SIGINT.
+
+```{.python filename="tikker.py"}
+#!/usr/bin/env python3
+"""tikker: skriver en linje hvert 5. sekund. Eksempel på en service."""
+import signal
+import sys
+import time
+
+INTERVAL_SEK = 5
+
+
+def stop(signum, frame):
+    # systemd sender SIGTERM ved "systemctl stop", Ctrl+C giver SIGINT.
+    # Her ville en rigtig app rydde op, f.eks. slukke LED-displayet.
+    print(f"Fik signal {signal.Signals(signum).name}, stopper pænt")
+    sys.exit(0)
+
+
+def main():
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    taeller = 0
+    while True:
+        taeller += 1
+        print(f"tik {taeller}")
+        time.sleep(INTERVAL_SEK)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Læg det i `/usr/local/bin` uden `.py`, gør det eksekverbart, og prøv det fra kommandolinjen først. `sudo` er nødvendigt, fordi `/usr/local/bin` ejes af root.
+
+```bash
+sudo cp tikker.py /usr/local/bin/tikker
+sudo chmod +x /usr/local/bin/tikker
+tikker
+```
+
+Tryk Ctrl+C efter et par linjer:
+
+```text
+tik 1
+tik 2
+^CFik signal SIGINT, stopper pænt
+```
+
+Virker programmet ikke fra kommandolinjen, virker det heller ikke som service. Test altid dér først.
+
+### Trin 2: Unit-filen
+
+Opret unit-filen. `sudo` er nødvendigt, fordi `/etc/systemd/system` ejes af root.
+
+```bash
+sudo nano /etc/systemd/system/tikker.service
+```
+
+Skriv indholdet fra [En unit-fil](#en-unit-fil) ovenfor, og udskift `<brugernavn>` med dit eget brugernavn på Pi'en (det, `whoami` skriver).
+
+### Trin 3: Start og se status
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl start tikker
+systemctl status tikker
+```
+
+Uddraget nedenfor viser de vigtigste linjer. Det præcise udseende afhænger af systemd-versionen:
+
+```text
+● tikker.service - Tikker, der skriver en linje hvert 5. sekund
+     Loaded: loaded (/etc/systemd/system/tikker.service; disabled; preset: enabled)
+     Active: active (running) since ...
+   Main PID: 1234 (python3)
+...
+... tik 1
+... tik 2
+```
+<!-- TJEK: at status-uddraget ligner det, Pi'en viser. -->
+
+Læg mærke til tre ting: `Loaded` viser, hvilken fil systemd har læst, `disabled` betyder, at servicen ikke starter ved opstart endnu, og `Active: active (running)` betyder, at den kører nu. Tryk `q`, hvis outputtet åbner i en *pager* (en visning, du kan bladre i).
+
+::: {.billede-mangler}
+Skærmbillede af `systemctl status tikker` på Pi'en med `active (running)` og de sidste tik-linjer. Se lignende billeder: [systemctl(1)](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html).
+:::
+
+### Trin 4: Følg loggen og stop servicen
+
+Åbn loggen i ét SSH-vindue:
+
+```bash
+journalctl -u tikker -f
+```
+
+<!-- TJEK: at brugeren fra Raspberry Pi Imager er med i gruppen adm, så journalctl virker uden sudo. Ifølge journalctl(1) kan medlemmer af systemd-journal, adm og wheel læse hele journalen. Med User=<brugernavn> og journald's SplitMode=uid kan servicens linjer måske også ende i brugerens egen journal; se, om sætningen om "din egen log" passer på Pi'en. -->
+
+Ser du kun din egen log og ikke servicens, så sæt `sudo` foran. Stop servicen i et andet SSH-vindue:
+
+```bash
+sudo systemctl stop tikker
+```
+
+I loggen kan du nu se, at programmet fik SIGTERM og stoppede pænt:
+
+```text
+... tik 7
+... systemd[1]: Stopping tikker.service - Tikker, der skriver en linje hvert 5. sekund...
+... Fik signal SIGTERM, stopper pænt
+... systemd[1]: tikker.service: Deactivated successfully.
+... systemd[1]: Stopped tikker.service - Tikker, der skriver en linje hvert 5. sekund.
+```
+
+systemd skriver "Stopping", før den sender SIGTERM, og "Stopped", når programmet er væk. Der kan komme flere linjer med, f.eks. hvor meget CPU-tid servicen har brugt.
+<!-- TJEK: rækkefølgen og ordlyden af systemd's linjer i journalen ved stop (rettet efter faktatjek ud fra systemd.kill(5), ikke kørt). -->
+
+::: {.billede-mangler}
+Skærmbillede af `journalctl -u tikker -f` med tik-linjerne og "Fik signal SIGTERM, stopper pænt". Se lignende billeder: [journalctl(1)](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html).
+:::
+
+### Trin 5: Start ved opstart
+
+```bash
+sudo systemctl enable --now tikker
+sudo reboot
+```
+
+Log ind igen, når Pi'en er oppe, og tjek, at tikker kører, uden at du har startet den:
+
+```bash
+systemctl status tikker
+```
+
+Nu står der `enabled` i `Loaded`-linjen. `enable` har lavet et symlink i `/etc/systemd/system/multi-user.target.wants/`, der peger på din unit-fil. Det er sådan, `WantedBy=` virker.
+
+Når du er færdig med eksemplet, så ryd op:
+
+```bash
+sudo systemctl disable --now tikker
+sudo rm /etc/systemd/system/tikker.service
+sudo systemctl daemon-reload
+```
+
+### Til Opgave 3
+
+Din app fra [Opgave 3](../Opgaver/Opgave_3_Service.qmd) bliver en service på samme måde. Tænk over:
+
+- `ExecStart=` skal pege på den sti, appen kan kaldes ved (f.eks. dit symlink), og den skal være fuld.
+- `User=`: din egen bruger har allerede adgang til Sense HAT'en, så appen behøver ikke root.
+- En service starter i mappen `/`. Åbner appen filer med relative stier, så brug fulde stier i koden eller sæt `WorkingDirectory=` i `[Service]`.
+- Appen skal fange SIGTERM og slukke displayet, ellers står det sidste billede tilbage, når servicen er stoppet.
+- Makefile'ens targets til at starte og stoppe servicen kan bare kalde `systemctl`, se [Makefile](makefile.qmd).
+
+<!-- TJEK: at en Sense HAT-app kan køre som service med User=<brugernavn> uden root, og om den skal have After= på noget (f.eks. at I²C er klar ved opstart). -->
+
+::: {.billede-mangler}
+Pi'en med Sense HAT'en, der viser temperaturen lige efter en genstart, uden at nogen er logget ind. Se lignende billeder: [Sense HAT hos Raspberry Pi](https://www.raspberrypi.com/documentation/accessories/sense-hat.html).
+:::
+
+## Før systemd: SysV init og init.d
+
+Før systemd brugte Debian og de fleste andre distributioner **SysV init** (opkaldt efter Unix System V). Dengang var en service et shell-script i `/etc/init.d/`, som selv skulle kunne `start`, `stop`, `restart` og `status`. Hvilke services der skulle køre, blev styret af *runlevels*: nummererede tilstande (f.eks. 2 til 5 for normal drift, 0 for sluk og 6 for genstart), med en mappe `/etc/rcN.d/` for hver, fuld af symlinks til scripts i `/etc/init.d/`.
+
+Sådan kunne tikker se ud som init.d-script. Det er kun til illustration; du skal ikke installere det:
+
+```{.bash filename="/etc/init.d/tikker"}
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          tikker
+# Required-Start:    $remote_fs $syslog
+# Required-Stop:     $remote_fs $syslog
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Tikker, der skriver en linje hvert 5. sekund
+### END INIT INFO
+
+PIDFIL=/run/tikker.pid
+
+case "$1" in
+  start)
+    # Scriptet skal selv sende programmet i baggrunden og huske dets PID
+    start-stop-daemon --start --background --make-pidfile --pidfile "$PIDFIL" \
+      --chuid <brugernavn> --startas /usr/local/bin/tikker
+    ;;
+  stop)
+    # Sender SIGTERM til den PID, der står i filen
+    start-stop-daemon --stop --pidfile "$PIDFIL" --remove-pidfile --oknodo
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  status)
+    start-stop-daemon --status --pidfile "$PIDFIL"
+    ;;
+  *)
+    echo "Brug: $0 {start|stop|restart|status}"
+    exit 1
+    ;;
+esac
+```
+<!-- TJEK: init.d-eksemplet er ikke kørt. Optionerne er tjekket mod start-stop-daemon(8) og LSBInitScripts på Debian-wikien. -->
+
+Blokken mellem `BEGIN INIT INFO` og `END INIT INFO` er kommentarer, som værktøjerne læser: hvilke runlevels scriptet skal køre i, og hvad det afhænger af. Du styrer scriptet sådan:
+
+```bash
+sudo service tikker start
+sudo update-rc.d tikker defaults
+```
+
+`service` kører scriptet i `/etc/init.d/`, og `update-rc.d tikker defaults` laver symlinks i `/etc/rcN.d/`, så scriptet starter ved opstart.
+
+Læg mærke til, hvad scriptet ikke kan: programmets output forsvinder (der er ingen journal), og går programmet ned, bliver det ikke startet igen. Det skulle man selv kode, og hvert script gjorde det lidt anderledes.
+
+### Forskellen
+
+| | SysV init (init.d) | systemd |
+|---|---|---|
+| Beskrivelse af en service | Et shell-script, der selv skal programmere start, stop og status | En kort unit-fil med indstillinger; systemd står for resten |
+| Placering | `/etc/init.d/<navn>` | `/etc/systemd/system/<navn>.service` |
+| Styring | `service <navn> start`, `/etc/init.d/<navn> start` | `systemctl start <navn>` |
+| Start ved opstart | `update-rc.d <navn> defaults` (symlinks i `/etc/rcN.d/`) | `systemctl enable <navn>` (symlink i `<target>.wants/`) |
+| Opstartsrækkefølge | Fastlagt på forhånd ud fra numrene i `/etc/rcN.d/` (på senere Debian-udgaver beregnet af `insserv` ud fra LSB-headeren) | systemd starter en unit, så snart dens afhængigheder (`After=`, `Wants=`) er opfyldt, og mange starter samtidig |
+| Holde styr på processen | PID-fil, som scriptet selv skal skrive og læse | systemd kender processen og alle dens børn |
+| Log | Programmet må selv sørge for det | Output går automatisk til journalen (`journalctl -u`) |
+| Genstart ved nedbrud | Nej, med mindre man selv koder det | `Restart=` |
+| Programmet skal | Ofte selv gå i baggrunden (*forke*) | Bare køre i forgrunden |
+
+Kort sagt: med init.d skriver du et program, der styrer dit program. Med systemd beskriver du, hvad du vil have, og systemd gør det.
+
+### Virker init.d-scripts stadig?
+
+På Raspberry Pi OS (trixie) ja, men kun fordi systemd oversætter dem. Et lille hjælpeprogram, `systemd-sysv-generator`, laver ved opstart en service-unit for hvert script i `/etc/init.d/`, og kommandoen `service` sender videre til `systemctl`. Men hjælpeprogrammet er markeret som forældet, og i systemd version 260 er det fjernet helt. Nye services skal derfor have en rigtig unit-fil.
+
+## Øvelser
+
+1. Kør `systemctl status ssh`. Hvilken unit-fil bruger SSH-serveren, og i hvilken mappe ligger den? Hvorfor ligger den ikke i `/etc/systemd/system/`?
+2. Lav tikker-servicen fra eksemplet. Aflevér (eller vis læreren) udskriften af `systemctl status tikker`, mens den kører.
+3. Fjern linjen `Environment=PYTHONUNBUFFERED=1` fra unit-filen, kør `daemon-reload` og `restart`, og følg loggen i et minut. Hvad ser du? Forklar hvorfor, og sæt linjen ind igen.
+4. Find PID'en for tikker med `systemctl status tikker`, og dræb processen med `kill -9 <PID>` (uden `sudo`: processen kører som din egen bruger). Hvad sker der efter 5 sekunder, og hvilken linje i unit-filen er årsagen? Prøv derefter `sudo systemctl stop tikker`. Hvorfor starter den ikke igen nu?
+5. Slet linjen `User=`, og kør `sudo systemctl daemon-reload` og `sudo systemctl restart tikker`. Hvilken bruger kører tikker nu? (Tip: `ps -o user= -p <PID>`.) Forklar, hvorfor det er en dårlig idé for en app, der ikke har brug for det.
+6. Forklar med dine egne ord forskellen på systemd og init.d, som du skal kunne til demonstrationen i Opgave 3. Brug mindst tre rækker fra tabellen.
+7. *Ekstra:* Find i `man systemd.service` forskellen på `Restart=on-failure` og `Restart=on-abnormal`. Hvilken passer bedst til din app i Opgave 3?
+
+## Typiske fejl
+
+- **Ændringer i unit-filen virker ikke:** du har glemt `sudo systemctl daemon-reload`. `systemctl status` advarer ofte om, at filen er ændret på disken.
+- **Servicen starter ikke efter genstart:** du har kun kørt `start`, ikke `enable`.
+- **`status=203/EXEC` i `systemctl status`:** systemd kunne ikke køre `ExecStart=`. Stien er forkert, filen er ikke eksekverbar, eller shebang-linjen peger på et program, der ikke findes.
+- **`status=217/USER`:** brugernavnet i `User=` findes ikke. Har du glemt at udskifte `<brugernavn>`?
+- **Ingenting i `journalctl`, selvom programmet kører:** Pythons buffer. Sæt `Environment=PYTHONUNBUFFERED=1`.
+- **Programmet kan ikke finde sine filer som service, men virker fra kommandolinjen:** en service starter i `/`, ikke i din hjemmemappe. Brug fulde stier eller `WorkingDirectory=`.
+- **`systemctl stop` tager 90 sekunder:** programmet ignorerer SIGTERM, f.eks. fordi signal-handleren ikke afslutter programmet. Se [Signaler](signaler.qmd).
+- **`Unit tikker.service not found`:** filnavnet mangler `.service`, eller filen ligger i en forkert mappe.
+
+<!-- TJEK: at fejlkoderne 203/EXEC og 217/USER vises sådan i systemctl status på Pi'en (de står i systemd.exec(5) under "Process Exit Codes"). -->
+
+## Læs videre
+
+### Debian-wikien: systemd/Services
+
+<https://wiki.debian.org/systemd/Services> viser kort, hvordan man skriver sin egen service på Debian, som Raspberry Pi OS bygger på, med en eksempel-unit-fil og forklaring af de vigtigste indstillinger. Tre ting skal du være opmærksom på:
+
+- Eksemplet bruger `After=network.target`. Det betyder ikke, at netværket er oppe. Skal din service vente på, at der er forbindelse, skal den bruge `network-online.target` (både `Wants=` og `After=`). Til appen i Opgave 3 har du ikke brug for nogen af dem.
+- Siden kalder `WantedBy=` for "run level". systemd har ikke runlevels, men *targets*. Sammenligningen giver kun mening, hvis du kender SysV init.
+- Eksemplet bruger `Restart=always` uden `RestartSec=`, så et program, der går ned med det samme, bliver startet igen hvert 100. millisekund, til systemd giver op.
+
+### systemd.service og systemd.exec
+
+Alle indstillinger i `[Service]` er beskrevet i man-siderne. På Pi'en:
+
+```bash
+man systemd.service
+man systemd.exec
+```
+
+`systemd.service` beskriver bl.a. `ExecStart=`, `Type=` og `Restart=`. `systemd.exec` beskriver bl.a. `User=`, `Environment=` og `WorkingDirectory=`, og under "Process Exit Codes" står, hvad fejlkoder som `203/EXEC` betyder.
+
+## Kilder
+
+- systemd.service(5): <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html>
+- systemd.unit(5): <https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html>
+- systemd.exec(5): <https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html>
+- systemd.kill(5): <https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html>
+- systemd-system.conf(5), standard-timeouts: <https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html>
+- systemctl(1): <https://www.freedesktop.org/software/systemd/man/latest/systemctl.html>
+- journalctl(1): <https://www.freedesktop.org/software/systemd/man/latest/journalctl.html>
+- systemd på Debian: <https://wiki.debian.org/systemd>
+- Init-scripts på Debian (LSB-headeren): <https://wiki.debian.org/LSBInitScripts>
+- update-rc.d(8): <https://manpages.debian.org/trixie/init-system-helpers/update-rc.d.8.en.html>
+- service(8): <https://manpages.debian.org/trixie/init-system-helpers/service.8.en.html>
+- start-stop-daemon(8): <https://manpages.debian.org/trixie/dpkg/start-stop-daemon.8.en.html>
+- systemd-sysv-generator(8) på trixie: <https://manpages.debian.org/trixie/systemd/systemd-sysv-generator.8.en.html>
+- systemd 260, udgivelsesnoter (SysV-understøttelsen fjernet): <https://github.com/systemd/systemd/releases/tag/v260>
+- systemd i Debian trixie: <https://packages.debian.org/trixie/systemd>
+- Python, `-u` og `PYTHONUNBUFFERED`: <https://docs.python.org/3/using/cmdline.html>
+- Python, buffering af `sys.stdout`: <https://docs.python.org/3/library/sys.html#sys.stdout>

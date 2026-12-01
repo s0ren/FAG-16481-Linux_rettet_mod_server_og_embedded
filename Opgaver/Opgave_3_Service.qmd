@@ -12,7 +12,6 @@ Opgaven bygger på casen i [Opgave 1](Opgave_1_Undersoegelse.qmd#case): her skri
 ::: {.callout-note}
 Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
 :::
-<!-- TJEK: udgave og dato er kopieret fra Øvelse 2; ret dem sammen med øvelsessiderne, hvis de ikke passer. -->
 
 ## Forudsætninger
 

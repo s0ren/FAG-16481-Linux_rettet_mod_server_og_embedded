@@ -1,0 +1,345 @@
+---
+title: "Makefile"
+subtitle: "Saml administrationens kommandoer i targets, som du kører med make"
+date: 2026-12-01
+maalpinde: [6, 7, 8]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod GNU Make-manualen, men ikke kørt. Eksempel 1 kræver hverken root eller hardware og kan køres i dev containeren (Ubuntu 22.04 med make 4.3, hvis make er installeret der); eksempel 2 kræver sudo og systemd og skal afprøves på Pi'en. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. (Udgivelsesdatoen i callouten er bekræftet på raspberrypi.com: 1. december 2026.)
+2. TJEK: at make er med på en frisk Raspberry Pi OS Lite (pi-gen installerer build-essential, som afhænger af make). Kør make --version på en ny Pi.
+3. TJEK: at make kører forudsætningerne fra venstre mod højre uden -j. Se manualens afsnit 5.4 Parallel Execution (øvelse 7 bygger på det).
+4. TJEK: at tabulatorerne i kodeblokkene overlever, når man kopierer med kopiknappen på siden og indsætter i nano og i VS Code over Remote-SSH.
+5. TJEK: at VS Code automatisk bruger tabulator i en fil, der hedder Makefile (sprogtilstanden "Makefile").
+6. TJEK: den præcise ordlyd af fejlen "missing separator" på Pi'ens make 4.4.1.
+7. TJEK: at cron-servicen findes og kører på Raspberry Pi OS Lite (trixie), så eksempel 2 kan bruge den. Mangler den, så tilføj "sudo apt install cron" til eksempel 2.
+8. TJEK: at "systemctl status" giver exitkode 3, når servicen er stoppet, og at make så skriver "make: [Makefile:NN: status] Error 3 (ignored)".
+9. Kør eksempel 1 (i dev containeren eller på Pi'en): make, make ryd, make -n, make NAVN=… .
+10. Kør eksempel 2 på Pi'en med blokken sat nederst i Makefile'en: make (skal stadig kun køre all), make link, hej fra en anden mappe, make stop/status/start, make fjern-link.
+11. Kør øvelserne igennem, især øvelse 3 (mellemrum i stedet for tabulator), øvelse 4 (.PHONY) og øvelse 7 (rækkefølge).
+12. BILLEDE: terminal, hvor make kører eksempel 1 og viser kommandoerne og outputtet.
+13. BILLEDE: VS Code med "Render Whitespace" slået til, så tabulatorerne i en Makefile ses som pile.
+14. Fjern IKKE AFPRØVET, denne tjekliste og alle TJEK- og BILLEDE-kommentarer.
+-->
+
+Når en administrator skal installere eller opdatere et program på en server, er det ofte de samme fem-seks kommandoer hver gang: lav en mappe, kopiér filen, gør den eksekverbar, lav et link, stop servicen og start den igen. Glemmer man én, virker det ikke. Med en *Makefile* skriver du kommandoerne ned én gang og giver dem et navn. Bagefter kører du dem med `make install` eller bare `make`. I [Opgave 3](../Opgaver/Opgave_3_Service.qmd) (krav 3.5) skal du lave sådan en Makefile til din app.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01) med GNU Make 4.4.1.
+:::
+<!-- make-versionen er Debian trixies pakke (4.4.1-2). -->
+
+## Formål
+
+- Du kan forklare, hvad `make` og en Makefile er, og hvad et target, en forudsætning og en opskrift er.
+- Du kan skrive en Makefile med flere targets, der udfører administrationsopgaver (ikke kun oversættelse af kode).
+- Du kan bruge `.PHONY`, variabler og et `all`-target, der kalder de andre targets.
+- Du kan bruge `sudo` i de linjer, der kræver root, uden at køre hele `make` som root.
+- Du kan genkende de typiske fejl, især mellemrum i stedet for tabulator.
+
+## Målpinde
+
+Siden arbejder med målpind 6, 7 og 8 (se [Læringsmål](../laeringsmaal.qmd)).
+
+## Forudsætninger
+
+- En Raspberry Pi med Raspberry Pi OS Lite, som du kan logge ind på over SSH ([Øvelse 1](../Oevelser/Oevelse_1_Opsaetning.qmd)).
+- Du kender shebang-linjer, `chmod +x`, `PATH` og symlinks fra [Eksekverbare scripts](eksekverbare_scripts.qmd) og [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd).
+- Til service-targets: du ved, hvad en systemd-service er, og hvordan den startes og stoppes med `systemctl` ([systemd](systemd.qmd)).
+
+## Hvad er make?
+
+`make` er et program, der læser en fil ved navn `Makefile` i den mappe, du står i, og kører de kommandoer, der står i den. Det blev lavet til at oversætte C-programmer: `make` holder styr på, hvilke filer der er ændret, og oversætter kun dem, der skal. På Linux bruges GNU Make, og det er den, siden beskriver.
+
+Men `make` kan køre alle slags shell-kommandoer. Derfor bruges det også til at samle de opgaver, der hører til et projekt: installere, starte, stoppe, rydde op. Mange projekter på GitHub har en Makefile med targets som `install`, `test` og `clean`, så en ny udvikler eller en administrator kan nøjes med at skrive `make install`.
+
+### Er make installeret?
+
+Tjek det på Pi'en:
+
+```bash
+make --version
+```
+
+Første linje skulle være noget i retning af `GNU Make 4.4.1`. Raspberry Pi OS Lite har normalt `make` med, fordi billedet installerer pakken `build-essential` (C-compiler og værktøjer), og den trækker `make` med. Mangler den alligevel (`command not found`), installerer du den med `apt`. Det kræver `sudo`, fordi `apt` ændrer systemets filer:
+
+```bash
+sudo apt update
+sudo apt install make
+```
+<!-- TJEK: at make er på en frisk Lite-installation. pi-gen's stage2 (Lite) har build-essential i pakkelisten, og build-essential afhænger af make i trixie. -->
+
+## Regler: target, forudsætninger og opskrift
+
+En Makefile består af *regler* ([rules]{lang="en"}). En regel ser sådan ud:
+
+```{.make filename="Makefile"}
+target: forudsætning1 forudsætning2
+	kommando1
+	kommando2
+```
+
+- **Target** er navnet før kolonet. Du kører reglen med `make target`.
+- **Forudsætninger** ([prerequisites]{lang="en"}) står efter kolonet. `make` sørger for, at de er klaret, før reglens egne kommandoer køres. Er en forudsætning et andet target, kører `make` det først.
+- **Opskriften** ([recipe]{lang="en"}) er kommandolinjerne under. **Hver linje skal starte med et tabulatortegn** (Tab-tasten), ikke mellemrum. Det er den regel, flest falder over.
+
+Når du skriver `make` uden et target, kører den **det første target** i filen. Det kaldes *default goal*. Targets, hvis navn starter med punktum (som `.PHONY`), tæller ikke med (medmindre navnet også indeholder `/`). Derfor lægger man normalt `all` øverst.
+
+### Hver linje er sin egen shell
+
+`make` kører hver linje i opskriften i en ny shell (`/bin/sh`, ikke bash). Før den kører en linje, skriver den linjen ud på skærmen. To ting følger af det:
+
+- En `cd` på én linje har ingen virkning på den næste. Skal kommandoerne køre i en anden mappe, så skriv dem på samme linje: `cd Temp && ls -l`.
+- Skal en linje fortsætte på næste linje, så slut den med `\`.
+
+To tegn foran en kommando ændrer, hvordan `make` behandler den:
+
+| Tegn | Eksempel | Virkning |
+|---|---|---|
+| `@` | `@echo "Færdig"` | Linjen skrives ikke ud, før den køres. Kun outputtet ses. |
+| `-` | `-rm Temp/gammel.txt` | Fejler kommandoen, fortsætter `make` alligevel. |
+
+Uden `-` stopper `make`, så snart en kommando fejler (giver en exitkode, der ikke er 0). Det er en fordel: du vil ikke lave et symlink til en fil, som `cp` ikke fik kopieret.
+
+### .PHONY: targets, der ikke er filer
+
+`make` tror som udgangspunkt, at et target er navnet på en fil, som reglen laver. Findes der allerede en fil eller mappe med det navn, og er den nyere end forudsætningerne, siger `make` bare, at den er opdateret, og gør ingenting.
+
+Hedder et target `Temp`, og findes mappen `Temp` allerede, får du:
+
+```text
+make: 'Temp' is up to date.
+```
+
+Administrations-targets som `install`, `start` og `stop` laver ikke en fil med deres navn. Dem skriver du på listen `.PHONY` ([phony]{lang="en"}: falsk, uægte). Så kører `make` altid deres opskrift:
+
+```{.make filename="Makefile"}
+.PHONY: all install start stop
+```
+
+### Variabler
+
+Navne, der går igen, lægger du i variabler øverst i filen, ligesom konstanter i et program. Du bruger dem med `$(NAVN)`:
+
+```{.make filename="Makefile"}
+APP     := minapp
+MAPPE   := Temp
+
+kopier:
+	mkdir -p $(MAPPE)
+	cp $(APP) $(MAPPE)/
+```
+
+- `:=` sætter værdien én gang, når linjen læses. Brug den, så slipper du for overraskelser.
+- `=` gemmer udtrykket og regner det ud, hver gang variablen bruges.
+- `?=` sætter kun værdien, hvis variablen ikke allerede har en.
+
+Du kan overskrive en variabel fra kommandolinjen, uden at rette i filen:
+
+```bash
+make kopier APP=andenapp
+```
+
+To variabler er nyttige i en administrations-Makefile:
+
+- `$(CURDIR)`: den fulde sti til den mappe, `make` kører i. Den skal du bruge til symlinks (se nedenfor).
+- `$$`: et dollartegn til shellen. `$` betyder variabel for `make`, så en shell-variabel skrives `$$HOME` i en opskrift.
+
+### Et target, der kalder andre
+
+Et target kan nøjes med forudsætninger og ingen opskrift. Så gør det ikke andet end at køre de andre targets:
+
+```{.make filename="Makefile"}
+all: install stop start
+```
+
+GNU Make-manualen kalder et `.PHONY`-target, der er forudsætning for et andet, for en slags underprogram ([subroutine]{lang="en"}). `make` kører forudsætningerne fra venstre mod højre, så længe du ikke beder den køre flere ting samtidig med `-j`.
+<!-- TJEK: at rækkefølgen er venstre mod højre uden -j er GNU Makes adfærd, men ordlyden er ikke set i manualen. Se afsnit 5.4 Parallel Execution, før kommentaren fjernes. Øvelse 7 (genstart: stop start) bygger på rækkefølgen. -->
+
+### sudo i opskrifterne
+
+Nogle trin kræver root: at lave et link i `/usr/local/bin` og at starte og stoppe en systemd-service. Skriv `sudo` foran præcis de linjer, og kør `make` som din almindelige bruger:
+
+```{.make filename="Makefile"}
+link:
+	sudo ln -sf $(CURDIR)/$(MAPPE)/$(APP) /usr/local/bin/$(APP)
+```
+
+Kør **ikke** hele `make` med `sudo make`. Så bliver alt lavet som root, også mappen og filerne i din projektmappe, og bagefter kan du ikke rette eller slette dem uden `sudo`.
+
+Læg mærke til `$(CURDIR)`. Et symlink gemmer stien, som du skriver den. Skriver du en relativ sti som `Temp/minapp`, leder systemet efter `/usr/local/bin/Temp/minapp`, og linket peger på ingenting. Med `$(CURDIR)` bliver det en fuld sti. `-f` i `ln -sf` erstatter et gammelt link med samme navn, så du kan køre target'et igen.
+
+### Prøv uden at køre: make -n
+
+`make -n` (eller `--dry-run`) skriver de kommandoer ud, som `make` ville køre, uden at køre dem. Brug den, før du kører et target med `sudo` første gang:
+
+```bash
+make -n all
+```
+
+## Eksempel 1: en Makefile uden root
+
+Eksemplet kræver hverken root eller Sense HAT, så du kan køre det på Pi'en eller på din egen Linux-maskine. Lav en mappe `make-demo` med to filer: et lille script og en Makefile.
+
+```{.bash filename="hej"}
+#!/usr/bin/env bash
+# Et lille script, så Makefile'en har noget at kopiere og køre
+echo "Hej fra $(hostname), kørt fra $0"
+```
+
+```{.make filename="Makefile"}
+# Konfiguration: ret her, ikke nede i reglerne
+NAVN  := hej
+MAPPE := Arkiv
+
+# Ingen af targets laver en fil med deres eget navn
+.PHONY: all mappe kopier koer ryd
+
+# Første target er default: "make" alene kører all
+all: mappe kopier koer
+
+mappe:
+	mkdir -p $(MAPPE)
+
+# kopier kræver, at mappen findes, så mappe er forudsætning
+kopier: mappe
+	cp $(NAVN) $(MAPPE)/
+	chmod +x $(MAPPE)/$(NAVN)
+
+koer:
+	./$(MAPPE)/$(NAVN)
+
+# rm -rf sletter uden at spørge; @ skjuler kommandoen, echo forklarer
+ryd:
+	rm -rf $(MAPPE)
+	@echo "Mappen $(MAPPE) er slettet"
+```
+
+Kør det:
+
+```bash
+cd make-demo
+make
+```
+
+Output (værtsnavnet er dit eget):
+
+```text
+mkdir -p Arkiv
+cp hej Arkiv/
+chmod +x Arkiv/hej
+./Arkiv/hej
+Hej fra <hostnavn>, kørt fra ./Arkiv/hej
+```
+
+`make` skriver hver kommando ud, før den køres, og så kommer kommandoens eget output. `mappe` står kun én gang, selvom både `all` og `kopier` har den som forudsætning: `make` kører et target højst én gang pr. kørsel.
+
+Prøv også `make ryd`, `make -n` og `make kopier NAVN=hej MAPPE=Andet`.
+
+::: {.billede-mangler}
+Terminal på Pi'en (over SSH), hvor `make` kører eksempel 1: kommandoerne `mkdir`, `cp`, `chmod` og scriptets "Hej fra …"-linje. Se lignende billeder: [makefiletutorial.com](https://makefiletutorial.com/).
+:::
+
+## Eksempel 2: link og service med sudo
+
+Dette eksempel bygger videre på eksempel 1 og skal køres på Pi'en. Det viser de to slags root-trin, du skal bruge i Opgave 3: et symlink i `/usr/local/bin` og `systemctl`. Som service bruges `cron`, som normalt kører på Pi'en og ikke gør skade ved at blive stoppet et øjeblik. I din opgave er det din egen app og din egen service.
+<!-- TJEK: at cron er installeret og kører som standard på Raspberry Pi OS Lite (trixie). cron står ikke i pi-gen stage2's pakkeliste og kommer kun med via debootstrap (prioritet important), og det har været foreslået at sænke den til optional. Mangler den, så tilføj "sudo apt install cron" som forudsætning her. Brug ikke avahi-daemon i stedet: den er socket-aktiveret og kan starte igen af sig selv. -->
+
+Tilføj blokken nederst i Makefile'en fra eksempel 1, under reglen `ryd`. Det skal være nederst af to grunde: `LINK` bruger `$(NAVN)`, og med `:=` skal `NAVN` være sat, før linjen læses. Og står `link` før `all`, bliver det det første target, så et almindeligt `make` pludselig kører `sudo ln`.
+
+```{.make filename="Makefile"}
+SERVICE := cron
+LINK    := /usr/local/bin/$(NAVN)
+
+.PHONY: link fjern-link stop start status
+
+# Linket skal have den fulde sti, derfor $(CURDIR)
+link: kopier
+	sudo ln -sf $(CURDIR)/$(MAPPE)/$(NAVN) $(LINK)
+	ls -l $(LINK)
+
+fjern-link:
+	sudo rm -f $(LINK)
+
+stop:
+	sudo systemctl stop $(SERVICE)
+
+start:
+	sudo systemctl start $(SERVICE)
+
+# systemctl status giver en fejlkode, når servicen er stoppet;
+# "-" får make til at fortsætte alligevel
+status:
+	-systemctl status $(SERVICE) --no-pager
+```
+
+Kør dem et ad gangen og se, hvad der sker:
+
+```bash
+make link
+cd ~
+hej
+cd ~/make-demo
+make stop status
+make start status
+make fjern-link
+```
+
+`hej` virker nu fra hjemmemappen, fordi `/usr/local/bin` er med i `PATH`, og linket peger på filen i `Arkiv`. Efter `make stop` viser `status` "inactive (dead)", efter `make start` "active (running)". Efter `make stop` skriver `make` også en linje som `make: [Makefile:NN: status] Error 3 (ignored)`. Det er `-` der virker: fejlen ignoreres, og intet er gået galt.
+
+`status` behøver ikke `sudo`: alle brugere må læse en services status, men kun root må starte og stoppe den.
+
+Bemærk, at `link` har `kopier` som forudsætning. Kører du `make link` i en tom mappe, laver den selv mappen og kopierer scriptet først.
+
+I Opgave 3 skal du selv sætte delene sammen: et target til mappe, kopi og link, et til at stoppe, et til at starte og `all`, der kalder dem. Find selv på navnene, som opgaven siger.
+
+## Øvelser
+
+1. **Er make der?** Kør `make --version` på Pi'en. Notér versionen. Installer `make` med `apt`, hvis den mangler.
+2. **Første Makefile.** Lav eksempel 1 og kør `make`. Kør så `make` igen. Hvilke kommandoer kører anden gang, og hvorfor kører de alle sammen igen? (Tænk på `.PHONY`.) Sæt `@` foran `chmod`-linjen og se forskellen.
+3. **Tabulatorfejlen.** Erstat tabulatoren foran `mkdir` med fire mellemrum, og kør `make`. Skriv fejlmeddelelsen ned med linjenummer. Ret den igen. Slå "Render Whitespace" til i VS Code (eller brug `cat -A Makefile`, hvor en tabulator vises som `^I`), så du kan se forskel.
+4. **Hvorfor .PHONY?** Lav en tom fil, der hedder `ryd` (`touch ryd`). Fjern `ryd` fra `.PHONY`-linjen og kør `make ryd`. Hvad skriver `make`? Sæt `ryd` tilbage på listen og prøv igen.
+5. **Variabler.** Kør `make NAVN=hej MAPPE=Test`. Hvilken mappe bliver lavet? Kig i filen bagefter: er den ændret?
+6. **Root-trin.** Lav eksempel 2 på Pi'en. Kør først `make -n link` og læs kommandoerne, før du kører dem for alvor. Kontrollér linket med `ls -l /usr/local/bin/hej` og `readlink -f /usr/local/bin/hej`. Ryd op med `make fjern-link`.
+7. *Ekstra:* Lav et target `install`, der kalder `link`, og et target `genstart`, der kalder `stop` og så `start`. Sæt et nyt `all` øverst, der kalder `install` og `genstart`. Kør `make -n` og tjek rækkefølgen.
+
+## Typiske fejl
+
+- **`missing separator.  Stop.`** En opskriftslinje starter med mellemrum i stedet for tabulator. Meddelelsen nævner linjenummeret. Kopierer du fra en hjemmeside eller et dokument, kan tabulatorer blive til mellemrum.
+  <!-- TJEK: præcis ordlyd på make 4.4.1, f.eks. "Makefile:9: *** missing separator.  Stop." og evt. "(did you mean TAB instead of 8 spaces?)". -->
+- **`make: 'X' is up to date.`** eller **`Nothing to be done for 'X'`**: target'et er ikke på `.PHONY`, og der findes en fil eller mappe med samme navn (f.eks. target `Temp` og mappen `Temp`). Eller target'et har ingen opskrift og ingen forudsætninger, der skal køres.
+- **`make: *** No rule to make target 'X'.  Stop.`**: stavefejl i target-navnet, eller du står i en anden mappe end Makefile'en. Brug `make -C <mappe>` eller `cd` derhen.
+- **`cd` virker ikke**: hver linje er sin egen shell. Sæt kommandoerne på samme linje med `&&`.
+- **Linket peger på ingenting** (vises rødt i `ls -l`): du brugte en relativ sti i `ln -s`. Brug `$(CURDIR)`.
+- **Filer i projektmappen ejes af root**: du kørte `sudo make`. Ret det med `sudo chown -R $USER: <mappe>`, og brug `sudo` kun i de linjer, der kræver det.
+- **`make` stopper midt i `all`**: en kommando fejlede, f.eks. `systemctl stop` på en service, der ikke findes endnu. Læs fejlen over linjen `make: *** [...] Error`. Sæt kun `-` foran, hvis fejlen virkelig er ligegyldig.
+- **Shell-variablen er tom**: `$HOME` i en opskrift læses af `make` som variablen `H` efterfulgt af `OME`. Skriv `$$HOME`.
+
+## Læs videre
+
+### makefiletutorial.com
+
+[Makefile Tutorial by Example](https://makefiletutorial.com/){lang="en"} er en kort, eksempelbaseret gennemgang af GNU Make, med små eksempler, du kan køre. Læs afsnittene om targets, kommandoer og variabler, og *Other Features* om `.PHONY`. Resten handler mest om at oversætte C og C++ (`.o`-filer, `CFLAGS`, implicitte regler), og det skal du ikke bruge her.
+
+Vær opmærksom på:
+
+- Den skriver, at en Makefile *skal* indrykkes med tabulatorer. Det gælder opskriftslinjerne. Andre linjer må gerne indrykkes med mellemrum (men en linje, der starter med tabulator lige efter en regel, læses som en del af opskriften), og tegnet kan ændres med `.RECIPEPREFIX` (det skal du ikke).
+- Tutorialen er skrevet til at forklare oversættelse af C-programmer, så "make bygger kun det, der er ændret" fylder meget. I en administrations-Makefile er næsten alle targets `.PHONY`, og den del betyder mindre.
+
+### GNU Make-manualen
+
+[GNU Make Manual](https://www.gnu.org/software/make/manual/make.html){lang="en"} er den officielle beskrivelse. Den er lang, så brug den som opslagsværk: kapitlet *Writing Recipes* (tabulator, `@`, `-`, en shell pr. linje) og afsnittet *Phony Targets*. På Pi'en har du også `man make`, som beskriver kommandolinjens tilvalg som `-n` og `-C`.
+
+## Kilder
+
+- GNU Make Manual, udgave 0.77 til GNU Make 4.4.1: <https://www.gnu.org/software/make/manual/make.html> (default goal, regler, opskrifter og tabulator, en shell pr. linje, `@` og `-`, `.PHONY`, variabler, `CURDIR`, `-n`, `-C`, `-j`)
+- Phony Targets: <https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html>
+- Debian-pakken `make` i trixie (4.4.1-2): <https://packages.debian.org/trixie/make>
+- Debian-pakken `build-essential` i trixie (afhænger af `make`): <https://packages.debian.org/trixie/build-essential>
+- Pakkelisten til Raspberry Pi OS Lite (pi-gen, stage2): <https://github.com/RPi-Distro/pi-gen/blob/master/stage2/01-sys-tweaks/00-packages>
+- `ln(1)`: <https://man7.org/linux/man-pages/man1/ln.1.html>
+- `systemctl(1)`: <https://www.freedesktop.org/software/systemd/man/latest/systemctl.html>

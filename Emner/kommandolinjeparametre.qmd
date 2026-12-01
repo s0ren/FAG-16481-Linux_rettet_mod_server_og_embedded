@@ -1,0 +1,355 @@
+---
+title: "Kommandolinjeparametre i Python"
+subtitle: "Læs parametre som -p temp med sys.argv og argparse"
+date: 2026-12-01
+maalpinde: [6, 7, 9]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. De kræver hverken root eller hardware og kan køres i dev containeren (Python 3.10) og på Pi'en (Python 3.13). -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør argv.py med `./argv.py -f rod "hej med dig"`, og se, at listen har fire elementer, og at "hej med dig" er ét element.
+2. Kør farve_argv.py uden parametre, med `-f rod` og med `-f lilla`, og tjek tekst og exitkode (`echo $?`) mod siden.
+3. Kør farve.py med `-h`, `-f rod`, `-f lilla` og uden parametre, og tjek, at hjælpeteksten (også at "show" og "farven" står i samme kolonne) og fejlbeskederne ser ud som på siden, både i dev containeren (Python 3.10) og på Pi'en (Python 3.13).
+4. Kør farve_egen.py med `-f lilla`, og se, at den skriver "Den angivne farve er ikke tilladt." og afslutter med exitkode 2.
+5. Kør farve_fejl.py med `-f lilla` og uden parametre, og se, at begge giver den danske besked (det er pointen med advarslen på siden).
+6. (Udgaven i callouten er bekræftet på raspberrypi.com: 1. december 2026, Debian 13 trixie.)
+7. TJEK: om I vil kræve en bestemt exitkode i Opgave 3 (siden anbefaler 2, som argparse selv bruger).
+8. Fjern IKKE AFPRØVET, denne tjekliste og TJEK-kommentarerne.
+-->
+
+Når du starter et program fra kommandolinjen, kan du give det besked med det samme: `ls -l`, `ping -c 3 <adresse>` eller `minapp -p temp`. Det, der står efter programmets navn, er *kommandolinjeparametre*. De gør det muligt at styre et program uden at ændre koden, og de er en almindelig måde at give en service under systemd sine indstillinger på (i `ExecStart=`). I [Opgave 3](../Opgaver/Opgave_3_Service.qmd) (krav 3.4) skal din app tage parameteren `-p temp` eller `-p fugt` og afvise alt andet med en bestemt besked. Denne side viser, hvordan du gør det i Python.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01), som har Python 3.13. Eksemplerne kræver hverken Sense HAT eller root, så du kan også køre dem i en anden Linux med Python 3.
+:::
+<!-- Python 3.13.5 er tjekket på packages.debian.org/trixie/python3. -->
+
+## Formål
+
+- Du kan forklare, hvad kommandolinjeparametre, options og exitkoder er.
+- Du kan læse parametre med `sys.argv` og se, hvorfor det hurtigt bliver besværligt.
+- Du kan bruge `argparse` til at definere en option som `-p`, begrænse dens værdier med `choices=` og få en hjælpetekst med `-h` gratis.
+- Du kan give din egen fejlbesked og vælge programmets exitkode.
+
+## Målpinde
+
+Siden arbejder med målpind 6, 7 og 9 (se [Læringsmål](../laeringsmaal.qmd)): du bruger Pythons standardbibliotek i Linux-programmeringsmiljøet (6), følger Linux' programmeringsmodel for parametre, `stdout`/`stderr` og exitkoder (7), og du slår selv op i Python-dokumentationen og bruger `-h` (9).
+
+## Forudsætninger
+
+- Du kan skrive og køre et lille Python-program med `python3 <fil>.py`.
+- Du kan logge ind på Pi'en med SSH, som i [Øvelse 1](../Oevelser/Oevelse_1_Opsaetning.qmd). Eksemplerne kan også køres i dev containeren eller en anden Linux.
+- Det hjælper at have læst [Eksekverbare scripts](eksekverbare_scripts.qmd), men det er ikke nødvendigt: her kører vi scripts med `./` eller `python3`.
+
+## Begreber: parametre, options og exitkoder
+
+Tag kommandoen
+
+```bash
+ping -c 3 192.0.2.10
+```
+
+Alt efter `ping` er parametre (på engelsk [arguments]{lang="en"}). Skallen deler linjen op ved mellemrum og giver programmet en liste med tekststrenge: `-c`, `3` og `192.0.2.10`. Anførselstegn og wildcards som `*.py` behandler skallen først (se nedenfor).
+
+| Begreb | Eksempel | Betydning |
+|---|---|---|
+| Option ([option]{lang="en"}; en option uden værdi kaldes også et [flag]{lang="en"}) | `-c`, `-p`, `--help` | Starter med `-` (kort form) eller `--` (lang form) |
+| Værdi til en option | `3` i `-c 3`, `temp` i `-p temp` | Står lige efter sin option |
+| Positionel parameter | `192.0.2.10` | Har ingen option foran; betydningen afhænger af pladsen |
+
+To andre ting hører til, når et program skal opføre sig ordentligt på Linux:
+
+- **`stdout` og `stderr`.** Et program har to udgange til terminalen: almindelig output (`stdout`) og fejlbeskeder (`stderr`). Begge vises på konsollen, men de kan sendes forskellige steder hen, f.eks. til en fil eller til systemd's log.
+- **Exitkoden.** Når et program slutter, giver det et tal tilbage til skallen. `0` betyder, at alt gik godt, alt andet betyder fejl. Python-dokumentationen skriver, at Unix-programmer normalt bruger `2` for forkert brug af kommandolinjen og `1` for andre fejl. Du ser exitkoden for den seneste kommando med `echo $?`.
+
+## Den simple vej: `sys.argv`
+
+Python lægger parametrene i listen `sys.argv`. Det første element, `sys.argv[0]`, er navnet på scriptet. Resten er parametrene som tekst, i den rækkefølge de blev skrevet.
+
+```{.python filename="argv.py"}
+#!/usr/bin/env python3
+import sys
+
+print(sys.argv)
+```
+
+```bash
+chmod +x argv.py
+./argv.py -f rod "hej med dig"
+```
+
+```text
+['./argv.py', '-f', 'rod', 'hej med dig']
+```
+
+Læg mærke til, at `"hej med dig"` bliver ét element: anførselstegnene fortæller skallen, at mellemrummene ikke deler.
+
+`sys.argv` er nok til meget små scripts. Men du skal selv tjekke, at der er det rigtige antal parametre, at `-f` står det rigtige sted, og at værdien er gyldig. Du skal også selv skrive en hjælpetekst. Det ser du i eksemplet nedenfor.
+
+## Den gode vej: `argparse`
+
+Modulet `argparse` er en del af Pythons standardbibliotek, så du skal ikke installere noget. Du beskriver, hvilke parametre programmet tager, og så klarer `argparse` resten:
+
+1. `argparse.ArgumentParser(...)` laver en *parser*, der skal læse kommandolinjen. `description=` er en tekst, der vises i hjælpen.
+2. `parser.add_argument(...)` tilføjer en parameter. Et navn, der starter med `-`, gør den til en option.
+3. `parser.parse_args()` læser `sys.argv` og giver et objekt tilbage, hvor hver parameter er en attribut, f.eks. `args.farve`.
+
+De vigtigste nøgleord til `add_argument`:
+
+| Nøgleord | Hvad det gør |
+|---|---|
+| `dest="farve"` | Navnet på attributten i resultatet. Uden `dest` hedder den `f` for `-f`. |
+| `choices=[...]` | De eneste tilladte værdier. Andre værdier giver en fejl. |
+| `required=True` | Optionen skal være med. |
+| `default=...` | Værdien, hvis optionen ikke er med. |
+| `help="..."` | Teksten ved optionen i hjælpen. |
+| `metavar="..."` | Hvordan værdien vises i hjælpen. |
+
+Du får desuden `-h` og `--help` gratis: `argparse` skriver en hjælpetekst ud fra det, du har beskrevet, og afslutter.
+
+Når `argparse` finder en fejl, skriver den en kort brugsvejledning og fejlbeskeden på `stderr` og afslutter med exitkode 2. Beskeden er på engelsk.
+
+## Eksempel: `sys.argv` med egen kontrol
+
+Programmet skriver en hilsen og tager én option, `-f`, med en farve. Det er bygget op som den app, du skal lave i Opgave 3, men med farver i stedet for målinger, så det kan køre uden Sense HAT.
+
+```{.python filename="farve_argv.py"}
+#!/usr/bin/env python3
+import sys
+
+# De tilladte værdier står ét sted, så de er nemme at ændre
+FARVER = ("rod", "groen", "blaa")
+BRUG = "Brug: farve_argv.py -f {rod,groen,blaa}"
+EXIT_FORKERT_BRUG = 2  # Unix-konvention for forkert brug af kommandolinjen
+
+
+def laes_farve():
+    """Returnerer farven fra kommandolinjen eller afslutter med en fejl."""
+    # sys.argv[0] er scriptets navn, så vi forventer præcis to parametre efter det
+    if len(sys.argv) != 3 or sys.argv[1] != "-f":
+        print(BRUG, file=sys.stderr)
+        sys.exit(EXIT_FORKERT_BRUG)
+
+    farve = sys.argv[2]
+    if farve not in FARVER:
+        print("Den angivne farve er ikke tilladt.", file=sys.stderr)
+        sys.exit(EXIT_FORKERT_BRUG)
+    return farve
+
+
+def main():
+    farve = laes_farve()
+    print(f"Hej i farven {farve}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```bash
+chmod +x farve_argv.py
+./farve_argv.py -f rod
+./farve_argv.py -f lilla
+echo $?
+```
+
+```text
+Hej i farven rod
+Den angivne farve er ikke tilladt.
+2
+```
+
+Det virker, men programmet kan kun klare præcis `-f <farve>`. Det kender ikke `--help`, og hvis du senere vil have en option mere, skal tjekket skrives om. Det er det, `argparse` løser.
+
+## Eksempel: `argparse` med `choices=`
+
+Samme program med `argparse`. Nu står reglerne for `-f` ét sted, i `add_argument`:
+
+```{.python filename="farve.py"}
+#!/usr/bin/env python3
+import argparse
+
+FARVER = ("rod", "groen", "blaa")
+
+
+def laes_parametre():
+    """Beskriver programmets parametre og læser dem fra kommandolinjen."""
+    parser = argparse.ArgumentParser(description="Skriver en hilsen i den valgte farve.")
+    # choices: argparse afviser selv alle andre værdier
+    parser.add_argument("-f", dest="farve", choices=FARVER, required=True,
+                        help="farven på hilsenen")
+    return parser.parse_args()
+
+
+def main():
+    args = laes_parametre()
+    print(f"Hej i farven {args.farve}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Hjælpeteksten kommer af sig selv:
+
+```bash
+chmod +x farve.py
+./farve.py -h
+```
+
+```text
+usage: farve.py [-h] -f {rod,groen,blaa}
+
+Skriver en hilsen i den valgte farve.
+
+options:
+  -h, --help           show this help message and exit
+  -f {rod,groen,blaa}  farven på hilsenen
+```
+
+En gyldig og en ugyldig værdi:
+
+```bash
+./farve.py -f groen
+./farve.py -f lilla
+echo $?
+```
+
+```text
+Hej i farven groen
+usage: farve.py [-h] -f {rod,groen,blaa}
+farve.py: error: argument -f: invalid choice: 'lilla' (choose from 'rod', 'groen', 'blaa')
+2
+```
+
+Glemmer du `-f`, får du `farve.py: error: the following arguments are required: -f`, også med exitkode 2.
+
+`choices=` er den nemmeste løsning, og beskeden er god for en udvikler. Men den er på engelsk, og den er ikke den tekst, Opgave 3 kræver. Det løser du i næste eksempel.
+
+::: {.callout-tip}
+## `required=True` eller `default=`?
+Python-dokumentationen kalder en option, der skal være med, for "bad form", fordi brugerne forventer, at options kan udelades. Alternativet er `default=`, f.eks. `default="rod"`, så programmet har en fornuftig standard. Opgave 3 siger ikke, hvad appen skal gøre uden `-p`. Vælg selv, og skriv dit valg i appens man-side, som du også afleverer i Opgave 3 (se [Man pages](man_pages.qmd)).
+:::
+
+## Eksempel: egen fejlbesked og exitkode
+
+Vil du bestemme fejlbeskeden selv, så lad være med at bruge `choices=` og tjek værdien selv, efter `parse_args()`. Til at afslutte bruger du `parser.exit(status, message)`. Den skriver beskeden på `stderr` og afslutter med den exitkode, du giver den. Husk `\n` til sidst i beskeden: `exit` tilføjer ikke selv et linjeskift.
+
+```{.python filename="farve_egen.py"}
+#!/usr/bin/env python3
+import argparse
+
+FARVER = ("rod", "groen", "blaa")
+FEJLBESKED = "Den angivne farve er ikke tilladt.\n"
+EXIT_FORKERT_BRUG = 2  # samme kode, som argparse selv bruger ved fejl
+
+
+def laes_parametre():
+    """Læser parametrene og afslutter med vores egen besked ved en ugyldig farve."""
+    parser = argparse.ArgumentParser(description="Skriver en hilsen i den valgte farve.")
+    # Ingen choices her, ellers når argparse at afvise værdien med sin egen besked.
+    # metavar viser alligevel de tilladte værdier i hjælpen.
+    parser.add_argument("-f", dest="farve", required=True,
+                        metavar="{" + ",".join(FARVER) + "}",
+                        help="farven på hilsenen")
+    args = parser.parse_args()
+
+    if args.farve not in FARVER:
+        parser.exit(EXIT_FORKERT_BRUG, FEJLBESKED)
+    return args
+
+
+def main():
+    args = laes_parametre()
+    print(f"Hej i farven {args.farve}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```bash
+chmod +x farve_egen.py
+./farve_egen.py -f lilla
+echo $?
+```
+
+```text
+Den angivne farve er ikke tilladt.
+2
+```
+
+`-h` virker stadig, og en manglende `-f` giver stadig argparse' egen besked. Det er kun den ugyldige værdi, der får din tekst.
+
+Du kunne også bruge `sys.exit("Den angivne farve er ikke tilladt.")`. Den skriver teksten på `stderr`, men afslutter altid med exitkode 1, så du kan ikke selv vælge koden.
+
+<!-- TJEK: Opgave 3 siger ikke, hvilken exitkode appen skal give ved en ugyldig værdi. Siden anbefaler 2 (Python-dokumentationens Unix-konvention for forkert brug og det, argparse selv bruger). Skal det med i opgaveteksten? -->
+
+### Advarsel: at overskrive `error()`
+
+På nettet ser du ofte, at man laver en underklasse af `ArgumentParser` og overskriver metoden `error()`, som argparse kalder ved alle fejl:
+
+```{.python filename="farve_fejl.py"}
+#!/usr/bin/env python3
+import argparse
+
+FARVER = ("rod", "groen", "blaa")
+FEJLBESKED = "Den angivne farve er ikke tilladt.\n"
+EXIT_FORKERT_BRUG = 2
+
+
+class DanskParser(argparse.ArgumentParser):
+    def error(self, message):
+        # Kaldes ved ALLE fejl på kommandolinjen, ikke kun ugyldige værdier
+        self.exit(EXIT_FORKERT_BRUG, FEJLBESKED)
+
+
+def main():
+    parser = DanskParser()
+    parser.add_argument("-f", dest="farve", choices=FARVER, required=True)
+    args = parser.parse_args()
+    print(f"Hej i farven {args.farve}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Det virker med `choices=`, men nu giver også en manglende `-f` og en stavefejl som `-g` beskeden "Den angivne farve er ikke tilladt.", og det er forkert. Brug hellere eksemplet ovenfor.
+
+## Øvelser
+
+1. Kør `argv.py` med forskellige parametre: ingen, `-f rod`, `"to ord"` og `*.py`. Skriv ned, hvad der står i `sys.argv` hver gang. Hvorfor indeholder den sidste filnavne og ikke `*.py`?
+2. Kør `farve.py -f lilla` to gange: først som den er, og så med `2>/dev/null` til sidst. Hvad forsvinder, og hvad siger det om, hvor fejlbeskeden bliver skrevet?
+3. Tilføj en option `-n` til `farve.py`, der angiver, hvor mange gange hilsenen skal skrives. Brug `type=int` og `default=1`. Hvad skriver argparse, hvis du giver `-n tre`? Se efter `type=` i [argparse-referencen](https://docs.python.org/3/library/argparse.html).
+4. Giv `-f` i `farve_egen.py` også en lang form, `--farve`. Hvordan ser hjælpeteksten ud nu?
+5. *Ekstra:* Lav et lille bash-script, der kører `./farve_egen.py -f "$1"` og bagefter skriver "OK" eller "Fejl" ud fra exitkoden. Hvordan kan en systemd-service eller en Makefile bruge exitkoden?
+
+## Typiske fejl
+
+- **Din fejlbesked kommer aldrig frem:** du bruger både `choices=` og dit eget tjek. `parse_args()` afviser værdien, før dit tjek bliver kørt. Fjern `choices=`.
+- **`AttributeError: 'Namespace' object has no attribute 'farve'`:** attributten hedder det samme som optionen (`args.f`), medmindre du har sat `dest=`.
+- **Fejlbeskeden og prompten står på samme linje:** du har glemt `\n` til sidst i beskeden til `parser.exit()`.
+- **`IndexError: list index out of range` med `sys.argv`:** programmet blev kørt med færre parametre, end koden forventer. Tjek `len(sys.argv)` først.
+- **Exitkoden er 0, selvom værdien var forkert:** du har skrevet fejlbeskeden med `print` og ikke afsluttet med en exitkode forskellig fra 0.
+- **Parametrene virker i terminalen, men ikke i servicen:** tjek, at `ExecStart=` i unit-filen har dem med, f.eks. `-p temp`. Se [systemd](systemd.qmd).
+
+## Læs videre
+
+### Pythons argparse-tutorial
+
+[Argparse Tutorial](https://docs.python.org/3/howto/argparse.html) er Python-dokumentationens egen gennemgang. Den bygger et program op trin for trin, fra positionelle parametre til options, korte options (`-v`) og `choices=`. Læs den, hvis du vil se flere muligheder, end denne side viser, f.eks. options uden værdi (`action="store_true"`) og options, der udelukker hinanden.
+
+Bemærk, at dokumentationen på adressen altid er til den nyeste Python. Pi'en har Python 3.13, så brug versionsvælgeren øverst på siden og vælg 3.13. Nyere ting som farvet output og forslag ved stavefejl (`color` og `suggest_on_error`, begge fra Python 3.14) findes ikke på Pi'en.
+
+## Kilder
+
+- argparse, reference: <https://docs.python.org/3/library/argparse.html> (`choices`, `required`, `exit_on_error`, `ArgumentParser.exit()` og `ArgumentParser.error()`)
+- Argparse Tutorial: <https://docs.python.org/3/howto/argparse.html>
+- `sys.argv` og `sys.exit()`, med konventionen for exitkoder: <https://docs.python.org/3/library/sys.html>
+- argparse' kildekode for Python 3.13 (formen på "invalid choice"-beskeden): <https://github.com/python/cpython/blob/3.13/Lib/argparse.py>
+- bash(1), parameteren `$?`: <https://man7.org/linux/man-pages/man1/bash.1.html>
+- Python-versionen i Debian trixie: <https://packages.debian.org/trixie/python3>

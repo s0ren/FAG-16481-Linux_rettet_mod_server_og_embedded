@@ -1,0 +1,345 @@
+---
+title: "Eksekverbare scripts"
+subtitle: "Shebang, chmod +x, PATH, filsystemets mapper og symlinks"
+date: 2026-12-01
+maalpinde: [2, 3, 7]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Lav hej (bash) i ~/projekter som i "Eksempel: et script, du kører med ./", og se "Permission denied" før chmod +x og "Hej fra ..." efter.
+2. TJEK: at /usr/bin/python ikke findes på Raspberry Pi OS Lite (trixie) (ls -l /usr/bin/python, og at python-is-python3 ikke er installeret). Ret derefter shebang-linjen i hej.py til #!/usr/bin/python, og se fejlen "bad interpreter: No such file or directory".
+3. Kør echo $PATH som almindelig bruger på Pi'en, og ret den viste PATH, hvis den ikke passer. TJEK: Raspberry Pi OS' standard-PATH.
+4. TJEK: at readlink -f /usr/bin/python3 giver /usr/bin/python3.13 på trixie.
+5. Lav cputemp og symlinket i /usr/local/bin som i "Eksempel: et program, du kan kalde ved navn", og kør cputemp fra /tmp. Se ls -l- og readlink -f-uddata, og ret dem på siden, hvis de afviger. Prøv også øvelse 5: se, at det relative link cputemp2 er brudt, og TJEK at "cputemp2" ved navn giver "command not found", mens /usr/local/bin/cputemp2 giver "No such file or directory".
+6. TJEK: at hjemmemapper på Raspberry Pi OS Lite (trixie) har rettighederne drwx------ (0700), også for den første bruger, der er oprettet med Raspberry Pi Imager, så andre brugere ikke kan følge et link ind i dem.
+7. TJEK: fejlteksten fra env, når filen har Windows-linjeskift: begge linjer ("python3\r": No such file or directory og "use -[v]S to pass options in shebang lines"), og om anførselstegnene er '...' eller ‘...’ i Pi'ens UTF-8-locale.
+8. TJEK: hvad dpkg -S /usr/bin/ls skriver på trixie (øvelse 6).
+9. BILLEDE: terminalen med ls -l /usr/local/bin, der viser symlinket og pilen.
+10. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+
+I [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd) kørte du dine Python-programmer med `python3 hej.py`, fra den mappe, hvor filen lå. Sådan arbejder man ikke med færdige programmer på Linux: `ls`, `nano` og `apt` kalder du bare ved navn, fra en vilkårlig mappe. Denne side viser, hvordan dit eget script bliver en rigtig kommando: med en shebang-linje, en eksekverbar fil, en fornuftig placering i filsystemet og et symlink. Det er det, du skal bruge i [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd) og i krav 3.1 i [Opgave 3](../Opgaver/Opgave_3_Service.qmd#eksekverbar-ved-navn).
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
+:::
+
+## Formål
+
+- Du kan skrive en shebang-linje og forklare, hvorfor `#!/usr/bin/env python3` virker på Raspberry Pi OS, og `#!/usr/bin/python` ikke gør.
+- Du kan gøre en fil eksekverbar med `chmod +x` og køre den med `./`.
+- Du kan forklare, hvad `PATH` er, og finde ud af, hvor en kommando ligger, med `which`, `ls -l` og `readlink -f`.
+- Du kan lave et symbolsk link med `ln -s`.
+- Du kan vælge den rigtige mappe til et program efter Filesystem Hierarchy Standard: `/usr/bin`, `/usr/local/bin` eller `/opt/<pakke>/bin`.
+
+## Målpinde
+
+Siden arbejder med målpind 2, 3 og 7 (se [Læringsmål](../laeringsmaal.qmd)): hvordan Linux-filsystemet er bygget op (2), kommandoerne `chmod`, `ln`, `which` og `readlink` (3), og hvordan Linux starter et program ud fra shebang-linjen (7).
+
+## Forudsætninger
+
+- [Øvelse 1](../Oevelser/Oevelse_1_Opsaetning.qmd): du kan logge ind på Pi'en med SSH.
+- [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd): du har skrevet `hej.py` og set shebang-linjen `#!/usr/bin/python` i `space_invader.py`.
+- Du kan oprette og redigere en fil med `nano` og bruge `cd` og `ls`.
+
+## Shebang: hvilket program skal køre filen?
+
+Et Python-script er en tekstfil. Processoren kan ikke køre den direkte; det er Python-fortolkeren (interpreteren), der læser og udfører den. Når du skriver `python3 hej.py`, starter du selv fortolkeren og giver den filen.
+
+Skal filen kunne køres som et program i sig selv, må den selv fortælle, hvilken fortolker der skal bruges. Det gør første linje, *shebang*-linjen, som starter med tegnene `#!`:
+
+```{.python filename="hej.py"}
+#!/usr/bin/env python3
+print("Hej")
+```
+
+Når du kører filen, læser Linux-kernen første linje og starter i stedet programmet efter `#!` med filens navn som argument. `./hej.py` bliver altså til `/usr/bin/env python3 ./hej.py`. For Python selv er linjen bare en kommentar, fordi den starter med `#`.
+
+Der er tre almindelige måder at skrive den på:
+
+| Shebang | Hvad sker der | På Raspberry Pi OS |
+|---|---|---|
+| `#!/usr/bin/env python3` | `env` leder efter `python3` i `PATH` (se nedenfor) og starter den | Virker. Anbefales i Pythons egen dokumentation |
+| `#!/usr/bin/python3` | Starter netop filen `/usr/bin/python3` | Virker, men kun hvor Python ligger præcis dér |
+| `#!/usr/bin/python` | Starter filen `/usr/bin/python` | Virker **ikke**: filen findes ikke |
+
+Den sidste er den, du så i `space_invader.py`. Debian, som Raspberry Pi OS bygger på, installerer kun `python3`. Kommandoen `python` kommer først med, hvis man installerer pakken `python-is-python3`, som laver et link fra `/usr/bin/python` til `python3`. <!-- TJEK: at /usr/bin/python ikke findes på Raspberry Pi OS Lite (trixie) --> Kører du et script med den forkerte shebang, svarer bash:
+
+```text
+-bash: ./space_invader.py: /usr/bin/python: bad interpreter: No such file or directory
+```
+
+Fejlen handler altså ikke om dit script, men om fortolkeren, der ikke findes. Brug `#!/usr/bin/env python3` til Python og `#!/usr/bin/env bash` til bash-scripts.
+
+Shebang-linjen skal stå på allerførste linje, og `#!` skal være de to første tegn i filen. Når kernen har shebang-linjen, er filnavnet ligegyldigt: filen behøver ikke hedde `.py` for at blive kørt som Python. Derfor kan dine programmer hedde `clearHat` eller `minapp` uden endelse.
+
+## Eksekverbar: `chmod +x`
+
+En fil kan kun køres som et program, hvis den har rettigheden *execute* (`x`). En ny fil, du laver med `nano`, har den ikke. Det ser du med `ls -l`:
+
+```bash
+ls -l hej.py
+```
+
+```text
+-rw-r--r-- 1 <brugernavn> <brugernavn> 36 Dec  1 10:12 hej.py
+```
+
+De tre grupper `rw-`, `r--` og `r--` er rettighederne for ejeren, gruppen og alle andre: `r` er læse, `w` er skrive og `x` er køre. Giv filen `x` med `chmod`:
+
+```bash
+chmod +x hej.py
+ls -l hej.py
+```
+
+```text
+-rwxr-xr-x 1 <brugernavn> <brugernavn> 36 Dec  1 10:12 hej.py
+```
+
+`chmod +x` uden `u`, `g` eller `o` foran giver alle `x`, undtagen dem, din `umask` udelukker. Et script skal også kunne *læses* af den, der kører det, fordi fortolkeren læser filen.
+
+## `PATH`: hvor leder shellen efter kommandoer?
+
+Når du skriver et kommandonavn uden `/` i, f.eks. `ls`, leder bash efter en fil med det navn i en liste af mapper. Listen står i miljøvariablen `PATH`, adskilt af kolon:
+
+```bash
+echo $PATH
+```
+
+```text
+/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+```
+<!-- TJEK: Raspberry Pi OS' standard-PATH for en almindelig bruger (Debians /etc/profile sætter denne). Hvis ~/.local/bin eller ~/bin findes, tilføjer ~/.profile dem også. -->
+
+Bash prøver mapperne fra venstre mod højre og kører den første fil, der passer. Finder den ingen, skriver den `command not found`, og kommandoen får exit-status 127 (se den med `echo $?`). Shellen selv kører videre.
+
+Den mappe, du står i, er **ikke** med i `PATH`. Det er bevidst: ellers kunne en fil med navnet `ls` i en fremmed mappe blive kørt i stedet for den rigtige `ls`. Vil du køre en fil i den mappe, du står i, skal du derfor skrive stien selv, og `./` betyder "i den mappe, jeg står i":
+
+```bash
+./hej.py
+```
+
+Indeholder kommandoen en `/`, leder bash slet ikke i `PATH`, men kører præcis den fil. Det samme gælder en fuld sti som `/home/<brugernavn>/projekter/hej.py`.
+
+For at kunne skrive `clearHat` eller `minapp` uden `./` skal programmet altså ligge i en af mapperne i `PATH`, eller der skal ligge et link til det dér.
+
+### Hvor ligger en kommando?
+
+| Kommando | Hvad den viser |
+|---|---|
+| `which python3` | Den fil i `PATH`, som bash ville køre, f.eks. `/usr/bin/python3` |
+| `type python3` | Det samme, men bash' eget svar; viser også, hvis navnet er et alias eller en indbygget kommando |
+| `ls -l /usr/bin/python3` | Om filen er et link, og i så fald hvor det peger hen (efter `->`) |
+| `readlink -f /usr/bin/python3` | Den endelige fil, når alle links er fulgt, f.eks. `/usr/bin/python3.13` |
+
+<!-- TJEK: at readlink -f /usr/bin/python3 giver /usr/bin/python3.13 på trixie. -->
+
+## Store og små bogstaver
+
+Linux skelner mellem store og små bogstaver i alle fil- og mappenavne. `clearHat`, `clearhat` og `ClearHat` er tre forskellige navne, og `/opt/sensehat` og `/opt/senseHat` er to forskellige mapper. Det er en klassisk fejl, hvis du er vant til Windows, hvor det er ligegyldigt. Når opgaven siger, at programmet hedder `clearHat`, skal du stave det præcis sådan, både i filnavnet, i linket og når du kører det.
+
+## Symlinks: et navn, der peger på en anden fil
+
+Et *symbolsk link* (symlink) er en lille fil, der kun indeholder en sti til en anden fil. Når du åbner eller kører linket, følger systemet stien. Linux bruger det selv overalt; `/usr/bin/python3` er et link til den aktuelle Python-udgave.
+
+Du laver et symlink med `ln -s`:
+
+```text
+ln -s <mål> <linknavn>
+```
+
+- `<mål>` er den fil, linket skal pege på. Den skal komme **først**.
+- `<linknavn>` er det nye link.
+
+Huskeregel: rækkefølgen er den samme som i `cp <fra> <til>`: det, der findes i forvejen, først.
+
+Brug en **absolut** sti (der starter med `/`) som mål. En relativ sti i et link bliver nemlig læst i forhold til den mappe, *linket* ligger i, ikke den mappe, du stod i, da du lavede det.
+
+Med et symlink kan programmet ligge ét sted, og navnet kan ligge i en mappe i `PATH`. Retter du i programmet, virker linket stadig, for det peger bare på filen.
+
+`ls -l` viser et link med et `l` forrest og pilen `->` til målet:
+
+```text
+lrwxrwxrwx 1 root root 41 Dec  1 10:30 /usr/local/bin/cputemp -> /home/<brugernavn>/projekter/cputemp/cputemp
+```
+
+Tallet før datoen (her 41) er linkets størrelse, og den er antallet af tegn i målstien. Det afhænger altså af dit brugernavn.
+
+Rettighederne `rwxrwxrwx` på selve linket betyder ingenting; det er målfilens rettigheder, der gælder. Derfor er det målfilen, der skal have `chmod +x`. Giver du `chmod` linkets navn, ændrer den målfilen, for linket har ingen rettigheder af sine egne.
+
+## Hvor skal programmet ligge? Filesystem Hierarchy Standard
+
+Mapperne i et Linux-system er ikke tilfældige. *Filesystem Hierarchy Standard* (FHS) beskriver, hvad der hører hjemme hvor, og Debian (og dermed Raspberry Pi OS) følger FHS 3.0. For programmer er tre steder vigtige:
+
+| Mappe | Hvad hører hjemme der | Hvem lægger filer der |
+|---|---|---|
+| `/usr/bin` | Systemets almindelige kommandoer (FHS 4.4) | Distributionens pakker, installeret med `apt`. Ikke dig |
+| `/usr/local/bin` | Programmer, som administratoren selv installerer lokalt (FHS 4.9). Bliver ikke overskrevet, når systemet opdateres | Dig som administrator. Debian-pakker må ikke lægge filer her |
+| `/opt/<pakke>/bin` | Programmer fra en selvstændig tilføjet pakke, hvor alle pakkens filer ligger samlet under `/opt/<pakke>/` (FHS 3.13) | Den, der installerer pakken |
+
+Tre ting at bemærke:
+
+- Læg aldrig dine egne programmer i `/usr/bin`. Filer dér kan blive overskrevet eller slettet, når `apt` opdaterer systemet, og du kan ikke se, hvad der er dit, og hvad der er systemets.
+- `/usr/local/bin` står allerede i `PATH`, men `/opt/<pakke>/bin` gør ikke. Et program i `/opt` skal derfor have et symlink i en mappe i `PATH`, eller brugeren skal skrive hele stien.
+- Både `/usr/local` og `/opt` ejes af root. Du skal bruge `sudo` for at oprette mapper, kopiere filer og lave links dér, fordi en almindelig bruger ikke må ændre systemets mapper.
+
+[Opgave 2](../Opgaver/Opgave_2_clearHat.qmd) bruger både `/opt` og `/usr/local/bin`. Eksemplerne nedenfor viser byggestenene; det er din opgave at sætte dem sammen.
+
+## Eksempel: et script, du kører med `./`
+
+Opret en mappe til dine projekter og et lille bash-script:
+
+```bash
+mkdir -p ~/projekter
+cd ~/projekter
+nano hej
+```
+
+```{.bash filename="hej"}
+#!/usr/bin/env bash
+# Viser maskinens navn, så du kan se, hvilken Pi scriptet kører på
+echo "Hej fra $(hostname)"
+```
+
+Prøv at køre det, før det er eksekverbart, og igen bagefter:
+
+```bash
+./hej
+chmod +x hej
+./hej
+hej
+```
+
+```text
+-bash: ./hej: Permission denied
+Hej fra <værtsnavn>
+-bash: hej: command not found
+```
+
+Første forsøg fejler, fordi filen mangler `x`. Det andet virker. Det tredje fejler, fordi `~/projekter` ikke står i `PATH`.
+
+## Eksempel: et program, du kan kalde ved navn
+
+Her bliver et Python-program til kommandoen `cputemp`, som du kan køre fra en vilkårlig mappe. Programmet læser CPU'ens temperatur, så det virker også uden Sense HAT.
+
+```bash
+mkdir -p ~/projekter/cputemp
+cd ~/projekter/cputemp
+nano cputemp
+```
+
+```{.python filename="cputemp"}
+#!/usr/bin/env python3
+"""Skriver CPU'ens temperatur i grader celsius."""
+
+# Kernen stiller temperaturen til rådighed som en tekstfil i tusindedele grader
+TEMP_FIL = "/sys/class/thermal/thermal_zone0/temp"
+
+
+def laes_cpu_temperatur():
+    with open(TEMP_FIL) as fil:
+        return int(fil.read()) / 1000
+
+
+def main():
+    print(f"CPU: {laes_cpu_temperatur():.1f} °C")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Gør filen eksekverbar, og test den, hvor den ligger:
+
+```bash
+chmod +x cputemp
+./cputemp
+```
+
+Lav så et symlink i `/usr/local/bin`. Det kræver `sudo`, fordi mappen ejes af root. Din shell udvider `~` til den fulde sti til din hjemmemappe, før `sudo` kører, så målet bliver en absolut sti:
+
+```bash
+sudo ln -s ~/projekter/cputemp/cputemp /usr/local/bin/cputemp
+```
+
+Gå til en anden mappe, og kør programmet ved navn. Se derefter, hvor det ligger:
+
+```bash
+cd /tmp
+cputemp
+which cputemp
+ls -l /usr/local/bin/cputemp
+readlink -f /usr/local/bin/cputemp
+```
+
+```text
+CPU: 47.2 °C
+/usr/local/bin/cputemp
+lrwxrwxrwx 1 root root 41 Dec  1 10:30 /usr/local/bin/cputemp -> /home/<brugernavn>/projekter/cputemp/cputemp
+/home/<brugernavn>/projekter/cputemp/cputemp
+```
+
+::: {.billede-mangler}
+Terminalen på Pi'en med `ls -l /usr/local/bin`, hvor symlinket og pilen `->` til målfilen ses. Se lignende eksempler i `man ln`: [ln(1)](https://man7.org/linux/man-pages/man1/ln.1.html).
+:::
+
+Et link ind i din egen hjemmemappe er praktisk, mens du udvikler: du retter i filen, og kommandoen bruger straks den nye udgave. Til et færdigt program er det ikke godt nok. Andre brugere har normalt ikke adgang til din hjemmemappe (rettighederne er `drwx------`), så de kan ikke følge linket, og det gælder også en service, der kører som en anden bruger. Derfor installerer man færdige programmer et fælles sted, f.eks. under `/opt`, som i Opgave 2.
+
+<!-- TJEK: at hjemmemapper på Raspberry Pi OS Lite (trixie) har rettighederne 0700 (adduser har brugt DIR_MODE=0700 siden bookworm), også for den første bruger, som Imager/userconf opretter. -->
+
+Vil du fjerne linket igen, sletter du kun linket; filen, det peger på, bliver liggende:
+
+```bash
+sudo rm /usr/local/bin/cputemp
+```
+
+## Øvelser
+
+1. Lav `hej` fra det første eksempel. Kør `./hej` før og efter `chmod +x`, og skriv de to svar ned. Hvad viser `ls -l hej` før og efter?
+2. Gør `hej.py` fra Øvelse 2 eksekverbar, og kør den med `./hej.py`. Ret shebang-linjen til `#!/usr/bin/python`, og kør igen. Skriv fejlteksten ned, og forklar med dine egne ord, hvad den betyder. Ret linjen tilbage.
+3. Kør `echo $PATH`. Hvilke mapper leder bash i, og i hvilken rækkefølge? Find derefter med `which`, `ls -l` og `readlink -f`, hvor `python3` ligger, og hvilken fil der faktisk bliver kørt.
+4. Lav `cputemp` og symlinket fra det andet eksempel. Kør `cputemp` fra `/tmp`. Kør også `CPUtemp`, og forklar svaret.
+5. Prøv at lave symlinket med en relativ sti: stå i din hjemmemappe (`cd ~`), og kør `sudo ln -s projekter/cputemp/cputemp /usr/local/bin/cputemp2`. Virker `cputemp2`? Se med `ls -l`, hvor linket peger hen, og forklar. Slet `cputemp2` bagefter.
+6. *Ekstra:* Kør `dpkg -S /usr/bin/ls`. Hvad fortæller svaret om, hvem der har lagt filen i `/usr/bin`? Prøv det samme med `/usr/local/bin/cputemp`, og forklar forskellen. Se derefter, hvad der ligger i `/usr/local/bin` og `/opt` på din Pi.
+
+<!-- TJEK: hvad dpkg -S /usr/bin/ls skriver på trixie (pakken coreutils), og at dpkg -S /usr/local/bin/cputemp svarer "no path found matching pattern". -->
+
+## Typiske fejl
+
+- **`Permission denied`:** filen mangler `x`. Kør `chmod +x` på filen. Giver du `chmod` linkets navn, ændrer den målfilen, for et link har ikke sine egne rettigheder.
+- **`bad interpreter: No such file or directory`:** fortolkeren i shebang-linjen findes ikke, typisk `#!/usr/bin/python`. Brug `#!/usr/bin/env python3`.
+- **`/usr/bin/env: 'python3\r': No such file or directory`:** filen er gemt med Windows-linjeskift (CRLF), og `\r` er blevet en del af fortolkerens navn. `env` skriver også en linje mere, `/usr/bin/env: use -[v]S to pass options in shebang lines`. Den er misvisende her: den egentlige fejl er `\r`. Gem filen med LF-linjeskift; i VS Code står det nederst til højre i statuslinjen. <!-- TJEK: den præcise fejltekst fra env på trixie, begge linjer, og om anførselstegnene er '...' eller ‘...’ i Pi'ens UTF-8-locale. -->
+- **`command not found`:** programmet ligger ikke i en mappe i `PATH`, linket mangler eller er brudt, eller navnet er stavet med forkerte store og små bogstaver.
+- **Linket er rødt i `ls`, eller du får `command not found` (når du kører det ved navn) eller `No such file or directory` (når du kører det med fuld sti):** linket peger på en sti, der ikke findes. Se med `ls -l`, hvor det peger hen. Typisk er `<mål>` og `<linknavn>` byttet om, eller målet er en relativ sti. <!-- TJEK: at et brudt link ved navn giver "command not found" og med fuld sti "No such file or directory" (øvelse 5). -->
+- **`ln: failed to create symbolic link ...: File exists`:** der ligger allerede et link med det navn. Slet det med `rm`, og lav det igen.
+- **`ln: failed to create symbolic link ...: Permission denied`:** du har glemt `sudo` i en mappe, som root ejer.
+- **Bash kører en gammel placering:** bash husker, hvor den fandt en kommando. Har du flyttet programmet, så kør `hash -r`, så bash glemmer de gemte placeringer, eller log ind igen.
+
+## Læs videre
+
+### Shebang på Wikipedia
+
+Den engelske artikel [Shebang (Unix)]{lang="en"} på Wikipedia, <https://en.wikipedia.org/wiki/Shebang_(Unix)>, forklarer shebang-linjen grundigere end denne side: historien, hvordan forskellige Unix-systemer læser linjen, og problemer med Windows-linjeskift og BOM (et usynligt tegn, som nogle editorer sætter først i filen).
+
+Artiklen handler om Unix generelt, ikke kun Linux. Når den nævner korte grænser for linjens længde (16 eller cirka 32 tegn), er det historie: siden Linux 5.1 læser kernen op til 255 tegn af linjen. Artiklens pointe om, at `/usr/bin/env` ikke findes på alle systemer, er rigtig, men gælder ikke Raspberry Pi OS, hvor `env` altid er installeret.
+
+## Kilder
+
+- Python-dokumentationen, Using Python on Unix platforms (shebang og `chmod +x`): <https://docs.python.org/3/using/unix.html>
+- `execve(2)`, hvordan kernen kører et script med `#!`: <https://man7.org/linux/man-pages/man2/execve.2.html>
+- GNU Bash manual, Command Search and Execution (`PATH`): <https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html>
+- `bash(1)`, `PATH`, `hash` og `type`: <https://man7.org/linux/man-pages/man1/bash.1.html>
+- `chmod(1)`: <https://man7.org/linux/man-pages/man1/chmod.1.html>
+- `ln(1)`: <https://man7.org/linux/man-pages/man1/ln.1.html>
+- `readlink(1)`: <https://man7.org/linux/man-pages/man1/readlink.1.html>
+- Filesystem Hierarchy Standard 3.0, afsnit 3.13 `/opt`: <https://specifications.freedesktop.org/fhs/latest/opt.html>
+- Filesystem Hierarchy Standard 3.0, afsnit 4.4 `/usr/bin`: <https://specifications.freedesktop.org/fhs/latest/usrBin.html>
+- Filesystem Hierarchy Standard 3.0, afsnit 4.9 `/usr/local`: <https://specifications.freedesktop.org/fhs/latest/usrLocal.html>
+- Debian Policy, kapitel 9.1 (FHS 3.0, og at pakker ikke må lægge filer i `/usr/local`): <https://www.debian.org/doc/debian-policy/ch-opersys.html>
+- Debian-pakken `python-is-python3`: <https://packages.debian.org/trixie/python-is-python3>
+- Debian-pakken `debianutils` (indeholder `which`): <https://packages.debian.org/trixie/debianutils>
+- Raspberry Pi OS, udgaver: <https://www.raspberrypi.com/software/operating-systems/>
