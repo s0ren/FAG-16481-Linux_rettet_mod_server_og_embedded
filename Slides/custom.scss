@@ -1,0 +1,228 @@
+/*-- scss:defaults --*/
+
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@500..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap');
+
+// Farver
+$dark: #12261F;
+$dark2: #1C362D;
+$light: #F4F1E8;
+$light2: #E8E3D4;
+$copper: #D9823B;
+$copper-text: #A85A1C;
+$copper-bright: #E39A55;
+$body: #3F4A45;
+$body-dark: #C9D8CF;
+$line: #CFC8B4;
+
+// Reveal/Quarto-variabler
+$body-bg: $light;
+$body-color: $dark;
+$link-color: $copper-text;
+$font-family-sans-serif: 'Inter', Arial, sans-serif;
+$font-family-monospace: 'JetBrains Mono', 'Courier New', monospace;
+$presentation-font-size-root: 30px;
+$presentation-heading-font: 'Rubik', Arial, sans-serif;
+$presentation-heading-color: $dark;
+$presentation-heading-font-weight: 600;
+$presentation-heading-text-transform: none;
+$presentation-heading-line-height: 1.1;
+$presentation-h2-font-size: 64px;
+$presentation-h3-font-size: 40px;
+
+/*-- scss:rules --*/
+
+// Slide-lærred: 1920×1080 med 128px margener
+.reveal .slides > section {
+  padding: 128px;
+  box-sizing: border-box;
+  height: 1080px;
+  text-align: left;
+}
+
+.reveal .slides p { margin: 0; }
+.reveal .slides img { margin: 0; max-height: none; max-width: none; display: block; }
+
+// Overskrifter
+.reveal h2,
+.reveal .h2 {
+  font-family: 'Rubik', Arial, sans-serif;
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: $dark;
+  margin: 0 0 56px 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.reveal section.tight h2 { margin-bottom: 24px; }
+
+.reveal h3,
+.reveal .h3 {
+  font-family: 'Rubik', Arial, sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: $dark;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+// Lille overlinje over overskriften: sættes med data-eyebrow="…" på sliden
+.reveal .slides > section[data-eyebrow]::before {
+  content: attr(data-eyebrow);
+  display: block;
+}
+.reveal .slides > section[data-eyebrow]::before,
+.reveal .eyebrow {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  color: $copper-text;
+  margin: 0 0 16px 0;
+}
+
+// Brødtekst
+.reveal .lead { font-size: 30px; line-height: 1.45; color: $body; }
+.reveal .small { font-size: 24px; line-height: 1.45; color: $body; }
+.reveal .label { font-size: 30px; font-weight: 600; line-height: 1.3; color: $dark; }
+.reveal .big {
+  font-family: 'Rubik', Arial, sans-serif;
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: $dark;
+}
+
+// Mørke slides
+.reveal section.dark { color: $light; }
+.reveal section.dark h2,
+.reveal section.dark h3,
+.reveal section.dark .h3,
+.reveal section.dark .h2 { color: $light; }
+.reveal section.dark .lead { color: $body-dark; }
+.reveal section.dark .eyebrow,
+.reveal .slides > section.dark[data-eyebrow]::before { color: $copper-bright; }
+
+// Kobber-slide
+.reveal section.accent .eyebrow { color: $dark; }
+
+// Animation når sliden vises
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal .slides section.present .rise {
+  animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section.present .rise { animation: none; }
+}
+
+// Forside
+.reveal .cover-row { display: flex; align-items: center; justify-content: space-between; gap: 96px; height: 824px; }
+.reveal .cover-text { width: 940px; }
+.reveal .title {
+  font-family: 'Rubik', Arial, sans-serif;
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 1.02;
+  color: $light;
+  margin-bottom: 40px;
+}
+.reveal .cover-lead { font-size: 30px; line-height: 1.45; color: $body-dark; width: 820px; }
+
+// Tekst + illustration
+.reveal .split { display: flex; align-items: center; justify-content: space-between; gap: 80px; height: 824px; }
+.reveal .split-text { width: 860px; }
+.reveal .statement-text { width: 960px; }
+
+// Kortgitter
+.reveal .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.reveal .place {
+  background: $light2;
+  border-radius: 20px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// Sammenligning
+.reveal .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+.reveal .cmp {
+  background: $light2;
+  border-radius: 20px;
+  padding: 48px;
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+.reveal .cmp-on { background: $dark; }
+.reveal .cmp-body { display: flex; flex-direction: column; gap: 16px; }
+.reveal .cmp-text { font-size: 30px; line-height: 1.45; color: $body; }
+.reveal .cmp-on .h3 { color: $light; }
+.reveal .cmp-on .cmp-text { color: $body-dark; }
+
+// Spændvidde
+.reveal .range { display: flex; align-items: center; justify-content: space-between; height: 560px; }
+.reveal .range-item { width: 420px; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.reveal .range-label { font-size: 30px; font-weight: 600; line-height: 1.3; color: $dark; text-align: center; }
+
+// Rækker
+.reveal .rows { display: flex; flex-direction: column; }
+.reveal .row {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 18px 0;
+  border-top: 2px solid $line;
+}
+.reveal .row-last { border-bottom: 2px solid $line; }
+.reveal .row h3 { width: 560px; }
+.reveal .row-text { font-size: 30px; line-height: 1.4; color: $body; flex: 1; }
+
+// Kendetegn
+.reveal .trait {
+  background: $dark2;
+  border-radius: 20px;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-top: 6px solid $copper-bright;
+}
+
+// Udvikling
+.reveal .dev { display: grid; grid-template-columns: 560px 1fr; gap: 96px; }
+.reveal .dev-col { display: flex; flex-direction: column; gap: 32px; }
+.reveal .pills { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.reveal .pill {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 30px;
+  font-weight: 500;
+  background: $dark;
+  color: $light;
+  border-radius: 14px;
+  padding: 20px 24px;
+  text-align: center;
+}
+.reveal .flow { display: flex; flex-direction: column; }
+.reveal .step {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: $light2;
+  border-radius: 20px;
+  padding: 20px 32px;
+}
+.reveal .step-body { display: flex; flex-direction: column; gap: 4px; }
+.reveal .step-arrow { margin: 8px 0 8px 48px; }
+
+// Sidetal og kontroller i paletten
+.reveal .slide-number { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 20px; background: transparent; color: $body; }
+.reveal .controls { color: $copper; }
+.reveal .progress { color: $copper; }

@@ -20,16 +20,19 @@ The official målpinde are in `_fagbeskrivelse/fagbeskrivelse.md`. There are 10.
 
 ## Content
 
-- `index.qmd`: introduction, tools and the week plan (not written yet)
+- `index.qmd`: introduction, tools, the 3-day plan (Forløb) and assessment (Bedømmelse, with TJEK comments for the teacher)
 - `Grundlag/`: basics from earlier subjects (e.g. programming in Python)
-- `Emner/`: the subject's topics (the shell, files and permissions, packages, services, networking, scripts, embedded Linux on Raspberry Pi …)
+- `Emner/`: the subject's topics. Coming (written later, linked from Opgave 3 already): `eksekverbare_scripts.qmd`, `kommandolinjeparametre.qmd`, `signaler.qmd`, `systemd.qmd`, `makefile.qmd`, `man_pages.qmd`, `sense_hat.qmd`
+- `Oevelser/`: exercises: `Oevelse_1_Opsaetning.qmd` (setting up the Raspberry Pi and Sense HAT) and `Oevelse_2_Sense_HAT.qmd` (the Sense HAT library and display)
+- `Opgaver/`: three assignments, each with a checklist: `Opgave_1_Undersoegelse.qmd` (investigation and presentation), `Opgave_2_clearHat.qmd`, `Opgave_3_Service.qmd` (a service on the Raspberry Pi with Sense HAT)
+- `Slides/embedded-linux.qmd`: the deck on embedded Linux (1920 x 1080, its own `custom.scss`)
 - Approved pilot page: none yet
 
 ## Subject conventions
 
 - Linux: Raspberry Pi OS Lite on a class set of Raspberry Pi 4, installed from scratch by each student. No Ubuntu: the Pi is both server and embedded machine.
 - Languages: bash and Python, possibly C# and others. Code rules for teaching pages: `.claude/skills/undervisningsside/fagregler.md`
-- The template's example assignment (`Opgaver/Eksempelopgave*.qmd`) and slides (`Slides/eksempel_slides.qmd`) are still here; delete them when the first real ones exist.
+- The template's example assignment has been deleted (the real assignments replace it). `Slides/eksempel_slides.qmd` is kept as the pattern for new decks.
 
 ## Course runs
 

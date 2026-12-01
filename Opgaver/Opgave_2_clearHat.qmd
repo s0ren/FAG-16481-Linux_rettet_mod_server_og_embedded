@@ -1,0 +1,69 @@
+---
+title: "Opgave 2: clearHat"
+subtitle: "Et lille program, der slukker Sense HAT'ens display"
+date: 2026-12-01
+draft: true
+maalpinde: [3, 6, 7]
+format: {html: default, typst: default}
+---
+
+Opgaven bygger på casen i [Opgave 1](Opgave_1_Undersoegelse.qmd#case): du udvikler embedded software på en Raspberry Pi med Sense HAT.
+
+Inden den store programmeringsopgave laver du et lille Python-program, der slukker (clearer) Sense HAT'ens LED-display.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
+:::
+<!-- TJEK: udgave og dato er kopieret fra Øvelse 2; ret dem sammen med øvelsessiderne, hvis de ikke passer. -->
+
+## Forudsætninger
+
+- Du har lavet [Øvelse 2: Sense HAT-biblioteket og displayet](../Oevelser/Oevelse_2_Sense_HAT.qmd). Den efterlod en space invader på displayet, og den er det, `clearHat` skal rydde væk.
+
+Shebang-linjer, eksekverbare filer, filsystemets mapper (FHS) og symlinks er forklaret på emnesiden [Eksekverbare scripts](../Emner/eksekverbare_scripts.qmd).
+
+## Krav
+
+1. Programmet hedder `clearHat` og er skrevet i Python.
+2. Filen har en **shebang-linje** og er **eksekverbar**.
+3. Filnavnet har **ingen** `.py`-endelse.
+4. Filen ligger i `/opt/sensehat/bin/`.
+5. I `/usr/local/bin/` laver du et **symbolsk link** (symlink), der peger på filens egentlige placering i `/opt/sensehat/bin/`.
+
+Mapperne under `/opt` og `/usr/local` ejes af root, så du skal bruge `sudo`, når du opretter mappen, kopierer filen og laver linket.
+
+Placeringen følger Filesystem Hierarchy Standard (FHS): en selvstændig pakke, som administratoren installerer, ligger i `/opt/<pakke>/`, og programmer, brugeren kalder, i `/opt/<pakke>/bin`. `/usr/local/bin` er til programmer, administratoren selv installerer, og den mappe er allerede med i `PATH`. `/usr/bin` hører til distributionens egne pakker, så dér lægger du ikke dine egne programmer.
+
+Programmet skal derefter kunne køres fra en vilkårlig mappe med kommandoen:
+
+```bash
+clearHat
+```
+
+Test det ved først at køre space invader-eksemplet fra [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd). Eksemplet indlæser billedet med en relativ sti, så det skal køres fra mappen `~/eksempler`:
+
+```bash
+cd ~/eksempler
+python3 space_invader.py
+```
+
+Kør derefter `clearHat` fra en vilkårlig mappe. Displayet skal blive helt slukket.
+
+## Aflevering
+
+Programmet `clearHat` afleveres på itslearning.
+
+*Hvor på itslearning: følger.*
+
+<!-- TJEK: hvor på itslearning (mappe eller afleveringsopgave). -->
+
+## Bedømmelse
+
+Du demonstrerer `clearHat` for læreren på forløbets sidste dag:
+
+- vis, at space invaderen forsvinder, når du kører `clearHat` fra en vilkårlig mappe
+- forklar, hvordan de enkelte krav er løst, og hvilke kommandoer du har brugt
+
+Checklisten findes også som [selvstændig side og PDF](Opgave_2_clearHat_checkliste.qmd).
+
+{{< include _checkliste_opgave_2.qmd >}}

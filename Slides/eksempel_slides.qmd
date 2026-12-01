@@ -6,10 +6,12 @@ draft: true
 toc: false
 format:
   revealjs:
-    width: 1280
-    height: 720
+    width: 1920
+    height: 1080
     smaller: true
-    margin: 0.05          # revealjs: luft om sliden som brøkdel; overskriver PDF-margin fra _quarto.yml
+    margin: 0             # revealjs: ingen luft om sliden; overskriver PDF-margin fra _quarto.yml
+    min-scale: 0.2
+    max-scale: 2
     slide-number: true
     preview-links: false
 ---

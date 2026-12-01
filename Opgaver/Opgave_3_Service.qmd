@@ -1,0 +1,126 @@
+---
+title: "Opgave 3: Programmering af service på Raspberry Pi med Sense HAT"
+subtitle: "En app, der viser temperatur og luftfugtighed, fra kommandolinjen og som service"
+date: 2026-12-01
+draft: true
+maalpinde: [1, 5, 6, 7, 8, 9, 10]
+format: {html: default, typst: default}
+---
+
+Opgaven bygger på casen i [Opgave 1](Opgave_1_Undersoegelse.qmd#case): her skriver du den software, der senere skal flyttes over på kundens board.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
+:::
+<!-- TJEK: udgave og dato er kopieret fra Øvelse 2; ret dem sammen med øvelsessiderne, hvis de ikke passer. -->
+
+## Forudsætninger
+
+- Du har lavet [Øvelse 2: Sense HAT-biblioteket og displayet](../Oevelser/Oevelse_2_Sense_HAT.qmd).
+- Du har lavet [Opgave 2: clearHat](Opgave_2_clearHat.qmd).
+
+## Opgaven
+
+Skriv en Python-app til Raspberry Pi med Sense HAT, som aflæser og viser temperatur og luftfugtighed. Appen skal både kunne startes direkte fra kommandolinjen og installeres og køres som en service.
+
+For at følge konventioner og best practice for embedded software skal appen opfylde kravene nedenfor. I eksemplerne hedder appen `minapp`; du vælger selv navnet.
+
+### 3.1 Eksekverbar ved navn
+
+Appen skal kunne startes med sit navn alene, uden `python`, uden `./` og uden `.py`:
+
+```bash
+minapp -p temp
+```
+
+Ikke tilladt (skal **ikke** køres):
+
+```text
+python minapp.py
+./minapp.py
+./minapp
+```
+
+Se [Eksekverbare scripts](../Emner/eksekverbare_scripts.qmd).
+
+### 3.2 Fange kill-signaler
+
+Appen skal fange mindst SIGTERM og SIGINT og lukke pænt ned (f.eks. slukke LED-matrixen).
+
+Se [Signaler](../Emner/signaler.qmd).
+
+### 3.3 Kørsel som service
+
+Appen skal kunne køre som en systemd-service. Du skal desuden kunne forklare forskellen på systemd og init.d.
+
+Se [systemd](../Emner/systemd.qmd).
+
+### 3.4 Kommandolinjeparameter `-p`
+
+- `-p temp` starter appen og viser temperatur
+- `-p fugt` starter appen og viser luftfugtighed
+
+Angives en anden værdi, skal appen skrive følgende på konsollen og afslutte:
+
+```text
+Den angivne værdi er ikke tilladt.
+```
+
+Se [Kommandolinjeparametre](../Emner/kommandolinjeparametre.qmd).
+
+### 3.5 Makefile
+
+Der skal være en Makefile, som en administrator kan bruge til at installere og administrere appen. Find selv på navne til targets:
+
+1. **Target 1:** Opretter undermappen `Temp` i projektmappen (der, hvor Makefile og Markdown-filen til man-siden ligger), kopierer scriptet derind og sørger for, at det kan kaldes ved navn (f.eks. med et symlink, som i Opgave 2).
+2. **Target 2:** Stopper appen som service.
+3. **Target 3:** Starter appen som service.
+4. **Target `all`:** Kalder alle targets.
+
+Se [Makefile](../Emner/makefile.qmd).
+
+### 3.6 Man page
+
+Der skal være en man page, som beskriver appens funktionalitet, så `man minapp` virker. Den skal følge de gældende konventioner for opbygning (sektioner som NAME, SYNOPSIS, DESCRIPTION, OPTIONS osv.), ikke bare tilfældig tekst.
+
+Se [Man pages](../Emner/man_pages.qmd).
+
+### 3.7 Joystick
+
+1. Vis temperatur i celsius på LED-matrixen som standard, når appen starter.
+2. Skift til visning af luftfugtighed ved tryk i midten af joysticket.
+3. Visningen skal kunne roteres med joysticket:
+   - Op: 0 grader
+   - Højre: 90 grader
+   - Ned: 180 grader
+   - Venstre: 270 grader
+
+Se [Sense HAT](../Emner/sense_hat.qmd).
+
+## Aflevering
+
+Appen, Makefile, unit-filen og man-siden (Markdown-kilden) afleveres på itslearning.
+
+*Hvor på itslearning: følger.*
+
+<!-- TJEK: hvor på itslearning (mappe eller afleveringsopgave), og om det skal være en zip-fil eller et link til et git-repo. -->
+
+## Bedømmelse
+
+På forløbets sidste dag demonstrerer du appen for læreren. Du skal vise, at:
+
+- appen kører fra kommandolinjen
+- appen kører som service
+- Makefile'en virker
+- man page'en virker
+
+Til demonstrationen skal du forklare:
+
+- hvordan de enkelte krav er løst
+- hvilke kommandoer der udføres for at bygge, teste, konfigurere osv.
+- om du har valgt nogle værktøjer frem for andre, og hvorfor
+- forskellen på systemd og init.d
+
+Checklisten findes også som [selvstændig side og PDF](Opgave_3_Service_checkliste.qmd).
+
+{{< include _checkliste_opgave_3.qmd >}}

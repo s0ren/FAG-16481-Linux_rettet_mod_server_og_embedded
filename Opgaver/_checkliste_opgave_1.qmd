@@ -1,0 +1,13 @@
+<!-- Bedømmelseskriterier for Opgave 1.
+     Inkluderes i Opgave_1_Undersoegelse.qmd og Opgave_1_Undersoegelse_checkliste.qmd. Ret kun her. -->
+
+-   [ ] Custom board
+    -   [ ] Hvad er et custom board?
+    -   [ ] Hvad er forskellen på et board, der kan køre Linux, og et, der ikke kan?
+-   [ ] Embedded software
+    -   [ ] Hvad er embedded software?
+    -   [ ] Hvad kendetegner det?
+    -   [ ] Hvilke konventioner og best practices gælder for det?
+-   [ ] Fremlæggelse
+    -   [ ] Svarene fremlægges mundtligt (gerne med disposition og/eller slides)
+    -   [ ] Spørgsmål fra holdet og læreren besvares

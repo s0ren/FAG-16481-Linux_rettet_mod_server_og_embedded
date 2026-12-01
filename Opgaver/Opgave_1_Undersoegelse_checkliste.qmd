@@ -1,0 +1,11 @@
+---
+title: "Checkliste: Opgave 1: Undersøgelse og fremlæggelse"
+subtitle: "Spørgsmål som indgår i bedømmelsen"
+date: 2026-12-01
+draft: true
+format: {html: default, typst: {toc: false}}
+---
+
+Hører til [Opgave 1: Undersøgelse og fremlæggelse](Opgave_1_Undersoegelse.qmd).
+
+{{< include _checkliste_opgave_1.qmd >}}

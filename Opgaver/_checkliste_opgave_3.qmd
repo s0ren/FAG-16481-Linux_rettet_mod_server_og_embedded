@@ -1,0 +1,35 @@
+<!-- Bedømmelseskriterier for Opgave 3.
+     Inkluderes i Opgave_3_Service.qmd og Opgave_3_Service_checkliste.qmd. Ret kun her. -->
+
+-   [ ] 3.1 Eksekverbar ved navn
+    -   [ ] Appen startes med sit navn alene (uden `python`, `./` og `.py`)
+-   [ ] 3.2 Kill-signaler
+    -   [ ] SIGTERM fanges, og appen lukker pænt ned
+    -   [ ] SIGINT fanges, og appen lukker pænt ned
+-   [ ] 3.3 Service
+    -   [ ] Appen kan køre som systemd-service
+-   [ ] 3.4 Kommandolinjeparameter `-p`
+    -   [ ] `-p temp` viser temperatur
+    -   [ ] `-p fugt` viser luftfugtighed
+    -   [ ] En anden værdi giver "Den angivne værdi er ikke tilladt." og afslutter appen
+-   [ ] 3.5 Makefile
+    -   [ ] Target 1 opretter undermappen `Temp` i projektmappen, kopierer scriptet derind og gør det kaldbart ved navn
+    -   [ ] Target 2 stopper appen som service
+    -   [ ] Target 3 starter appen som service
+    -   [ ] Target `all` kalder alle targets
+-   [ ] 3.6 Man page
+    -   [ ] `man <appens-navn>` virker
+    -   [ ] Følger konventionerne (NAME, SYNOPSIS, DESCRIPTION, OPTIONS osv.)
+-   [ ] 3.7 Joystick
+    -   [ ] Temperatur i celsius vises som standard ved start
+    -   [ ] Tryk i midten skifter til luftfugtighed
+    -   [ ] Visningen roteres med joysticket (op 0°, højre 90°, ned 180°, venstre 270°)
+-   [ ] Demonstration
+    -   [ ] Appen kører fra kommandolinjen
+    -   [ ] Appen kører som service
+    -   [ ] Makefile og man page virker
+-   [ ] Forklaring
+    -   [ ] Hvordan de enkelte krav er løst
+    -   [ ] Hvilke kommandoer der udføres for at bygge, teste, konfigurere osv.
+    -   [ ] Valg af værktøjer, og hvorfor
+    -   [ ] Forskellen på systemd og init.d

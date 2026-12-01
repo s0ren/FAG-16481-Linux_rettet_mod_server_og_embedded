@@ -1,0 +1,454 @@
+---
+title: "Embedded Linux og embedded software"
+date: 2026-12-01
+draft: true
+# Ingen ekstra titel- eller indholdsslide: decket har sin egen forside (#cover).
+# title giver navnet i Slides-listen; Quarto laver så en titelslide, som
+# data-visibility="hidden" fjerner, før reveal.js viser decket.
+# Ingen embed-resources: decket bor på sitet, og custom.scss henter skrifter
+# fra Google Fonts, som ikke kan indlejres uden netadgang under render.
+title-slide-attributes:
+  data-visibility: hidden
+toc: false
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    width: 1920
+    height: 1080
+    margin: 0
+    min-scale: 0.2
+    max-scale: 2
+    center: false
+    transition: fade
+    background-transition: fade
+    slide-number: c/t
+    hash: true
+    controls: true
+    progress: true
+---
+
+## {#cover .dark background-color="#12261F"}
+
+::: {.cover-row}
+::: {.cover-text}
+::: {.eyebrow}
+INTRO · EMBEDDED LINUX
+:::
+
+::: {.title}
+Embedded Linux og embedded software
+:::
+
+::: {.cover-lead}
+De små computere, der er bygget ind i alt fra opvaskemaskiner til industrirobotter
+:::
+:::
+
+```{=html}
+<img class="rise" style="--i:2" src="images/cover-chip.svg" width="600" height="600" alt="Illustration af en mikrochip på et printkort">
+```
+:::
+
+::: notes
+Intro til Embedded Linux (Dag 1): hvad Embedded Linux og embedded software er, hvor det bruges, og hvordan det udvikles.
+:::
+
+## {#hvad}
+
+::: {.split}
+::: {.split-text}
+::: {.eyebrow}
+HVAD ER EMBEDDED LINUX?
+:::
+
+::: {.h2}
+En minimal Linux til små, indbyggede computere
+:::
+
+::: {.lead}
+Embedded Linux er en minimal version af Linux, der bruges til at styre små computere indbygget i elektroniske enheder, som ikke er en pc.
+:::
+:::
+
+```{=html}
+<img class="rise" style="--i:1" src="images/opvask-chip.svg" width="640" height="560" alt="Illustration af en opvaskemaskine med en lille computer indbygget i kontrolpanelet, vist forstørret">
+```
+:::
+
+::: notes
+Pointen: Det er stadig Linux, men skåret ned til det, enheden har brug for. Computeren sidder skjult inde i et produkt, f.eks. i kontrolpanelet på en opvaskemaskine.
+:::
+
+## Hvor findes Embedded Linux? {#steder data-eyebrow="EKSEMPLER"}
+
+::: {.grid3}
+::: {.place .rise style="--i:0"}
+```{=html}
+<img src="images/bil.svg" width="96" height="96" alt="Ikon: bil">
+```
+::: {.label}
+Bilens infotainmentsystem
+:::
+:::
+
+::: {.place .rise style="--i:1"}
+```{=html}
+<img src="images/opvaskemaskine.svg" width="96" height="96" alt="Ikon: opvaskemaskine">
+```
+::: {.label}
+Opvaskemaskinen
+:::
+:::
+
+::: {.place .rise style="--i:2"}
+```{=html}
+<img src="images/robot.svg" width="96" height="96" alt="Ikon: robot">
+```
+::: {.label}
+Robotter på et lager
+:::
+:::
+
+::: {.place .rise style="--i:3"}
+```{=html}
+<img src="images/kamera.svg" width="96" height="96" alt="Ikon: overvågningskamera">
+```
+::: {.label}
+Overvågningskameraer
+:::
+:::
+
+::: {.place .rise style="--i:4"}
+```{=html}
+<img src="images/serverrack.svg" width="96" height="96" alt="Ikon: serverrack">
+```
+::: {.label}
+Klimastyring i datacentre
+:::
+:::
+
+::: {.place .rise style="--i:5"}
+```{=html}
+<img src="images/industrirobot.svg" width="96" height="96" alt="Ikon: industrirobot">
+```
+::: {.label}
+Industrirobotter og produktionslinjer
+:::
+:::
+:::
+
+::: notes
+Fælles for eksemplerne: Ingen af dem ligner en computer, men alle har en indbygget computer, der løser én bestemt opgave.
+:::
+
+## {#statement .accent background-color="#D9823B"}
+
+::: {.split}
+::: {.statement-text}
+::: {.eyebrow}
+UDEN GRAFISK BRUGERFLADE
+:::
+
+::: {.big}
+Ikke Windows eller macOS, men noget småt, effektivt og stabilt – ofte Linux uden grafisk brugerflade.
+:::
+:::
+
+```{=html}
+<img class="rise" style="--i:1" src="images/terminal.svg" width="560" height="420" alt="Illustration af et terminalvindue med kommandolinjer">
+```
+:::
+
+::: notes
+Embedded-systemer har sjældent skærm og mus. De styres via terminalen, f.eks. over SSH – præcis som vores Raspberry Pi’er med Raspberry Pi OS Lite.
+:::
+
+## Software designet til specifik hardware {#software .tight data-eyebrow="HVAD ER EMBEDDED SOFTWARE?"}
+
+::: {.lead}
+I modsætning til generel software er indlejret software skræddersyet til enheder med dedikerede funktioner.
+:::
+
+::: {.compare}
+::: {.cmp .rise style="--i:0"}
+```{=html}
+<img src="images/skaerm.svg" width="112" height="112" alt="Ikon: computerskærm">
+```
+::: {.cmp-body}
+::: {.h3}
+Generel software
+:::
+
+::: {.cmp-text}
+Kører på almindelige computere som pc’er og bærbare.
+:::
+:::
+:::
+
+::: {.cmp .cmp-on .rise style="--i:1"}
+```{=html}
+<img src="images/chip-lys.svg" width="112" height="112" alt="Ikon: mikrochip">
+```
+::: {.cmp-body}
+::: {.h3}
+Indlejret software
+:::
+
+::: {.cmp-text}
+Skræddersyet til at betjene specifikke hardwaresystemer med dedikerede funktioner.
+:::
+:::
+:::
+:::
+
+::: notes
+Indlejret software er det danske ord for embedded software. Forskellen: En pc kan bruges til næsten alt, mens en embedded enhed er bygget til én opgave.
+:::
+
+## Fra simple gadgets til komplekse systemer {#spaend .tight background-color="#E8E3D4" data-eyebrow="SPÆNDVIDDE"}
+
+::: {.lead}
+Udviklere skriver kode til maskiner og enheder, som man normalt ikke betragter som computere.
+:::
+
+::: {.range}
+::: {.range-item .rise style="--i:0"}
+```{=html}
+<img src="images/ur.svg" width="200" height="200" alt="Ikon: digitalt ur">
+```
+::: {.range-label}
+Digitale ure
+:::
+:::
+
+```{=html}
+<img src="images/pil-hoejre.svg" width="120" height="60" alt="">
+```
+
+::: {.range-item .rise style="--i:1"}
+```{=html}
+<img src="images/sensor.svg" width="200" height="200" alt="Ikon: enhed med sensor og display">
+```
+::: {.range-label}
+Enheder med sensorer og displays
+:::
+:::
+
+```{=html}
+<img src="images/pil-hoejre.svg" width="120" height="60" alt="">
+```
+
+::: {.range-item .rise style="--i:2"}
+```{=html}
+<img src="images/motor.svg" width="200" height="200" alt="Ikon: bilmotor">
+```
+::: {.range-label}
+Bilmotorer
+:::
+:::
+:::
+
+::: notes
+Embedded software findes i alle størrelser – fra et lille ur til styringen af en bilmotor.
+:::
+
+## Hvor bruges det? {#brug data-eyebrow="ANVENDELSER"}
+
+::: {.rows}
+::: {.row .rise style="--i:0"}
+```{=html}
+<img src="images/hus.svg" width="64" height="64" alt="Ikon: hus">
+```
+### Husholdningsapparater
+
+::: {.row-text}
+Vaskemaskiner, mikroovne og termostater
+:::
+:::
+
+::: {.row .rise style="--i:1"}
+```{=html}
+<img src="images/bil-lille.svg" width="64" height="64" alt="Ikon: bil">
+```
+### Biler
+
+::: {.row-text}
+Airbags, ABS-bremser og infotainment
+:::
+:::
+
+::: {.row .rise style="--i:2"}
+```{=html}
+<img src="images/telefon.svg" width="64" height="64" alt="Ikon: smartphone">
+```
+### Forbrugerelektronik
+
+::: {.row-text}
+Smartphones, digitale kameraer og smart-tv
+:::
+:::
+
+::: {.row .rise style="--i:3"}
+```{=html}
+<img src="images/tandhjul.svg" width="64" height="64" alt="Ikon: tandhjul">
+```
+### Industrielle maskiner
+
+::: {.row-text}
+Robotter, produktionsudstyr og kontrolsystemer
+:::
+:::
+
+::: {.row .row-last .rise style="--i:4"}
+```{=html}
+<img src="images/puls.svg" width="64" height="64" alt="Ikon: pulskurve">
+```
+### Medicinsk udstyr
+
+::: {.row-text}
+Pacemakere, MR-scannere og blodtryksmålere
+:::
+:::
+:::
+
+::: notes
+Spørg holdet: Hvilke af disse enheder har I selv brugt i dag?
+:::
+
+## Tre kendetegn ved embedded software {#kendetegn .dark background-color="#12261F" data-eyebrow="NØGLEKARAKTERISTIKA"}
+
+::: {.grid3}
+::: {.trait .rise style="--i:0"}
+```{=html}
+<img src="images/skive.svg" width="120" height="120" alt="Ikon: skydeskive">
+```
+### Specifik funktion
+
+::: {.lead}
+Softwaren er designet til en bestemt opgave.
+:::
+:::
+
+::: {.trait .rise style="--i:1"}
+```{=html}
+<img src="images/chip-moerk.svg" width="120" height="120" alt="Ikon: mikrochip">
+```
+### Begrænsede ressourcer
+
+::: {.lead}
+Kører ofte på hardware med begrænset hukommelse, processorkraft og lagerplads.
+:::
+:::
+
+::: {.trait .rise style="--i:2"}
+```{=html}
+<img src="images/stopur.svg" width="120" height="120" alt="Ikon: stopur">
+```
+### Realtidsdrift
+
+::: {.lead}
+Mange indlejrede systemer skal reagere på hændelser i realtid.
+:::
+:::
+:::
+
+::: notes
+Koblet til opgaven: Raspberry Pi’en har langt færre ressourcer end en pc, og appen skal reagere med det samme, når joysticket bruges.
+:::
+
+## Hvordan udvikles det? {#udvikling data-eyebrow="UDVIKLING"}
+
+::: {.dev}
+::: {.dev-col}
+::: {.h3}
+Sprog
+:::
+
+::: {.pills}
+::: {.pill .rise style="--i:0"}
+C
+:::
+
+::: {.pill .rise style="--i:1"}
+C++
+:::
+
+::: {.pill .rise style="--i:2"}
+Python
+:::
+
+::: {.pill .rise style="--i:3"}
+Assembly
+:::
+:::
+
+::: {.lead}
+Typisk C eller C++, men Python og Assembly bruges også.
+:::
+:::
+
+::: {.dev-col}
+::: {.h3}
+Værktøjer
+:::
+
+::: {.flow}
+::: {.step .rise style="--i:1"}
+```{=html}
+<img src="images/kode.svg" width="64" height="64" alt="Ikon: kode">
+```
+::: {.step-body}
+::: {.h3}
+IDE
+:::
+
+::: {.small}
+Skriv og fejlret koden
+:::
+:::
+:::
+
+```{=html}
+<img class="step-arrow" src="images/pil-ned.svg" width="32" height="48" alt="">
+```
+
+::: {.step .rise style="--i:2"}
+```{=html}
+<img src="images/tandhjul.svg" width="64" height="64" alt="Ikon: tandhjul">
+```
+::: {.step-body}
+::: {.h3}
+Krydskompilator
+:::
+
+::: {.small}
+Oversætter koden til enhedens processor
+:::
+:::
+:::
+
+```{=html}
+<img class="step-arrow" src="images/pil-ned.svg" width="32" height="48" alt="">
+```
+
+::: {.step .rise style="--i:3"}
+```{=html}
+<img src="images/afspil.svg" width="64" height="64" alt="Ikon: afspil">
+```
+::: {.step-body}
+::: {.h3}
+Simulator
+:::
+
+::: {.small}
+Test softwaren uden den rigtige hardware
+:::
+:::
+:::
+:::
+:::
+:::
+
+::: notes
+En krydskompilator kører på udviklerens pc, men laver programmer til en anden processor, f.eks. ARM-processoren i en Raspberry Pi. I opgaven bruger vi Python, som ikke skal kompileres.
+:::

@@ -1,0 +1,13 @@
+<!-- Bedømmelseskriterier for Opgave 2.
+     Inkluderes i Opgave_2_clearHat.qmd og Opgave_2_clearHat_checkliste.qmd. Ret kun her. -->
+
+-   [ ] Programmet
+    -   [ ] Hedder `clearHat` og er skrevet i Python
+    -   [ ] Har en shebang-linje og er eksekverbart
+    -   [ ] Filnavnet har ingen `.py`-endelse
+    -   [ ] Ligger i `/opt/sensehat/bin/`
+    -   [ ] Et symlink i `/usr/local/bin/` peger på filen i `/opt/sensehat/bin/`
+-   [ ] Demonstration
+    -   [ ] `clearHat` kan køres fra en vilkårlig mappe
+    -   [ ] Space invaderen fra Øvelse 2 forsvinder, og displayet er helt slukket
+    -   [ ] Det forklares, hvordan kravene er løst, og hvilke kommandoer der er brugt

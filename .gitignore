@@ -5,6 +5,9 @@ output/**
 /.quarto/
 **/*.quarto_ipynb
 
+# Python-cache (fx fra _scripts/)
+__pycache__/
+
 # Lokale noter
 /todo.md
 _itslearning/

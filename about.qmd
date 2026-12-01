@@ -10,7 +10,7 @@ Sitet samler undervisningsmaterialet til faget **{{< var fag.nummer >}} {{< var 
 Siderne findes i menuen i venstre side. De er delt op sådan:
 
 Forside
-: Introduktion til forløbet, de værktøjer vi bruger, og **ugeplanen**. Start her, når du skal finde ud af, hvad der sker i dag.
+: Introduktion til forløbet, de værktøjer vi bruger, og **planen for forløbet**. Start her, når du skal finde ud af, hvad der sker i dag.
 
 Grundlag
 : Det, du skal kunne fra tidligere fag og forløb. Brug siderne som opslag, når du skal genopfriske noget.
@@ -18,8 +18,11 @@ Grundlag
 Emner
 : Fagets stof: forklaringer, eksempler og øvelser.
 
+Øvelser
+: Mindre, trinvise øvelser, fx at sætte Raspberry Pi'en op og prøve Sense HAT'en.
+
 Opgaver
-: Øvelser og projektopgaver, som vi arbejder med undervejs i forløbet, med tilhørende checklister.
+: Projektopgaver, som vi arbejder med undervejs i forløbet, med tilhørende checklister. Opgaverne kan også hentes som PDF.
 
 Slides
 : Præsentationer fra undervisningen. Hver præsentation hører til en side eller en opgave, som har hele teksten.

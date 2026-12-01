@@ -1,0 +1,151 @@
+---
+title: "Øvelse 1: Opsætning af Raspberry Pi og Sense HAT"
+subtitle: "Fra tomt SD-kort til en Pi, du kan arbejde på over SSH og i VS Code"
+date: 2026-12-01
+maalpinde: [2, 3, 4]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Versionscallout: passer "Trixie, 1. december 2026" med den udgave, der ligger i Imager, når forløbet starter?
+2. TJEK: fanernes navne i Raspberry Pi Imager (Device, OS, Storage, Customisation, Writing) og underfanerne under Customisation, med den Imager-version, der er på skolens pc'er.
+3. TJEK: at en adgangskode til WiFi'et med "/" i navnet (IoT_H3/4) virker, når det skrives i Imager.
+4. TJEK: at ssh <brugernavn>@<hostnavn>.local virker på skolens netværk (mDNS), og at pc'erne kan finde Pi'en.
+5. TJEK: om git er med i Lite-udgaven, eller om apt install faktisk installerer det (kommandoen virker begge veje).
+6. Afprøv hele øvelsen fra tomt SD-kort til VS Code Remote-SSH. TJEK især, at Remote-SSH virker mod Raspberry Pi OS Lite 64-bit (Trixie) på Pi 4: VS Code-dokumentationen nævner kun 32-bit Raspberry Pi OS og ARM64 Ubuntu.
+7. BILLEDE: Imagers vindue med valg af enhed og OS (Lite, 64-bit).
+8. BILLEDE: Imagers Customisation-faner (hostnavn, bruger, Wi-Fi, Remote access).
+9. BILLEDE: VS Code forbundet til Pi'en (grønt felt nederst til venstre med SSH: <hostnavn>.local).
+10. Fjern IKKE AFPRØVET, denne tjekliste og alle TJEK- og BILLEDE-kommentarer.
+-->
+
+Firmaets kunde har fået bygget et board, der skal aflæse temperatur og luftfugtighed og vise dem på et display. Boardet er ikke klar endnu, så du udvikler og tester softwaren på en Raspberry Pi med en Sense HAT. I denne øvelse gør du Pi'en klar: du skriver operativsystemet ud på SD-kortet, logger ind over netværket og forbinder VS Code til den.
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit), Debian 13 "Trixie", udgivet 1. december 2026.
+:::
+
+## Formål
+
+- Du kan sætte en Raspberry Pi op *headless*: uden skærm, tastatur og mus, så den kun bruges over netværket.
+- Du kan skrive Raspberry Pi OS Lite ud på et SD-kort med Raspberry Pi Imager og sætte det op, så Pi'en kommer på netværket ved første opstart.
+- Du kan logge ind på Pi'en med SSH og opdatere og installere pakker med `apt`.
+- Du kan arbejde på Pi'en fra VS Code med udvidelsen Remote - SSH.
+- Du kender de vigtigste dele af Sense HAT.
+
+## Målpinde
+
+Øvelsen arbejder med målpind 2, 3 og 4 (se [Læringsmål](../laeringsmaal.qmd)).
+
+## Forudsætninger
+
+- En pc (din egen eller en af skolens låne-pc'er) med VS Code og en terminal.
+- Udstyret fra skolens klassesæt (se nedenfor).
+- Navnet på skolens WiFi og adgangskoden. Netværket hedder IoT_H3/4, og adgangskoden får du af læreren.
+
+## Udstyr
+
+Skolen stiller et klassesæt til rådighed med:
+
+- Raspberry Pi 4 med 32 GB SD-kort
+- Sense HAT monteret på hver Pi
+- Kortlæsere til at skrive operativsystemet ud på SD-kortet
+
+Du skal selv bruge en pc – din egen eller en af skolens låne-pc'er.
+
+## Installer operativsystemet
+
+Vi slutter ikke skærm og tastatur til Pi'erne, kun i nødstilfælde. En computer, der kører uden skærm, tastatur og mus og kun bruges over netværket, kaldes *headless* ([headless]{lang="en"}). Sådan kører de fleste servere og embedded-enheder også: de står et sted, hvor ingen sidder ved dem, og de styres over netværket.
+
+Derfor skal alt, Pi'en skal bruge for at komme på netværket, sættes op, inden kortet skrives.
+
+1. Installer **Raspberry Pi Imager** på pc'en (se [Kilder](#kilder)).
+2. Sæt SD-kortet i kortlæseren og start Imager.
+3. Under **Device** vælger du **Raspberry Pi 4**.
+4. Under **OS** vælger du den nyeste **Raspberry Pi OS Lite (64-bit)**. Lite er udgaven uden grafisk brugerflade. Den ligger under *Raspberry Pi OS (other)*. <!-- TJEK: menupunktets navn i den aktuelle Imager. -->
+5. Under **Storage** vælger du SD-kortet. Lad **Exclude system drives** være slået til, så du ikke kommer til at slette pc'ens egen disk. Imager sletter alt på det kort, du vælger.
+6. Under **Customisation** (tilpasning af OS'et) angiver du:
+   - et **hostnavn** (unikt – så du kan finde netop din Pi på netværket). Brug kun bogstaver, tal og bindestreg.
+   - **lokalisering**: vælg Danmark/København, så tidszone og tastatur passer
+   - et **personligt brugernavn**
+   - en **adgangskode**
+   - **Wi-Fi**: netværket IoT_H3/4 og adgangskoden, som du får af læreren. Sæt WiFi-landet til Danmark (DK), hvis Imager spørger om det. <!-- TJEK: om WiFi-landet sættes under Localisation eller Wi-Fi i den Imager-version, skolen bruger. -->
+   - **Remote access**: slå **Enable SSH** til, så du kan logge ind over netværket fra første opstart, og vælg **Use password authentication**.
+7. Under **Writing** tjekker du dine valg og vælger **Write** og derefter **I understand, erase and write**. Lad Imager gøre verificeringen færdig.
+8. Sæt kortet i Pi'en og tænd den. Første opstart kan tage et par minutter.
+
+::: {.billede-mangler}
+Raspberry Pi Imager med Raspberry Pi 4 valgt som enhed og Raspberry Pi OS Lite (64-bit) valgt som OS. Se lignende billeder: [Getting started](https://www.raspberrypi.com/documentation/computers/getting-started.html#install-using-imager).
+:::
+
+::: {.billede-mangler}
+Imagers Customisation-faner med hostnavn, bruger, Wi-Fi og Remote access (SSH slået til). Skjul WiFi-adgangskoden på billedet.
+:::
+
+## Første login og opsætning
+
+Log ind fra pc'ens terminal. Første gang spørger `ssh`, om du stoler på Pi'ens nøgle; svar `yes`.
+
+```bash
+ssh <brugernavn>@<hostnavn>.local
+```
+
+Opdater systemet. `apt` ændrer i systemets filer, så kommandoerne skal køres som root med `sudo`. `apt update` henter listen over nye pakkeversioner, og `apt full-upgrade` installerer dem:
+
+```bash
+sudo apt update
+sudo apt full-upgrade -y
+```
+
+Installer de nødvendige pakker (også med `sudo`, af samme grund):
+
+```bash
+sudo apt install -y python3 git mc
+```
+
+`mc` er Midnight Commander, en filhåndtering i terminalen. Python-biblioteket til Sense HAT installerer du i [Øvelse 2](Oevelse_2_Sense_HAT.qmd).
+
+## Forbind med VS Code
+
+1. Installer udvidelsen **Remote - SSH** i VS Code.
+2. Tryk `Ctrl+Shift+P` og vælg **Remote-SSH: Connect to Host…**
+3. Skriv `<brugernavn>@<hostnavn>.local` og log ind. <!-- TJEK: at Remote-SSH virker mod Raspberry Pi OS Lite 64-bit (Trixie) på Pi 4; dokumentationen nævner kun 32-bit Raspberry Pi OS og ARM64 Ubuntu. -->
+
+Du kan nu redigere filer direkte på Pi'en og bruge terminalen i VS Code.
+
+::: {.billede-mangler}
+VS Code forbundet til Pi'en: feltet nederst til venstre viser "SSH: <hostnavn>.local", og terminalen er åben på Pi'en.
+:::
+
+## Sense HAT
+
+Sense HAT har bl.a.:
+
+- **8×8 LED-matrix** (64 RGB-LED'er), som kan vise grafik og rullende tekst i farver
+- **Joystick** med fem retninger: op, ned, venstre, højre og tryk i midten
+- **Sensorer** til temperatur, luftfugtighed og lufttryk
+- **Bevægelsessensorer** (gyroskop, accelerometer og magnetometer) og en farve- og lyssensor
+
+**Bemærk:** Temperatursensoren sidder tæt på Pi'ens CPU og bliver varmet op af den, så den måler for højt. Se forslag til kompensation på emnesiden [Sense HAT](../Emner/sense_hat.qmd).
+
+## Typiske fejl
+
+- **`ssh: Could not resolve hostname`**: Pi'en er ikke kommet på netværket endnu (vent et par minutter), eller hostnavn eller WiFi er skrevet forkert i Imager. Skriv kortet igen med de rigtige indstillinger.
+- **`Permission denied`** ved login: forkert brugernavn eller adgangskode. Der er ingen standardbruger `pi`; det er dit eget brugernavn fra Imager.
+- **`Connection refused`**: SSH blev ikke slået til under Remote access.
+- **To Pi'er med samme hostnavn**: du ender på din sidemands Pi. Vælg et hostnavn, ingen andre bruger.
+
+## Videre
+
+Når du kan logge ind på Pi'en fra VS Code, går du videre til [Øvelse 2: Sense HAT-biblioteket og displayet](Oevelse_2_Sense_HAT.qmd).
+
+## Kilder
+
+- Raspberry Pi Imager: <https://www.raspberrypi.com/software/>
+- Raspberry Pi OS (udgaver og datoer): <https://www.raspberrypi.com/software/operating-systems/>
+- Kom i gang med Raspberry Pi: <https://www.raspberrypi.com/documentation/computers/getting-started.html>
+- Fjernadgang med SSH: <https://www.raspberrypi.com/documentation/computers/remote-access.html>
+- VS Code Remote - SSH: <https://code.visualstudio.com/docs/remote/ssh>

@@ -1,0 +1,184 @@
+---
+title: "Øvelse 2: Sense HAT-biblioteket og displayet"
+subtitle: "Installér Python-biblioteket og vis tekst og billeder på LED-displayet"
+date: 2026-12-01
+maalpinde: [3, 6, 7, 8, 9]
+draft: true
+---
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Installér sense-hat med apt på en frisk Raspberry Pi OS Lite (trixie, 2026-12-01) på en Pi 4 med Sense HAT, og genstart.
+2. Kør tjek-kommandoen i trin 2 og se, at den skriver "Sense HAT er klar".
+3. Kør hej.py, også med rød tekst, og se teksten rulle over displayet.
+4. Hent space_invader.py og space_invader.png med wget, kør scriptet, og se, at billedet bliver stående, når programmet er slut.
+5. TJEK: at kommandoen python ikke findes på Lite (så ./space_invader.py fejler med "/usr/bin/python: bad interpreter").
+6. TJEK: at en almindelig bruger (ikke root) kan bruge Sense HAT'en uden sudo efter installationen.
+7. TJEK: at sense-hat ikke allerede er installeret på Lite-billedet (på desktop-udgaven er den måske forudinstalleret).
+8. BILLEDE: Sense HAT'en med den rullende tekst.
+9. BILLEDE: space invaderen på displayet.
+10. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+
+I [Øvelse 1](Oevelse_1_Opsaetning.qmd) satte du Raspberry Pi'en og Sense HAT'en op. Nu skal du få Pi'en til at styre Sense HAT'en fra et Python-program. Det kræver et bibliotek, `sense_hat`, som ikke følger med Raspberry Pi OS Lite. Når det er installeret, kan du skrive tekst og tegne billeder på det lille LED-display med 8 × 8 lysdioder, og det er dét, du bygger videre på i [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd) og [Opgave 3](../Opgaver/Opgave_3_Service.qmd).
+
+::: {.callout-note}
+Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 "trixie", udgivet 2026-12-01).
+:::
+
+## Formål
+
+- Du kan installere en pakke fra Raspberry Pi OS' pakkearkiv med `apt`.
+- Du kan tjekke fra kommandolinjen, at et Python-bibliotek er installeret.
+- Du kan skrive et lille Python-program, der viser tekst på Sense HAT'ens display.
+- Du kan hente et eksempel fra nettet med `wget` og køre det.
+
+## Målpinde
+
+Øvelsen arbejder med målpind 3, 6, 7, 8 og 9 (se [Læringsmål](../laeringsmaal.qmd)): du installerer en pakke med `apt` (3), programmerer Sense HAT'en i Python på en embedded Linux (6, 7 og 8) og finder selv svar i API-dokumentationen (9).
+
+## Forudsætninger
+
+- [Øvelse 1: Opsætning af Raspberry Pi og Sense HAT](Oevelse_1_Opsaetning.qmd): Pi'en kører Raspberry Pi OS Lite, er på skolens netværk, og du kan logge ind med SSH. Sense HAT'en sidder på Pi'ens GPIO-stik.
+- Pi'en skal have adgang til internettet for at hente pakker og eksempler.
+
+## Trin 1: Installér pakken
+
+Biblioteket `sense_hat` ligger som pakken `sense-hat` i Raspberry Pi OS' pakkearkiv. Bemærk forskellen: pakken hedder `sense-hat` med bindestreg, mens Python-modulet, du importerer, hedder `sense_hat` med understregning. Pakken trækker selv det, den skal bruge, med ind, bl.a. selve Python-biblioteket (`python3-sense-hat`).
+
+```bash
+sudo apt update
+sudo apt install -y sense-hat
+sudo reboot
+```
+
+- `sudo` er nødvendigt, fordi `apt` ændrer i systemets filer, og det må kun root.
+- `apt update` henter den nyeste liste over pakker, så du får den aktuelle udgave.
+- `-y` svarer ja til spørgsmålet, om pakken skal installeres.
+- `sudo reboot` genstarter Pi'en. Både bibliotekets egen vejledning og Raspberry Pis dokumentation siger, at du skal genstarte efter installationen, så I²C-bussen, som Sense HAT'ens sensorer bruger, bliver slået til.
+
+SSH-forbindelsen bliver afbrudt, når Pi'en genstarter. Vent et halvt minuts tid, og log ind igen.
+
+## Trin 2: Tjek at biblioteket virker
+
+```bash
+python3 -c "from sense_hat import SenseHat; print('Sense HAT er klar')"
+```
+
+`python3 -c` kører den Python-kode, der står i anførselstegnene, uden at du skal lave en fil. Koden importerer biblioteket og skriver en besked. Hvis alt er i orden, ser du:
+
+```text
+Sense HAT er klar
+```
+
+Kommer der en fejl i stedet, så læs fejlteksten. `ModuleNotFoundError: No module named 'sense_hat'` betyder, at installationen ikke gik igennem: kør trin 1 igen, og læs, hvad `apt` skriver.
+
+## Trin 3: Dit første program
+
+Opret filen `hej.py`, f.eks. med `nano hej.py`, med dette indhold. Det er bibliotekets eget "Hello world"-eksempel, med en shebang-linje øverst:
+
+```{.python filename="hej.py"}
+#!/usr/bin/env python3
+from sense_hat import SenseHat
+
+sense = SenseHat()
+
+sense.show_message("Hello world!")
+```
+
+Første linje er en *shebang*, som fortæller systemet, hvilket program der skal køre filen. Den får først betydning, når du gør filen eksekverbar; det ser du på i [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd). Indtil da kører du filen med `python3`:
+
+```bash
+python3 hej.py
+```
+
+Teksten ruller fra højre mod venstre hen over LED-displayet. `show_message` venter, til hele teksten er rullet forbi, og så slutter programmet.
+
+::: {.billede-mangler}
+Sense HAT'en på en Raspberry Pi 4 med "Hello world!" midt i rulningen. Se lignende billeder: [Sense HAT hos Raspberry Pi](https://www.raspberrypi.com/documentation/accessories/sense-hat.html).
+:::
+
+Prøv nu at ændre teksten og farven. Farven angives som rød, grøn og blå, hver fra 0 til 255:
+
+```python
+sense.show_message("Hej H3", text_colour=[255, 0, 0])
+```
+
+Bemærk den britiske stavemåde `colour`. Skriver du `color`, får du en fejl.
+
+## Trin 4: Hent et eksempel, der efterlader noget på displayet
+
+Biblioteket har en mappe med eksempler: <https://github.com/astro-pi/python-sense-hat/tree/master/docs/examples>. Du skal hente eksemplet *Space Invader*, som består af et lille Python-script og et billede på 8 × 8 pixels.
+
+```bash
+mkdir -p ~/eksempler
+cd ~/eksempler
+wget https://raw.githubusercontent.com/astro-pi/python-sense-hat/master/docs/examples/space_invader.py
+wget https://raw.githubusercontent.com/astro-pi/python-sense-hat/master/docs/examples/space_invader.png
+```
+
+- `mkdir -p` laver mappen `eksempler` i din hjemmemappe (`~`) og giver ingen fejl, hvis den findes i forvejen.
+- `wget` henter en fil fra nettet og gemmer den i den mappe, du står i. Adresserne starter med `raw.githubusercontent.com`, som giver selve filen og ikke GitHubs webside om den.
+
+Se scriptet:
+
+```bash
+cat space_invader.py
+```
+
+```text
+#!/usr/bin/python
+from sense_hat import SenseHat
+
+sense = SenseHat()
+sense.clear()
+sense.load_image("space_invader.png")
+```
+
+Scriptet slukker displayet med `clear()` og viser så billedet med `load_image()`. Filnavnet er relativt, så Python leder efter billedet i den mappe, du står i, når du kører scriptet. Kør det derfor fra `~/eksempler`:
+
+```bash
+python3 space_invader.py
+```
+
+En space invader vises nu på displayet, og den bliver stående, efter programmet er færdigt. LED'erne beholder den sidste tilstand, de fik, indtil et andet program ændrer den. Det er den space invader, du skal rydde op efter med `clearHat` i [Opgave 2](../Opgaver/Opgave_2_clearHat.qmd).
+
+::: {.billede-mangler}
+Sense HAT'ens display med space invaderen, efter scriptet er færdigt. Se billedet, der bruges: [space_invader.png](https://github.com/astro-pi/python-sense-hat/blob/master/docs/examples/space_invader.png).
+:::
+
+### Bemærk: `python` eller `python3`
+
+Scriptet starter med shebang-linjen `#!/usr/bin/python`. På nyere udgaver af Raspberry Pi OS, som bygger på Debian, findes kommandoen `python` ikke, kun `python3`. Derfor kører du scriptet med `python3 space_invader.py`, som ikke bruger shebang-linjen. Overvej, hvilken shebang-linje du selv skal bruge i Opgave 2 og 3. Se `hej.py` ovenfor for et bud.
+
+<!-- TJEK: at /usr/bin/python ikke findes på Raspberry Pi OS Lite (trixie). Debian installerer kun python3; kommandoen python kommer først med pakken python-is-python3. -->
+
+## Øvelser
+
+1. Få `hej.py` til at vise dit navn i grøn tekst. Skriv ned, hvilken værdi du gav `text_colour`.
+2. Find i [API-dokumentationen](https://sense-hat.readthedocs.io/en/latest/api/) parameteren, der styrer, hvor hurtigt teksten ruller. Få teksten til at rulle dobbelt så langsomt. Hvad er standardværdien?
+3. Kør `space_invader.py` fra din hjemmemappe i stedet for fra `~/eksempler`, altså `python3 ~/eksempler/space_invader.py`. Hvad sker der, og hvorfor?
+4. *Ekstra:* Prøv at køre scriptet direkte med `./space_invader.py`. Hvilke to fejl skal rettes, før det virker? (Tip: rettigheder og shebang.)
+
+## Typiske fejl
+
+- **`E: Unable to locate package sense-hat`:** du har glemt `sudo apt update`, eller Pi'en har ikke forbindelse til internettet.
+- **`ModuleNotFoundError: No module named 'sense_hat'`:** pakken er ikke installeret, eller du har stavet modulet med bindestreg (`sense-hat`) i `import`-linjen.
+- **`OSError: space_invader.png not found` ved `load_image`:** du står ikke i den mappe, hvor `space_invader.png` ligger.
+- **`-bash: python: command not found` eller `bad interpreter`:** brug `python3`, ikke `python`.
+- **Displayet viser ingenting:** tjek, at Sense HAT'en sidder rigtigt på alle 40 ben, og at du har genstartet efter installationen.
+
+## Kilder
+
+- Sense HAT-biblioteket, installation og eksempler: <https://github.com/astro-pi/python-sense-hat>
+- Sense HAT-bibliotekets API-dokumentation: <https://sense-hat.readthedocs.io/en/latest/api/>
+- Raspberry Pis dokumentation om Sense HAT: <https://www.raspberrypi.com/documentation/accessories/sense-hat.html>
+- Udgivelsesnoter for Raspberry Pi OS: <https://downloads.raspberrypi.com/raspios_lite_arm64/release_notes.txt>
+
+## Fortsæt
+
+Nu efterlader space invaderen et billede på displayet. I [Opgave 2: clearHat](../Opgaver/Opgave_2_clearHat.qmd) skriver du dit eget lille program, der rydder displayet igen.
+
+Vil du vide mere om biblioteket, f.eks. sensorerne, joysticket og hvordan du drejer displayet, så læs emnesiden [Sense HAT](../Emner/sense_hat.qmd).

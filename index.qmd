@@ -3,21 +3,48 @@ title: "{{< var fag.nummer >}} {{< var fag.titel >}}"
 date: 2026-11-29
 ---
 
-Her er faget ***{{< var fag.titel >}}***.
+Her er faget ***{{< var fag.titel >}}***. Det handler om Linux i små, indbyggede computere: embedded Linux. Embedded Linux er en minimal udgave af Linux, der styrer computere bygget ind i elektroniske enheder, som ikke er en pc. Det er stadig Linux, men skåret ned til det, enheden har brug for.
 
-<!-- Udkast: skriv introen færdig. -->
+Embedded Linux findes mange steder, hvor man ikke tænker på det: i bilens infotainmentsystem, i opvaskemaskinen, i robotter på et lager, i overvågningskameraer, i klimastyringen i et datacenter og i industrirobotter og produktionslinjer. Ingen af dem ligner en computer, men alle har en indbygget computer, der løser én bestemt opgave. De har sjældent skærm og mus, så de styres fra terminalen, ofte over SSH.
 
-Faget handler om Linux: at arbejde i en shell, at forstå hvordan et Linux-system er bygget op, og at programmere og drifte løsninger på Linux-servere og på embedded Linux som Raspberry Pi. Til sidst bygger og dokumenterer du selv en Linux-baseret løsning ud fra en case.
+I faget arbejder du på samme måde med en Raspberry Pi 4 med et Sense HAT. Du installerer selv Raspberry Pi OS Lite, som er uden grafisk brugerflade, og styrer den fra din egen computer over SSH. Undervejs skriver du scripts og programmer, der bruger Sense HAT'ets sensorer og display, og gør dem til en service, der kører på Pi'en.
+
+[Slides: Embedded Linux og embedded software](Slides/embedded-linux.qmd){target="_blank"}
 
 ## Værktøjer
 
-- Raspberry Pi 4 med Raspberry Pi OS Lite
-- bash og Python, evt. C#
+- Raspberry Pi 4 med Sense HAT og Raspberry Pi OS Lite (64-bit), installeret med Raspberry Pi Imager
+- SSH og VS Code med udvidelsen Remote - SSH
+- bash og Python med biblioteket `sense_hat`
 
 ## Forløb
 
-#### Uge 1
+<!-- TJEK: Opgaverne og øvelserne har draft: true, og _quarto.yml har draft-mode: unlinked. Tjek efter render, om linkene herfra i output/index.html virker. Fjern draft: true fra opgaverne og øvelserne, før forløbet starter. -->
 
-| Mandag | Tirsdag | Onsdag | Torsdag | Fredag |
-|--------|---------|--------|---------|--------|
-|        |         |        |         |        |
+| Dag | Indhold |
+|-----|---------|
+| Dag 1 | Intro og [slides om embedded Linux](Slides/embedded-linux.qmd){target="_blank"} · [Opgave 1: Undersøgelse og fremlæggelse](Opgaver/Opgave_1_Undersoegelse.qmd) · [Øvelse 1: Opsætning af Raspberry Pi og Sense HAT](Oevelser/Oevelse_1_Opsaetning.qmd) |
+| Dag 2 | [Øvelse 2: Sense HAT-biblioteket og displayet](Oevelser/Oevelse_2_Sense_HAT.qmd) · [Opgave 2: clearHat](Opgaver/Opgave_2_clearHat.qmd) · start på [Opgave 3: Programmering af service på Raspberry Pi med Sense HAT](Opgaver/Opgave_3_Service.qmd) |
+| Dag 3 | [Opgave 3](Opgaver/Opgave_3_Service.qmd) gøres færdig · fremlæggelse af [Opgave 1](Opgaver/Opgave_1_Undersoegelse.qmd) · demonstration af [Opgave 2](Opgaver/Opgave_2_clearHat.qmd) og [Opgave 3](Opgaver/Opgave_3_Service.qmd) |
+
+## Bedømmelse
+
+<!-- TJEK: Skriv skolens bedømmelsesform ind her, f.eks. bestået/ikke bestået eller karakter efter 7-trinsskalaen, og om faget bedømmes som en helhed eller opgave for opgave. -->
+
+Ved forløbets afslutning på dag 3 skal du:
+
+- fremlægge [Opgave 1: Undersøgelse og fremlæggelse](Opgaver/Opgave_1_Undersoegelse.qmd) mundtligt og svare på spørgsmål fra holdet og læreren.
+- demonstrere [Opgave 2: clearHat](Opgaver/Opgave_2_clearHat.qmd) og [Opgave 3: Programmering af service på Raspberry Pi med Sense HAT](Opgaver/Opgave_3_Service.qmd) på din Raspberry Pi: vise at `clearHat` virker, at appen kører både fra kommandolinjen og som service, og at Makefile og man page virker.
+
+Til demonstrationen skal du forklare:
+
+- hvordan de enkelte punkter er løst
+- hvilke kommandoer der udføres for at bygge, teste, konfigurere osv.
+- om du har valgt nogle værktøjer frem for andre, og hvorfor
+- forskellen på systemd og init.d
+
+Hver opgave har en checkliste. Brug den til at tjekke, at du har det hele med, før du fremlægger eller demonstrerer.
+
+Alle opgaverne afleveres på itslearning. Hvor står på hver opgave.
+
+<!-- TJEK: Skal alle tre opgaver være godkendt for at bestå faget? Vægtes opgaverne forskelligt? -->

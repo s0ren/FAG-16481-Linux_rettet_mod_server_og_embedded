@@ -1,0 +1,11 @@
+---
+title: "Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT"
+subtitle: "Spørgsmål som indgår i bedømmelsen"
+date: 2026-12-01
+draft: true
+format: {html: default, typst: {toc: false}}
+---
+
+Hører til [Opgave 3: Programmering af service på Raspberry Pi med Sense HAT](Opgave_3_Service.qmd).
+
+{{< include _checkliste_opgave_3.qmd >}}

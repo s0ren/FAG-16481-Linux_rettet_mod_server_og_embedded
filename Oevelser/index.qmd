@@ -1,0 +1,12 @@
+---
+title: "Øvelser"
+date: 2026-12-01
+listing:
+  contents:
+    - "*.qmd"
+  type: table
+  fields: [title, subtitle, date]
+  sort: "title"
+---
+
+Mindre, trinvise øvelser i forløbet. De større projektopgaver ligger under [Opgaver](../Opgaver/index.qmd).

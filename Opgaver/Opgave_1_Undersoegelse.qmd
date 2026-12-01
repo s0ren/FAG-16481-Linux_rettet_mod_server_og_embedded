@@ -1,0 +1,56 @@
+---
+title: "Opgave 1: Undersøgelse og fremlæggelse"
+subtitle: "Custom boards og embedded software"
+date: 2026-12-01
+draft: true
+maalpinde: [2, 4, 5, 8]
+format: {html: default, typst: default}
+---
+
+I denne opgave undersøger du, hvad et custom board og embedded software er, og fremlægger det for holdet. Casen nedenfor gælder for alle forløbets opgaver.
+
+## Case {#case}
+
+Du er udvikler i et firma, som udvikler embedded software til industrien. Kunderne har brug for "små computere", der er bygget ind i et produkt eller en enhed for at udføre én eller få bestemte opgaver, f.eks. at:
+
+- læse og styre sensorer i motorer
+- logge data og sende alarmer
+- styre droner
+
+Firmaet har fået til opgave at udvikle embedded software til et custom board, som kunden har fået bygget til at aflæse temperatur og luftfugtighed. Kunden vil bruge boardet i sine fabriksmaskiner til at overvåge maskinernes belastning. Boardet har, ud over sensorer til temperatur og fugtighed, et display til visning af de aflæste data.
+
+Kundens board er ikke klar endnu. Derfor udvikler og tester du softwaren på commodity hardware, en Raspberry Pi med en Sense HAT, så den senere kan flyttes over på kundens board.
+
+## Formål
+
+Før du skriver software til kundens board, skal du vide, hvad det er for en slags system, du udvikler til, og hvilke krav og vaner der gælder for software til det.
+
+Et godt sted at starte er slides'ene om [embedded Linux](../Slides/embedded-linux.qmd){target="_blank"}.
+
+## Opgaven
+
+Undersøg, overvej og beskriv:
+
+1. **Hvad er et custom board?** Og hvad er forskellen på et board, der kan køre Linux, og et, der ikke kan?
+2. **Hvad er embedded software?** Hvad kendetegner det, og hvilke konventioner og best practices gælder for det?
+
+Du må gerne skrive svarene ned, men de skal kunne **fremlægges mundtligt**, med spørgsmål fra holdet og læreren. Forbered gerne en disposition og/eller nogle slides.
+
+## Aflevering
+
+Opgaven fremlægges mundtligt på forløbets sidste dag. Disposition og eventuelle slides afleveres på itslearning.
+
+*Hvor på itslearning: følger.*
+
+<!-- TJEK: hvor på itslearning (mappe eller afleveringsopgave). -->
+
+## Bedømmelse
+
+Du bliver bedømt på din mundtlige fremlæggelse af opgaven. Du skal:
+
+- fremlægge dine svar på de to spørgsmål
+- svare på spørgsmål fra holdet og læreren
+
+Checklisten findes også som [selvstændig side og PDF](Opgave_1_Undersoegelse_checkliste.qmd).
+
+{{< include _checkliste_opgave_1.qmd >}}

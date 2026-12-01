@@ -12,4 +12,4 @@ listing:
   sort: "title"
 ---
 
-Øvelser og projektopgaver i forløbet. Hver opgave kan også hentes som PDF fra opgavens side.
+Projektopgaver i forløbet. Øvelserne ligger under [Øvelser](../Oevelser/index.qmd). Hver opgave kan også hentes som PDF fra opgavens side.

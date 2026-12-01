@@ -8,6 +8,7 @@ listing:
     - "Grundlag/*.qmd"
     - "Emner/*.qmd"
     - "Opgaver/**/*.qmd"
+    - "Oevelser/*.qmd"
     - "!**/index.qmd"
     - "!Opgaver/*_checkliste.qmd"
   type: table

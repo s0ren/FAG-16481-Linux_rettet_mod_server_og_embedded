@@ -5,7 +5,8 @@ Quarto henter "Ændret" (date-modified: last-modified) fra filens
 til tidspunktet for sidste commit, der ændrede filen.
 
 Filer med ikke-committede ændringer springes over: deres ændringstid er
-allerede den rigtige.
+allerede den rigtige. Filer, hvis tid ikke kan sættes (fx ejet af en
+anden bruger), springes også over, så render aldrig stopper på en dato.
 """
 
 import os
@@ -44,7 +45,10 @@ def main():
 
     for path, ts in last_commit.items():
         if path not in dirty:
-            os.utime(path, (ts, ts))
+            try:
+                os.utime(path, (ts, ts))
+            except OSError:
+                pass  # fx en fil ejet af root (mount): en dato må aldrig stoppe render
 
 
 if __name__ == "__main__":
