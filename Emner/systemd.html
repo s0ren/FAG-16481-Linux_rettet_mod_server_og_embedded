@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Services med systemd – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/systemd.html">Services med systemd</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#hvad-er-systemd" id="toc-hvad-er-systemd" class="nav-link" data-scroll-target="#hvad-er-systemd">Hvad er systemd?</a>
+  <ul class="collapse">
+  <li><a href="#hvor-ligger-unit-filerne" id="toc-hvor-ligger-unit-filerne" class="nav-link" data-scroll-target="#hvor-ligger-unit-filerne">Hvor ligger unit-filerne?</a></li>
+  </ul></li>
+  <li><a href="#en-unit-fil" id="toc-en-unit-fil" class="nav-link" data-scroll-target="#en-unit-fil">En unit-fil</a></li>
+  <li><a href="#kommandoerne" id="toc-kommandoerne" class="nav-link" data-scroll-target="#kommandoerne">Kommandoerne</a>
+  <ul class="collapse">
+  <li><a href="#hvad-sker-der-ved-systemctl-stop" id="toc-hvad-sker-der-ved-systemctl-stop" class="nav-link" data-scroll-target="#hvad-sker-der-ved-systemctl-stop">Hvad sker der ved <code>systemctl stop</code>?</a></li>
+  <li><a href="#python-og-loggen" id="toc-python-og-loggen" class="nav-link" data-scroll-target="#python-og-loggen">Python og loggen</a></li>
+  </ul></li>
+  <li><a href="#eksempel-tikker-som-service" id="toc-eksempel-tikker-som-service" class="nav-link" data-scroll-target="#eksempel-tikker-som-service">Eksempel: tikker som service</a>
+  <ul class="collapse">
+  <li><a href="#trin-1-programmet" id="toc-trin-1-programmet" class="nav-link" data-scroll-target="#trin-1-programmet">Trin 1: Programmet</a></li>
+  <li><a href="#trin-2-unit-filen" id="toc-trin-2-unit-filen" class="nav-link" data-scroll-target="#trin-2-unit-filen">Trin 2: Unit-filen</a></li>
+  <li><a href="#trin-3-start-og-se-status" id="toc-trin-3-start-og-se-status" class="nav-link" data-scroll-target="#trin-3-start-og-se-status">Trin 3: Start og se status</a></li>
+  <li><a href="#trin-4-følg-loggen-og-stop-servicen" id="toc-trin-4-følg-loggen-og-stop-servicen" class="nav-link" data-scroll-target="#trin-4-følg-loggen-og-stop-servicen">Trin 4: Følg loggen og stop servicen</a></li>
+  <li><a href="#trin-5-start-ved-opstart" id="toc-trin-5-start-ved-opstart" class="nav-link" data-scroll-target="#trin-5-start-ved-opstart">Trin 5: Start ved opstart</a></li>
+  <li><a href="#til-opgave-3" id="toc-til-opgave-3" class="nav-link" data-scroll-target="#til-opgave-3">Til Opgave 3</a></li>
+  </ul></li>
+  <li><a href="#før-systemd-sysv-init-og-init.d" id="toc-før-systemd-sysv-init-og-init.d" class="nav-link" data-scroll-target="#før-systemd-sysv-init-og-init.d">Før systemd: SysV init og init.d</a>
+  <ul class="collapse">
+  <li><a href="#forskellen" id="toc-forskellen" class="nav-link" data-scroll-target="#forskellen">Forskellen</a></li>
+  <li><a href="#virker-init.d-scripts-stadig" id="toc-virker-init.d-scripts-stadig" class="nav-link" data-scroll-target="#virker-init.d-scripts-stadig">Virker init.d-scripts stadig?</a></li>
+  </ul></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#læs-videre" id="toc-læs-videre" class="nav-link" data-scroll-target="#læs-videre">Læs videre</a>
+  <ul class="collapse">
+  <li><a href="#debian-wikien-systemdservices" id="toc-debian-wikien-systemdservices" class="nav-link" data-scroll-target="#debian-wikien-systemdservices">Debian-wikien: systemd/Services</a></li>
+  <li><a href="#systemd.service-og-systemd.exec" id="toc-systemd.service-og-systemd.exec" class="nav-link" data-scroll-target="#systemd.service-og-systemd.exec">systemd.service og systemd.exec</a></li>
+  </ul></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/systemd.html">Services med systemd</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Services med systemd</h1>
+<p class="subtitle lead">Få dit program til at starte af sig selv og køre i baggrunden</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. TJEK: systemctl --version (257).
+2. Læg tikker.py i /usr/local/bin/tikker på en Pi 4 med frisk Raspberry Pi OS Lite, og kør den fra kommandolinjen. Ctrl+C skal give "Fik signal SIGINT, stopper pænt".
+3. Opret /etc/systemd/system/tikker.service med <brugernavn> udskiftet, kør daemon-reload og start, og se, at systemctl status viser "active (running)".
+4. TJEK: at status-uddraget på siden ligner det, Pi'en viser (formatet varierer mellem systemd-versioner).
+5. TJEK: at den bruger, Raspberry Pi Imager opretter, er med i gruppen adm, så journalctl -u tikker virker uden sudo, og om sætningen "Ser du kun din egen log ..." passer (SplitMode=uid).
+6. Se "tik"-linjerne med journalctl -u tikker -f. Fjern Environment=PYTHONUNBUFFERED=1, kør daemon-reload og restart, og se, at linjerne udebliver (øvelse 3).
+7. Kør systemctl stop og se "Fik signal SIGTERM, stopper pænt" i journalen.
+8. Kør enable, genstart Pi'en, og se, at tikker kører igen efter genstart.
+9. Kill processen med kill -9 (uden sudo) og se, at systemd genstarter den efter 5 sekunder (Restart=on-failure).
+10. TJEK: at en Sense HAT-app kan køre som service med User=<brugernavn> uden root (grupperne i2c, input, video osv. følger med brugeren).
+11. TJEK: init.d-eksemplet er kun til illustration og er ikke kørt. Vil du vise det i timen, så prøv det på Pi'en (det kører via systemd-sysv-generator på trixie).
+12. TJEK: at status=203/EXEC og status=217/USER vises sådan i systemctl status på Pi'en (Typiske fejl).
+13. TJEK: rækkefølge og ordlyd af systemd's linjer i journalen ved stop (trin 4): Stopping, Fik signal SIGTERM, Deactivated successfully, Stopped.
+14. BILLEDE: skærmbillede af systemctl status tikker.
+15. BILLEDE: skærmbillede af journalctl -u tikker -f med tik-linjer og stop-beskeden.
+16. BILLEDE: Pi'en med Sense HAT, der viser temperaturen efter en genstart, uden at nogen er logget ind.
+17. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+<p>Et program, du starter fra kommandolinjen, stopper, når du logger ud, og det starter ikke igen, når Pi’en genstarter. En vejrstation, en webserver eller et display på en maskine skal derimod køre hele tiden, også når ingen er logget ind. Sådan et program kaldes en <em>service</em> (eller <em>daemon</em>), og på Raspberry Pi OS er det programmet <strong>systemd</strong>, der starter, stopper og overvåger services. Her lærer du at gøre et Python-program til en service, og du ser, hvordan det blev gjort i gamle dage med init.d-scripts.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01), som har systemd version 257.</p>
+</div>
+</div>
+<!-- TJEK: Systemd 257 er versionen i Debian trixie (packages.debian.org: 257.13-1~deb13u1); tjek med systemctl --version. -->
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan forklare, hvad en service er, og hvad systemd gør.</li>
+<li>Du kan skrive en unit-fil til dit eget program og lægge den det rigtige sted.</li>
+<li>Du kan starte, stoppe, genstarte og slå en service til ved opstart med <code>systemctl</code>.</li>
+<li>Du kan læse en services log med <code>journalctl</code>.</li>
+<li>Du kan forklare forskellen på systemd og det gamle SysV init med scripts i <code>/etc/init.d/</code>.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 2, 5, 8 og 9 (se <a href="../laeringsmaal.html">Læringsmål</a>): services er en central del af Linux-miljøet (2), systemd er det første program, kernen starter (5), en service er programmeringsmodellen for både servere og embedded-enheder (8), og man-siderne til systemd er stedet, du finder svarene (9).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li><a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1</a>: du kan logge ind på Pi’en med SSH og bruge <code>sudo</code>.</li>
+<li>Du kan gøre et Python-script eksekverbart med shebang og <code>chmod +x</code>, se <a href="../Emner/eksekverbare_scripts.html">Eksekverbare scripts</a> og <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a>.</li>
+<li>Det hjælper at kende <a href="../Emner/signaler.html">Signaler</a>, for systemd stopper en service ved at sende et signal.</li>
+</ul>
+</section>
+<section id="hvad-er-systemd" class="level2">
+<h2 class="anchored" data-anchor-id="hvad-er-systemd">Hvad er systemd?</h2>
+<p>Når Linux-kernen er startet, starter den ét program i brugerdelen af systemet: <em>init</em>-programmet. Det får proces-id (PID) 1, og det er dets job at starte alt det andet: netværk, SSH-serveren, logning og dine egne services. På Raspberry Pi OS, og på Debian siden Debian 8 “jessie”, er init-programmet systemd.</p>
+<p>Du kan selv se det:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> 1 <span class="at">-o</span> comm=</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>systemd</code></pre>
+<p>systemd arbejder med <em>units</em>. En unit er noget, systemd kan styre, og hver unit er beskrevet i en tekstfil, en <em>unit-fil</em>. Der er flere slags units, og filendelsen siger, hvilken slags det er. En service er en <code>.service</code>-unit. Der findes også f.eks. <code>.timer</code> (planlagte jobs), <code>.mount</code> (filsystemer) og <code>.target</code> (en gruppe af units, der skal være startet, f.eks. <code>multi-user.target</code>, når systemet er klar til at logge ind på).</p>
+<section id="hvor-ligger-unit-filerne" class="level3">
+<h3 class="anchored" data-anchor-id="hvor-ligger-unit-filerne">Hvor ligger unit-filerne?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mappe</th>
+<th>Hvad ligger der</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/usr/lib/systemd/system/</code></td>
+<td>Unit-filer, som distributionens pakker installerer. Rør dem ikke.</td>
+</tr>
+<tr class="even">
+<td><code>/etc/systemd/system/</code></td>
+<td>Unit-filer, som administratoren selv laver. Her lægger du dine egne.</td>
+</tr>
+</tbody>
+</table>
+<p>Findes der en fil med samme navn begge steder, vinder den i <code>/etc/systemd/system/</code>. Det er samme idé som i <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a>: distributionens filer i <code>/usr</code>, administratorens egne i <code>/etc</code> og <code>/usr/local</code>.</p>
+</section>
+</section>
+<section id="en-unit-fil" class="level2">
+<h2 class="anchored" data-anchor-id="en-unit-fil">En unit-fil</h2>
+<p>En unit-fil er en tekstfil med sektioner i firkantede parenteser og linjer på formen <code>Nøgle=værdi</code>. Her er den unit-fil, du bruger i eksemplet nedenfor:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>/etc/systemd/system/tikker.service</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="/etc/systemd/system/tikker.service"><pre class="sourceCode ini code-with-copy"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[Unit]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Description</span><span class="ot">=</span><span class="st">Tikker, der skriver en linje hvert 5. sekund</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">[Service]</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">ExecStart</span><span class="ot">=</span><span class="st">/usr/local/bin/tikker</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">User</span><span class="ot">=</span><span class="st">&lt;brugernavn&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">Restart</span><span class="ot">=</span><span class="st">on-failure</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">RestartSec</span><span class="ot">=</span><span class="dv">5</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">Environment</span><span class="ot">=</span><span class="st">PYTHONUNBUFFERED=1</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">[Install]</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">WantedBy</span><span class="ot">=</span><span class="st">multi-user.target</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong><code>[Unit]</code></strong> beskriver unit’en generelt.</p>
+<ul>
+<li><code>Description=</code> er en kort tekst, der vises i <code>systemctl status</code> og i loggen.</li>
+</ul>
+<p><strong><code>[Service]</code></strong> siger, hvordan programmet køres.</p>
+<ul>
+<li><code>ExecStart=</code> er kommandoen, der starter programmet. Skriv den fulde sti. (Et navn uden <code>/</code> virker kun, hvis programmet ligger i en af systemd’s faste mapper som <code>/usr/local/bin</code> eller <code>/usr/bin</code>, så den fulde sti er det sikre valg.)</li>
+<li><code>User=</code> er den bruger, programmet kører som. Uden <code>User=</code> kører en service som <strong>root</strong>. Kør kun som root, hvis programmet virkelig skal have det: en fejl i et program, der kører som root, kan ødelægge hele systemet. Med <code>User=</code> får programmet også brugerens grupper, f.eks. adgang til I²C og GPIO.</li>
+<li><code>Restart=</code> bestemmer, om systemd starter programmet igen, når det stopper. Standarden er <code>no</code>. <code>on-failure</code> genstarter, hvis programmet går ned eller slutter med en fejlkode, men ikke når du selv stopper det. <code>always</code> genstarter, uanset hvordan programmet sluttede, også når det slutter med exit-kode 0. Men heller ikke <code>always</code> genstarter, når du selv stopper det med <code>systemctl stop</code>.</li>
+<li><code>RestartSec=</code> er ventetiden før en genstart. Standarden er kun 100 ms, så et program, der går ned med det samme, bliver startet igen og igen. 5 sekunder giver ro til at læse loggen.</li>
+<li><code>Environment=</code> sætter en miljøvariabel for programmet. Her slår den Pythons buffer fra, se <a href="#python-og-loggen">Python og loggen</a>.</li>
+</ul>
+<p><strong><code>[Install]</code></strong> bruges kun, når du slår servicen til eller fra med <code>systemctl enable</code> og <code>disable</code>.</p>
+<ul>
+<li><code>WantedBy=multi-user.target</code> betyder: start servicen, når systemet er startet op til det punkt, hvor brugere kan logge ind. Det er det normale valg for en service på en server eller en embedded-enhed.</li>
+</ul>
+<p>Der er ingen <code>Type=</code>-linje. Så bruger systemd <code>Type=simple</code>, som passer til et program, der bliver kørende i forgrunden, til det bliver stoppet. Det er sådan, du skal skrive dit program: det skal <strong>ikke</strong> selv gå i baggrunden. Det klarer systemd. Med <code>Type=simple</code> melder <code>systemctl start</code> heller ingen fejl, selvom stien i <code>ExecStart=</code> er forkert. Fejlen viser sig først i <code>systemctl status</code>, så kør den altid bagefter.</p>
+</section>
+<section id="kommandoerne" class="level2">
+<h2 class="anchored" data-anchor-id="kommandoerne">Kommandoerne</h2>
+<p>Du styrer services med <code>systemctl</code> og læser deres log med <code>journalctl</code>. Kommandoer, der ændrer noget, kræver <code>sudo</code>, fordi de påvirker hele systemet. Kommandoer, der kun viser noget, gør ikke.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kommando</th>
+<th>Hvad den gør</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sudo systemctl daemon-reload</code></td>
+<td>Får systemd til at læse unit-filerne igen. Kør den, hver gang du har oprettet eller rettet en unit-fil.</td>
+</tr>
+<tr class="even">
+<td><code>sudo systemctl start tikker</code></td>
+<td>Starter servicen nu.</td>
+</tr>
+<tr class="odd">
+<td><code>sudo systemctl stop tikker</code></td>
+<td>Stopper servicen nu.</td>
+</tr>
+<tr class="even">
+<td><code>sudo systemctl restart tikker</code></td>
+<td>Stopper og starter igen (starter den, hvis den ikke kørte).</td>
+</tr>
+<tr class="odd">
+<td><code>systemctl status tikker</code></td>
+<td>Viser, om servicen kører, dens PID og de sidste 10 linjer af loggen.</td>
+</tr>
+<tr class="even">
+<td><code>sudo systemctl enable tikker</code></td>
+<td>Slår servicen til, så den starter ved opstart. Den starter <strong>ikke</strong> nu.</td>
+</tr>
+<tr class="odd">
+<td><code>sudo systemctl enable --now tikker</code></td>
+<td>Slår til ved opstart og starter nu.</td>
+</tr>
+<tr class="even">
+<td><code>sudo systemctl disable tikker</code></td>
+<td>Slår opstart fra. Den stopper <strong>ikke</strong> en kørende service.</td>
+</tr>
+<tr class="odd">
+<td><code>systemctl is-enabled tikker</code></td>
+<td>Skriver <code>enabled</code> eller <code>disabled</code>.</td>
+</tr>
+<tr class="even">
+<td><code>systemctl cat tikker</code></td>
+<td>Viser den unit-fil, systemd faktisk bruger.</td>
+</tr>
+<tr class="odd">
+<td><code>journalctl -u tikker</code></td>
+<td>Viser hele servicens log.</td>
+</tr>
+<tr class="even">
+<td><code>journalctl -u tikker -f</code></td>
+<td>Følger loggen: nye linjer vises, efterhånden som de kommer. Stop med Ctrl+C.</td>
+</tr>
+<tr class="odd">
+<td><code>journalctl -u tikker -b</code></td>
+<td>Kun loggen siden sidste opstart.</td>
+</tr>
+</tbody>
+</table>
+<p>Du kan skrive <code>tikker</code> eller <code>tikker.service</code>. Uden endelse går <code>systemctl</code> ud fra, at det er en service.</p>
+<p><code>start</code> og <code>enable</code> er to forskellige ting, og det er en klassisk fejl at blande dem sammen: <code>start</code> virker nu, men ikke efter genstart. <code>enable</code> virker efter genstart, men ikke nu.</p>
+<section id="hvad-sker-der-ved-systemctl-stop" class="level3">
+<h3 class="anchored" data-anchor-id="hvad-sker-der-ved-systemctl-stop">Hvad sker der ved <code>systemctl stop</code>?</h3>
+<p>systemd sender signalet <strong>SIGTERM</strong> til programmet. Har programmet ikke stoppet efter 90 sekunder, sender systemd <strong>SIGKILL</strong>, som ikke kan fanges, og programmet bliver slået ihjel med det samme. Derfor skal dit program fange SIGTERM og lukke pænt ned, f.eks. slukke LED-displayet. Hvordan du gør det i Python, står på siden <a href="../Emner/signaler.html">Signaler</a>.</p>
+</section>
+<section id="python-og-loggen" class="level3">
+<h3 class="anchored" data-anchor-id="python-og-loggen">Python og loggen</h3>
+<p>Alt, hvad en service skriver med <code>print()</code>, havner i systemd’s log, <em>journalen</em>. Men Python skriver ikke altid med det samme. Når <code>print()</code> skriver til en terminal, sendes hver linje med det samme. Når den skriver til noget andet, f.eks. journalen, samler Python teksten i en buffer på flere kilobyte og sender den først, når bufferen er fuld. For et program, der skriver én kort linje hvert 5. sekund, kan der gå lang tid, før du ser noget i <code>journalctl</code>.</p>
+<p>Der er to måder at slå bufferen fra på:</p>
+<ul>
+<li>miljøvariablen <code>PYTHONUNBUFFERED=1</code>, som i unit-filen ovenfor</li>
+<li><code>python3 -u</code> i <code>ExecStart=</code></li>
+</ul>
+<p>Med en shebang-linje som <code>#!/usr/bin/env python3</code> kan du ikke uden videre tilføje <code>-u</code>, så miljøvariablen er den nemmeste løsning.</p>
+</section>
+</section>
+<section id="eksempel-tikker-som-service" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-tikker-som-service">Eksempel: tikker som service</h2>
+<p>Eksemplet bruger ikke Sense HAT’en, så du kan koncentrere dig om systemd. Bagefter bruger du det samme i <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a>.</p>
+<section id="trin-1-programmet" class="level3">
+<h3 class="anchored" data-anchor-id="trin-1-programmet">Trin 1: Programmet</h3>
+<p>Programmet skriver en linje hvert 5. sekund og lukker pænt ned, når det får SIGTERM eller SIGINT.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tikker.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="tikker.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""tikker: skriver en linje hvert 5. sekund. Eksempel på en service."""</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> signal</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>INTERVAL_SEK <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stop(signum, frame):</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># systemd sender SIGTERM ved "systemctl stop", Ctrl+C giver SIGINT.</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Her ville en rigtig app rydde op, f.eks. slukke LED-displayet.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Fik signal </span><span class="sc">{</span>signal<span class="sc">.</span>Signals(signum)<span class="sc">.</span>name<span class="sc">}</span><span class="ss">, stopper pænt"</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    sys.exit(<span class="dv">0</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    signal.signal(signal.SIGTERM, stop)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    signal.signal(signal.SIGINT, stop)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    taeller <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        taeller <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"tik </span><span class="sc">{</span>taeller<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        time.sleep(INTERVAL_SEK)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Læg det i <code>/usr/local/bin</code> uden <code>.py</code>, gør det eksekverbart, og prøv det fra kommandolinjen først. <code>sudo</code> er nødvendigt, fordi <code>/usr/local/bin</code> ejes af root.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp tikker.py /usr/local/bin/tikker</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chmod +x /usr/local/bin/tikker</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tikker</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Tryk Ctrl+C efter et par linjer:</p>
+<pre class="text"><code>tik 1
+tik 2
+^CFik signal SIGINT, stopper pænt</code></pre>
+<p>Virker programmet ikke fra kommandolinjen, virker det heller ikke som service. Test altid dér først.</p>
+</section>
+<section id="trin-2-unit-filen" class="level3">
+<h3 class="anchored" data-anchor-id="trin-2-unit-filen">Trin 2: Unit-filen</h3>
+<p>Opret unit-filen. <code>sudo</code> er nødvendigt, fordi <code>/etc/systemd/system</code> ejes af root.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nano /etc/systemd/system/tikker.service</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Skriv indholdet fra <a href="#en-unit-fil">En unit-fil</a> ovenfor, og udskift <code>&lt;brugernavn&gt;</code> med dit eget brugernavn på Pi’en (det, <code>whoami</code> skriver).</p>
+</section>
+<section id="trin-3-start-og-se-status" class="level3">
+<h3 class="anchored" data-anchor-id="trin-3-start-og-se-status">Trin 3: Start og se status</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl daemon-reload</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start tikker</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> status tikker</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Uddraget nedenfor viser de vigtigste linjer. Det præcise udseende afhænger af systemd-versionen:</p>
+<pre class="text"><code>● tikker.service - Tikker, der skriver en linje hvert 5. sekund
+     Loaded: loaded (/etc/systemd/system/tikker.service; disabled; preset: enabled)
+     Active: active (running) since ...
+   Main PID: 1234 (python3)
+...
+... tik 1
+... tik 2</code></pre>
+<!-- TJEK: at status-uddraget ligner det, Pi'en viser. -->
+<p>Læg mærke til tre ting: <code>Loaded</code> viser, hvilken fil systemd har læst, <code>disabled</code> betyder, at servicen ikke starter ved opstart endnu, og <code>Active: active (running)</code> betyder, at den kører nu. Tryk <code>q</code>, hvis outputtet åbner i en <em>pager</em> (en visning, du kan bladre i).</p>
+<div class="billede-mangler">
+<p>Skærmbillede af <code>systemctl status tikker</code> på Pi’en med <code>active (running)</code> og de sidste tik-linjer. Se lignende billeder: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl(1)</a>.</p>
+</div>
+</section>
+<section id="trin-4-følg-loggen-og-stop-servicen" class="level3">
+<h3 class="anchored" data-anchor-id="trin-4-følg-loggen-og-stop-servicen">Trin 4: Følg loggen og stop servicen</h3>
+<p>Åbn loggen i ét SSH-vindue:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">journalctl</span> <span class="at">-u</span> tikker <span class="at">-f</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<!-- TJEK: at brugeren fra Raspberry Pi Imager er med i gruppen adm, så journalctl virker uden sudo. Ifølge journalctl(1) kan medlemmer af systemd-journal, adm og wheel læse hele journalen. Med User=<brugernavn> og journald's SplitMode=uid kan servicens linjer måske også ende i brugerens egen journal; se, om sætningen om "din egen log" passer på Pi'en. -->
+<p>Ser du kun din egen log og ikke servicens, så sæt <code>sudo</code> foran. Stop servicen i et andet SSH-vindue:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl stop tikker</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>I loggen kan du nu se, at programmet fik SIGTERM og stoppede pænt:</p>
+<pre class="text"><code>... tik 7
+... systemd[1]: Stopping tikker.service - Tikker, der skriver en linje hvert 5. sekund...
+... Fik signal SIGTERM, stopper pænt
+... systemd[1]: tikker.service: Deactivated successfully.
+... systemd[1]: Stopped tikker.service - Tikker, der skriver en linje hvert 5. sekund.</code></pre>
+<p>systemd skriver “Stopping”, før den sender SIGTERM, og “Stopped”, når programmet er væk. Der kan komme flere linjer med, f.eks. hvor meget CPU-tid servicen har brugt. <!-- TJEK: rækkefølgen og ordlyden af systemd's linjer i journalen ved stop (rettet efter faktatjek ud fra systemd.kill(5), ikke kørt). --></p>
+<div class="billede-mangler">
+<p>Skærmbillede af <code>journalctl -u tikker -f</code> med tik-linjerne og “Fik signal SIGTERM, stopper pænt”. Se lignende billeder: <a href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html">journalctl(1)</a>.</p>
+</div>
+</section>
+<section id="trin-5-start-ved-opstart" class="level3">
+<h3 class="anchored" data-anchor-id="trin-5-start-ved-opstart">Trin 5: Start ved opstart</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl enable <span class="at">--now</span> tikker</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> reboot</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Log ind igen, når Pi’en er oppe, og tjek, at tikker kører, uden at du har startet den:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> status tikker</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Nu står der <code>enabled</code> i <code>Loaded</code>-linjen. <code>enable</code> har lavet et symlink i <code>/etc/systemd/system/multi-user.target.wants/</code>, der peger på din unit-fil. Det er sådan, <code>WantedBy=</code> virker.</p>
+<p>Når du er færdig med eksemplet, så ryd op:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl disable <span class="at">--now</span> tikker</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rm /etc/systemd/system/tikker.service</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl daemon-reload</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="til-opgave-3" class="level3">
+<h3 class="anchored" data-anchor-id="til-opgave-3">Til Opgave 3</h3>
+<p>Din app fra <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a> bliver en service på samme måde. Tænk over:</p>
+<ul>
+<li><code>ExecStart=</code> skal pege på den sti, appen kan kaldes ved (f.eks. dit symlink), og den skal være fuld.</li>
+<li><code>User=</code>: din egen bruger har allerede adgang til Sense HAT’en, så appen behøver ikke root.</li>
+<li>En service starter i mappen <code>/</code>. Åbner appen filer med relative stier, så brug fulde stier i koden eller sæt <code>WorkingDirectory=</code> i <code>[Service]</code>.</li>
+<li>Appen skal fange SIGTERM og slukke displayet, ellers står det sidste billede tilbage, når servicen er stoppet.</li>
+<li>Makefile’ens targets til at starte og stoppe servicen kan bare kalde <code>systemctl</code>, se <a href="../Emner/makefile.html">Makefile</a>.</li>
+</ul>
+<!-- TJEK: at en Sense HAT-app kan køre som service med User=<brugernavn> uden root, og om den skal have After= på noget (f.eks. at I²C er klar ved opstart). -->
+<div class="billede-mangler">
+<p>Pi’en med Sense HAT’en, der viser temperaturen lige efter en genstart, uden at nogen er logget ind. Se lignende billeder: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html">Sense HAT hos Raspberry Pi</a>.</p>
+</div>
+</section>
+</section>
+<section id="før-systemd-sysv-init-og-init.d" class="level2">
+<h2 class="anchored" data-anchor-id="før-systemd-sysv-init-og-init.d">Før systemd: SysV init og init.d</h2>
+<p>Før systemd brugte Debian og de fleste andre distributioner <strong>SysV init</strong> (opkaldt efter Unix System V). Dengang var en service et shell-script i <code>/etc/init.d/</code>, som selv skulle kunne <code>start</code>, <code>stop</code>, <code>restart</code> og <code>status</code>. Hvilke services der skulle køre, blev styret af <em>runlevels</em>: nummererede tilstande (f.eks. 2 til 5 for normal drift, 0 for sluk og 6 for genstart), med en mappe <code>/etc/rcN.d/</code> for hver, fuld af symlinks til scripts i <code>/etc/init.d/</code>.</p>
+<p>Sådan kunne tikker se ud som init.d-script. Det er kun til illustration; du skal ikke installere det:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>/etc/init.d/tikker</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="/etc/init.d/tikker"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/sh</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">### </span><span class="re">BEGIN</span><span class="co"> INIT INFO</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Provides:          tikker</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Required-Start:    $remote_fs $syslog</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Required-Stop:     $remote_fs $syslog</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Default-Start:     2 3 4 5</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Default-Stop:      0 1 6</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Short-Description: Tikker, der skriver en linje hvert 5. sekund</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co">### </span><span class="re">END</span><span class="co"> INIT INFO</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="va">PIDFIL</span><span class="op">=</span>/run/tikker.pid</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="st">"</span><span class="va">$1</span><span class="st">"</span> <span class="kw">in</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="ss">start</span><span class="kw">)</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Scriptet skal selv sende programmet i baggrunden og huske dets PID</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">start-stop-daemon</span> <span class="at">--start</span> <span class="at">--background</span> <span class="at">--make-pidfile</span> <span class="at">--pidfile</span> <span class="st">"</span><span class="va">$PIDFIL</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">--chuid</span> <span class="op">&lt;</span>brugernavn<span class="op">&gt;</span> --startas /usr/local/bin/tikker</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">;;</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="ss">stop</span><span class="kw">)</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Sender SIGTERM til den PID, der står i filen</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="ex">start-stop-daemon</span> <span class="at">--stop</span> <span class="at">--pidfile</span> <span class="st">"</span><span class="va">$PIDFIL</span><span class="st">"</span> <span class="at">--remove-pidfile</span> <span class="at">--oknodo</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">;;</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>  <span class="ss">restart</span><span class="kw">)</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"</span><span class="va">$0</span><span class="st">"</span> stop</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"</span><span class="va">$0</span><span class="st">"</span> start</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">;;</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>  <span class="ss">status</span><span class="kw">)</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="ex">start-stop-daemon</span> <span class="at">--status</span> <span class="at">--pidfile</span> <span class="st">"</span><span class="va">$PIDFIL</span><span class="st">"</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">;;</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>  <span class="pp">*</span><span class="kw">)</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">"Brug: </span><span class="va">$0</span><span class="st"> {start|stop|restart|status}"</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 1</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">;;</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="cf">esac</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- TJEK: init.d-eksemplet er ikke kørt. Optionerne er tjekket mod start-stop-daemon(8) og LSBInitScripts på Debian-wikien. -->
+<p>Blokken mellem <code>BEGIN INIT INFO</code> og <code>END INIT INFO</code> er kommentarer, som værktøjerne læser: hvilke runlevels scriptet skal køre i, og hvad det afhænger af. Du styrer scriptet sådan:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> service tikker start</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> update-rc.d tikker defaults</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>service</code> kører scriptet i <code>/etc/init.d/</code>, og <code>update-rc.d tikker defaults</code> laver symlinks i <code>/etc/rcN.d/</code>, så scriptet starter ved opstart.</p>
+<p>Læg mærke til, hvad scriptet ikke kan: programmets output forsvinder (der er ingen journal), og går programmet ned, bliver det ikke startet igen. Det skulle man selv kode, og hvert script gjorde det lidt anderledes.</p>
+<section id="forskellen" class="level3">
+<h3 class="anchored" data-anchor-id="forskellen">Forskellen</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>SysV init (init.d)</th>
+<th>systemd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Beskrivelse af en service</td>
+<td>Et shell-script, der selv skal programmere start, stop og status</td>
+<td>En kort unit-fil med indstillinger; systemd står for resten</td>
+</tr>
+<tr class="even">
+<td>Placering</td>
+<td><code>/etc/init.d/&lt;navn&gt;</code></td>
+<td><code>/etc/systemd/system/&lt;navn&gt;.service</code></td>
+</tr>
+<tr class="odd">
+<td>Styring</td>
+<td><code>service &lt;navn&gt; start</code>, <code>/etc/init.d/&lt;navn&gt; start</code></td>
+<td><code>systemctl start &lt;navn&gt;</code></td>
+</tr>
+<tr class="even">
+<td>Start ved opstart</td>
+<td><code>update-rc.d &lt;navn&gt; defaults</code> (symlinks i <code>/etc/rcN.d/</code>)</td>
+<td><code>systemctl enable &lt;navn&gt;</code> (symlink i <code>&lt;target&gt;.wants/</code>)</td>
+</tr>
+<tr class="odd">
+<td>Opstartsrækkefølge</td>
+<td>Fastlagt på forhånd ud fra numrene i <code>/etc/rcN.d/</code> (på senere Debian-udgaver beregnet af <code>insserv</code> ud fra LSB-headeren)</td>
+<td>systemd starter en unit, så snart dens afhængigheder (<code>After=</code>, <code>Wants=</code>) er opfyldt, og mange starter samtidig</td>
+</tr>
+<tr class="even">
+<td>Holde styr på processen</td>
+<td>PID-fil, som scriptet selv skal skrive og læse</td>
+<td>systemd kender processen og alle dens børn</td>
+</tr>
+<tr class="odd">
+<td>Log</td>
+<td>Programmet må selv sørge for det</td>
+<td>Output går automatisk til journalen (<code>journalctl -u</code>)</td>
+</tr>
+<tr class="even">
+<td>Genstart ved nedbrud</td>
+<td>Nej, med mindre man selv koder det</td>
+<td><code>Restart=</code></td>
+</tr>
+<tr class="odd">
+<td>Programmet skal</td>
+<td>Ofte selv gå i baggrunden (<em>forke</em>)</td>
+<td>Bare køre i forgrunden</td>
+</tr>
+</tbody>
+</table>
+<p>Kort sagt: med init.d skriver du et program, der styrer dit program. Med systemd beskriver du, hvad du vil have, og systemd gør det.</p>
+</section>
+<section id="virker-init.d-scripts-stadig" class="level3">
+<h3 class="anchored" data-anchor-id="virker-init.d-scripts-stadig">Virker init.d-scripts stadig?</h3>
+<p>På Raspberry Pi OS (trixie) ja, men kun fordi systemd oversætter dem. Et lille hjælpeprogram, <code>systemd-sysv-generator</code>, laver ved opstart en service-unit for hvert script i <code>/etc/init.d/</code>, og kommandoen <code>service</code> sender videre til <code>systemctl</code>. Men hjælpeprogrammet er markeret som forældet, og i systemd version 260 er det fjernet helt. Nye services skal derfor have en rigtig unit-fil.</p>
+</section>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Kør <code>systemctl status ssh</code>. Hvilken unit-fil bruger SSH-serveren, og i hvilken mappe ligger den? Hvorfor ligger den ikke i <code>/etc/systemd/system/</code>?</li>
+<li>Lav tikker-servicen fra eksemplet. Aflevér (eller vis læreren) udskriften af <code>systemctl status tikker</code>, mens den kører.</li>
+<li>Fjern linjen <code>Environment=PYTHONUNBUFFERED=1</code> fra unit-filen, kør <code>daemon-reload</code> og <code>restart</code>, og følg loggen i et minut. Hvad ser du? Forklar hvorfor, og sæt linjen ind igen.</li>
+<li>Find PID’en for tikker med <code>systemctl status tikker</code>, og dræb processen med <code>kill -9 &lt;PID&gt;</code> (uden <code>sudo</code>: processen kører som din egen bruger). Hvad sker der efter 5 sekunder, og hvilken linje i unit-filen er årsagen? Prøv derefter <code>sudo systemctl stop tikker</code>. Hvorfor starter den ikke igen nu?</li>
+<li>Slet linjen <code>User=</code>, og kør <code>sudo systemctl daemon-reload</code> og <code>sudo systemctl restart tikker</code>. Hvilken bruger kører tikker nu? (Tip: <code>ps -o user= -p &lt;PID&gt;</code>.) Forklar, hvorfor det er en dårlig idé for en app, der ikke har brug for det.</li>
+<li>Forklar med dine egne ord forskellen på systemd og init.d, som du skal kunne til demonstrationen i Opgave 3. Brug mindst tre rækker fra tabellen.</li>
+<li><em>Ekstra:</em> Find i <code>man systemd.service</code> forskellen på <code>Restart=on-failure</code> og <code>Restart=on-abnormal</code>. Hvilken passer bedst til din app i Opgave 3?</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong>Ændringer i unit-filen virker ikke:</strong> du har glemt <code>sudo systemctl daemon-reload</code>. <code>systemctl status</code> advarer ofte om, at filen er ændret på disken.</li>
+<li><strong>Servicen starter ikke efter genstart:</strong> du har kun kørt <code>start</code>, ikke <code>enable</code>.</li>
+<li><strong><code>status=203/EXEC</code> i <code>systemctl status</code>:</strong> systemd kunne ikke køre <code>ExecStart=</code>. Stien er forkert, filen er ikke eksekverbar, eller shebang-linjen peger på et program, der ikke findes.</li>
+<li><strong><code>status=217/USER</code>:</strong> brugernavnet i <code>User=</code> findes ikke. Har du glemt at udskifte <code>&lt;brugernavn&gt;</code>?</li>
+<li><strong>Ingenting i <code>journalctl</code>, selvom programmet kører:</strong> Pythons buffer. Sæt <code>Environment=PYTHONUNBUFFERED=1</code>.</li>
+<li><strong>Programmet kan ikke finde sine filer som service, men virker fra kommandolinjen:</strong> en service starter i <code>/</code>, ikke i din hjemmemappe. Brug fulde stier eller <code>WorkingDirectory=</code>.</li>
+<li><strong><code>systemctl stop</code> tager 90 sekunder:</strong> programmet ignorerer SIGTERM, f.eks. fordi signal-handleren ikke afslutter programmet. Se <a href="../Emner/signaler.html">Signaler</a>.</li>
+<li><strong><code>Unit tikker.service not found</code>:</strong> filnavnet mangler <code>.service</code>, eller filen ligger i en forkert mappe.</li>
+</ul>
+<!-- TJEK: at fejlkoderne 203/EXEC og 217/USER vises sådan i systemctl status på Pi'en (de står i systemd.exec(5) under "Process Exit Codes"). -->
+</section>
+<section id="læs-videre" class="level2">
+<h2 class="anchored" data-anchor-id="læs-videre">Læs videre</h2>
+<section id="debian-wikien-systemdservices" class="level3">
+<h3 class="anchored" data-anchor-id="debian-wikien-systemdservices">Debian-wikien: systemd/Services</h3>
+<p><a href="https://wiki.debian.org/systemd/Services" class="uri">https://wiki.debian.org/systemd/Services</a> viser kort, hvordan man skriver sin egen service på Debian, som Raspberry Pi OS bygger på, med en eksempel-unit-fil og forklaring af de vigtigste indstillinger. Tre ting skal du være opmærksom på:</p>
+<ul>
+<li>Eksemplet bruger <code>After=network.target</code>. Det betyder ikke, at netværket er oppe. Skal din service vente på, at der er forbindelse, skal den bruge <code>network-online.target</code> (både <code>Wants=</code> og <code>After=</code>). Til appen i Opgave 3 har du ikke brug for nogen af dem.</li>
+<li>Siden kalder <code>WantedBy=</code> for “run level”. systemd har ikke runlevels, men <em>targets</em>. Sammenligningen giver kun mening, hvis du kender SysV init.</li>
+<li>Eksemplet bruger <code>Restart=always</code> uden <code>RestartSec=</code>, så et program, der går ned med det samme, bliver startet igen hvert 100. millisekund, til systemd giver op.</li>
+</ul>
+</section>
+<section id="systemd.service-og-systemd.exec" class="level3">
+<h3 class="anchored" data-anchor-id="systemd.service-og-systemd.exec">systemd.service og systemd.exec</h3>
+<p>Alle indstillinger i <code>[Service]</code> er beskrevet i man-siderne. På Pi’en:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> systemd.service</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> systemd.exec</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>systemd.service</code> beskriver bl.a. <code>ExecStart=</code>, <code>Type=</code> og <code>Restart=</code>. <code>systemd.exec</code> beskriver bl.a. <code>User=</code>, <code>Environment=</code> og <code>WorkingDirectory=</code>, og under “Process Exit Codes” står, hvad fejlkoder som <code>203/EXEC</code> betyder.</p>
+</section>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li>systemd.service(5): <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html</a></li>
+<li>systemd.unit(5): <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html</a></li>
+<li>systemd.exec(5): <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html</a></li>
+<li>systemd.kill(5): <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html</a></li>
+<li>systemd-system.conf(5), standard-timeouts: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html</a></li>
+<li>systemctl(1): <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemctl.html</a></li>
+<li>journalctl(1): <a href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/journalctl.html</a></li>
+<li>systemd på Debian: <a href="https://wiki.debian.org/systemd" class="uri">https://wiki.debian.org/systemd</a></li>
+<li>Init-scripts på Debian (LSB-headeren): <a href="https://wiki.debian.org/LSBInitScripts" class="uri">https://wiki.debian.org/LSBInitScripts</a></li>
+<li>update-rc.d(8): <a href="https://manpages.debian.org/trixie/init-system-helpers/update-rc.d.8.en.html" class="uri">https://manpages.debian.org/trixie/init-system-helpers/update-rc.d.8.en.html</a></li>
+<li>service(8): <a href="https://manpages.debian.org/trixie/init-system-helpers/service.8.en.html" class="uri">https://manpages.debian.org/trixie/init-system-helpers/service.8.en.html</a></li>
+<li>start-stop-daemon(8): <a href="https://manpages.debian.org/trixie/dpkg/start-stop-daemon.8.en.html" class="uri">https://manpages.debian.org/trixie/dpkg/start-stop-daemon.8.en.html</a></li>
+<li>systemd-sysv-generator(8) på trixie: <a href="https://manpages.debian.org/trixie/systemd/systemd-sysv-generator.8.en.html" class="uri">https://manpages.debian.org/trixie/systemd/systemd-sysv-generator.8.en.html</a></li>
+<li>systemd 260, udgivelsesnoter (SysV-understøttelsen fjernet): <a href="https://github.com/systemd/systemd/releases/tag/v260" class="uri">https://github.com/systemd/systemd/releases/tag/v260</a></li>
+<li>systemd i Debian trixie: <a href="https://packages.debian.org/trixie/systemd" class="uri">https://packages.debian.org/trixie/systemd</a></li>
+<li>Python, <code>-u</code> og <code>PYTHONUNBUFFERED</code>: <a href="https://docs.python.org/3/using/cmdline.html" class="uri">https://docs.python.org/3/using/cmdline.html</a></li>
+<li>Python, buffering af <code>sys.stdout</code>: <a href="https://docs.python.org/3/library/sys.html#sys.stdout" class="uri">https://docs.python.org/3/library/sys.html#sys.stdout</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Man pages – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/man_pages.html">Man pages</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#find-rundt-i-manualen" id="toc-find-rundt-i-manualen" class="nav-link" data-scroll-target="#find-rundt-i-manualen">Find rundt i manualen</a>
+  <ul class="collapse">
+  <li><a href="#sektionerne" id="toc-sektionerne" class="nav-link" data-scroll-target="#sektionerne">Sektionerne</a></li>
+  <li><a href="#søg-når-du-ikke-kender-navnet" id="toc-søg-når-du-ikke-kender-navnet" class="nav-link" data-scroll-target="#søg-når-du-ikke-kender-navnet">Søg, når du ikke kender navnet</a></li>
+  <li><a href="#sådan-er-en-man-page-bygget-op" id="toc-sådan-er-en-man-page-bygget-op" class="nav-link" data-scroll-target="#sådan-er-en-man-page-bygget-op">Sådan er en man page bygget op</a></li>
+  <li><a href="#læs-en-synopsis-linje" id="toc-læs-en-synopsis-linje" class="nav-link" data-scroll-target="#læs-en-synopsis-linje">Læs en SYNOPSIS-linje</a></li>
+  </ul></li>
+  <li><a href="#skriv-din-egen-man-page" id="toc-skriv-din-egen-man-page" class="nav-link" data-scroll-target="#skriv-din-egen-man-page">Skriv din egen man page</a>
+  <ul class="collapse">
+  <li><a href="#filnavnet" id="toc-filnavnet" class="nav-link" data-scroll-target="#filnavnet">Filnavnet</a></li>
+  <li><a href="#metadata-giver-sidehovedet" id="toc-metadata-giver-sidehovedet" class="nav-link" data-scroll-target="#metadata-giver-sidehovedet">Metadata giver sidehovedet</a></li>
+  <li><a href="#afsnittene-i-markdown" id="toc-afsnittene-i-markdown" class="nav-link" data-scroll-target="#afsnittene-i-markdown">Afsnittene i Markdown</a></li>
+  </ul></li>
+  <li><a href="#eksempel-man-page-til-minapp" id="toc-eksempel-man-page-til-minapp" class="nav-link" data-scroll-target="#eksempel-man-page-til-minapp">Eksempel: man page til minapp</a>
+  <ul class="collapse">
+  <li><a href="#konvertér-og-se-resultatet" id="toc-konvertér-og-se-resultatet" class="nav-link" data-scroll-target="#konvertér-og-se-resultatet">Konvertér og se resultatet</a></li>
+  <li><a href="#installér-siden" id="toc-installér-siden" class="nav-link" data-scroll-target="#installér-siden">Installér siden</a></li>
+  </ul></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/man_pages.html">Man pages</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Man pages</h1>
+<p class="subtitle lead">Find svar i Linux’ manual, og skriv din egen man page i Markdown</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. Agenten, der skrev siden, havde ingen shell. Pandoc-konverteringen kan afprøves i dev containeren uden Pi med quarto pandoc -s -t man minapp.1.md -o minapp.1 (nyere Pandoc end trixie, men samme .TH-skabelon). -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør kommandoerne i "Find rundt i manualen" på en frisk Raspberry Pi OS Lite (trixie) og se, at man, man -f, man -k og apropos virker og giver output, der ligner uddragene.
+2. TJEK: at man-db (kommandoen man) og groff-base er installeret på Raspberry Pi OS Lite fra start.
+3. TJEK: at man 5 passwd findes på Lite (siden kommer fra pakken passwd).
+4. TJEK: at pakken manpages er installeret på Lite (signal(7) og man-pages(7) bruges i øvelse 4 og 5), og om manpages-dev er det (open(2), printf(3)). Ret teksten ved sektionstabellen, hvis de mangler.
+5. Installér pandoc med apt, gem minapp.1.md, kør pandoc -s -t man minapp.1.md -o minapp.1, og se resultatet med man ./minapp.1. Tjek, at æ, ø og å vises rigtigt. (Konverteringen kan også prøves i dev containeren med quarto pandoc.)
+6. TJEK: konvertér en fil uden header i YAML-blokken, og se, om groff selv sætter "General Commands Manual" i sidehovedet, når Pandoc skriver en tom streng som argument.
+7. Kopiér siden til /usr/local/share/man/man1, kør sudo mandb, og se, at både man minapp og man -k minapp virker.
+8. TJEK: om man minapp virker allerede før sudo mandb (siden siger "ofte"), og at man-db.timer kører dagligt på Lite.
+9. TJEK: at /usr/local/share/man/man1 ikke findes på en frisk Lite (så mkdir -p er nødvendig), eller ret teksten.
+10. BILLEDE: man ls i en SSH-terminal.
+11. BILLEDE: den færdige man page for minapp i terminalen.
+12. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+<p>Når du står på en Raspberry Pi uden skærm og uden browser, og du har glemt, hvilken option <code>tar</code> skal have for at pakke en fil ud, så er svaret allerede på maskinen: i <span lang="en">man pages</span>, Linux’ indbyggede manual. Næsten hver kommando, hver konfigurationsfil og hver systemfunktion har en man page, og de er bygget op på samme måde, så du hurtigt lærer at finde det, du leder efter. Når du selv laver et program, som i <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a>, skal det have sin egen man page, så andre kan bruge det på samme måde.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01).</p>
+</div>
+</div>
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan slå en kommando eller en fil op med <code>man</code> og finde rundt på siden.</li>
+<li>Du kan forklare, hvad manualens sektioner 1–8 indeholder, og vælge den rigtige sektion.</li>
+<li>Du kan søge efter en kommando, du ikke kender navnet på, med <code>man -k</code> eller <code>apropos</code>.</li>
+<li>Du kan læse en SYNOPSIS-linje og vide, hvad fed og kursiv skrift betyder.</li>
+<li>Du kan skrive en man page i Markdown, der følger konventionerne, konvertere den med Pandoc og installere den, så <code>man &lt;program&gt;</code> virker.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 9 og 10 (se <a href="../laeringsmaal.html">Læringsmål</a>): du bruger manualen til selv at finde information (9), og du dokumenterer dit eget program i manualen (10).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li><a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</a>: du kan logge ind på Pi’en med SSH.</li>
+<li>Du kan redigere en fil i terminalen, f.eks. med <code>nano</code>.</li>
+<li>Pi’en skal have adgang til internettet, når du installerer Pandoc.</li>
+</ul>
+</section>
+<section id="find-rundt-i-manualen" class="level2">
+<h2 class="anchored" data-anchor-id="find-rundt-i-manualen">Find rundt i manualen</h2>
+<p>Du åbner en man page med <code>man</code> efterfulgt af navnet:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> ls</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Siden vises i en <span lang="en">pager</span> (programmet <code>less</code>), som lader dig bladre i en tekst, der er længere end skærmen. De vigtigste taster:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tast</th>
+<th>Gør</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Mellemrum</code> / <code>b</code></td>
+<td>en side frem / tilbage</td>
+</tr>
+<tr class="even">
+<td>pil op og ned</td>
+<td>en linje ad gangen</td>
+</tr>
+<tr class="odd">
+<td><code>/ord</code> og <code>Enter</code></td>
+<td>søg frem efter <em>ord</em></td>
+</tr>
+<tr class="even">
+<td><code>n</code> / <code>N</code></td>
+<td>næste / forrige fund</td>
+</tr>
+<tr class="odd">
+<td><code>h</code></td>
+<td>hjælp til alle tasterne</td>
+</tr>
+<tr class="even">
+<td><code>q</code></td>
+<td>luk siden</td>
+</tr>
+</tbody>
+</table>
+<p>Søgning med <code>/</code> er den hurtigste vej til en bestemt option: skriv f.eks. <code>/-l</code> i <code>man ls</code> for at finde <code>-l</code>.</p>
+<div class="billede-mangler">
+<p>En SSH-terminal med <code>man ls</code> åben: overskriften <code>LS(1)</code> øverst, afsnittene NAME, SYNOPSIS og DESCRIPTION, og statuslinjen nederst. Se lignende side: <a href="https://man7.org/linux/man-pages/man1/ls.1.html">ls(1) hos man7.org</a>.</p>
+</div>
+<section id="sektionerne" class="level3">
+<h3 class="anchored" data-anchor-id="sektionerne">Sektionerne</h3>
+<p>Manualen er delt i nummererede sektioner. Nummeret står i parentes efter navnet, f.eks. <code>ls(1)</code> eller <code>passwd(5)</code>, og sådan skrives henvisninger til man pages også i dokumentation og på nettet.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Sektion</th>
+<th>Indhold</th>
+<th>Eksempel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>programmer og shell-kommandoer, som alle brugere kan køre</td>
+<td><code>ls(1)</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>systemkald (funktioner, som kernen stiller til rådighed)</td>
+<td><code>open(2)</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>biblioteksfunktioner, f.eks. i C-biblioteket</td>
+<td><code>printf(3)</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>specialfiler, typisk i <code>/dev</code></td>
+<td><code>null(4)</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>filformater og konfigurationsfiler</td>
+<td><code>passwd(5)</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>spil</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>overblik, konventioner og diverse</td>
+<td><code>signal(7)</code>, <code>man-pages(7)</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>kommandoer til systemadministration, ofte kun for root</td>
+<td><code>mount(8)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Der findes også en sektion 9 med kernefunktioner, men den er ikke standard og findes sjældent på en almindelig installation.</p>
+<p>Siderne i sektion 2 og 3 kommer fra pakken <code>manpages-dev</code>, og den er ikke altid installeret. Giver <code>man 2 open</code> fejlen <code>No manual entry</code>, så installér siderne med <code>sudo apt install manpages manpages-dev</code> (<code>sudo</code>, fordi <code>apt</code> ændrer i systemets filer). <!-- TJEK: om manpages og manpages-dev er installeret på en frisk Raspberry Pi OS Lite. --></p>
+<p>Det samme navn kan findes i flere sektioner. <code>passwd</code> er både kommandoen, du skifter adgangskode med (sektion 1), og filen <code>/etc/passwd</code> (sektion 5). Uden sektionsnummer viser <code>man</code> den første, den finder, og vil du have en bestemt, skriver du nummeret først:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> passwd</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> 5 passwd</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>man -f</code> (det samme som kommandoen <code>whatis</code>) viser, hvilke sektioner et navn findes i, med en linjes beskrivelse:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> <span class="at">-f</span> passwd</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>passwd (1)           - change user password
+passwd (5)           - the password file</code></pre>
+<p>(Uddrag. Teksten kan se lidt anderledes ud på din Pi.)</p>
+</section>
+<section id="søg-når-du-ikke-kender-navnet" class="level3">
+<h3 class="anchored" data-anchor-id="søg-når-du-ikke-kender-navnet">Søg, når du ikke kender navnet</h3>
+<p>Kender du ikke kommandoens navn, så søg i beskrivelserne med <code>man -k</code> (det samme som <code>apropos</code>). Den søger i den ene linje under NAME på alle man pages:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> <span class="at">-k</span> <span class="st">"space usage"</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>df (1)               - report file system space usage
+du (1)               - estimate file space usage</code></pre>
+<p>(Uddrag. Du får sandsynligvis flere linjer.)</p>
+<p>Beskrivelserne er på engelsk, så søg på engelske ord. Giver søgningen alt for mange linjer, kan du begrænse den til én sektion med <code>-s</code>, f.eks. <code>man -k -s 8 network</code>, eller sende den gennem <code>grep</code>.</p>
+</section>
+<section id="sådan-er-en-man-page-bygget-op" class="level3">
+<h3 class="anchored" data-anchor-id="sådan-er-en-man-page-bygget-op">Sådan er en man page bygget op</h3>
+<p>Man pages bruger de samme afsnitsnavne i en fast rækkefølge. Ikke alle sider har alle afsnit, og ikke alle projekter følger konventionen helt, men de fleste gør. Konventionen er selv beskrevet i en man page: <code>man 7 man-pages</code>. De mest brugte afsnit, i den rækkefølge de skal stå:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Afsnit</th>
+<th>Indhold</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NAME</td>
+<td>navnet og en linjes beskrivelse. Det er den linje, <code>man -k</code> søger i</td>
+</tr>
+<tr class="even">
+<td>SYNOPSIS</td>
+<td>hvordan programmet kaldes, kort og formelt</td>
+</tr>
+<tr class="odd">
+<td>DESCRIPTION</td>
+<td>hvad programmet gør, forklaret i tekst</td>
+</tr>
+<tr class="even">
+<td>OPTIONS</td>
+<td>hver option med forklaring</td>
+</tr>
+<tr class="odd">
+<td>EXIT STATUS</td>
+<td>hvad programmets returkoder betyder</td>
+</tr>
+<tr class="even">
+<td>ENVIRONMENT</td>
+<td>miljøvariabler, programmet læser</td>
+</tr>
+<tr class="odd">
+<td>FILES</td>
+<td>filer, programmet bruger, f.eks. konfigurationsfiler</td>
+</tr>
+<tr class="even">
+<td>EXAMPLES</td>
+<td>eksempler på brug</td>
+</tr>
+<tr class="odd">
+<td>AUTHORS</td>
+<td>hvem der har skrevet programmet</td>
+</tr>
+<tr class="even">
+<td>SEE ALSO</td>
+<td>henvisninger til andre man pages</td>
+</tr>
+</tbody>
+</table>
+<p><code>man-pages(7)</code> nævner flere afsnit (bl.a. BUGS og NOTES). Du tager kun dem med, der har noget at sige for dit program, men dem du tager med, skal stå i den rækkefølge og hedde det samme, også selvom resten af siden er på dansk.</p>
+</section>
+<section id="læs-en-synopsis-linje" class="level3">
+<h3 class="anchored" data-anchor-id="læs-en-synopsis-linje">Læs en SYNOPSIS-linje</h3>
+<p>SYNOPSIS bruger faste skrifttyper, som <code>man(1)</code> forklarer:</p>
+<ul>
+<li><strong>fed</strong> tekst skrives præcis som vist</li>
+<li><em>kursiv</em> (vises ofte understreget i terminalen) erstattes med din egen værdi</li>
+<li><code>[ ]</code> betyder, at det er valgfrit</li>
+<li><code>a|b</code> betyder, at du kan bruge det ene eller det andet, ikke begge</li>
+<li><code>...</code> betyder, at det kan gentages</li>
+</ul>
+<p>Så <code>ls [OPTION]... [FILE]...</code> betyder: <code>ls</code>, efterfulgt af nul eller flere options og nul eller flere filer.</p>
+</section>
+</section>
+<section id="skriv-din-egen-man-page" class="level2">
+<h2 class="anchored" data-anchor-id="skriv-din-egen-man-page">Skriv din egen man page</h2>
+<p>En man page er en tekstfil i formatet <em>roff</em> (formateringssproget, som <code>man</code> bruger til at sætte siden op). Roff er besværligt at skrive i hånden, så du skriver i stedet siden i Markdown og lader Pandoc oversætte den. Pandoc er et program, der konverterer mellem dokumentformater, og det kan selv skrive man-formatet.</p>
+<p>Installér Pandoc på Pi’en. <code>sudo</code> er nødvendigt, fordi <code>apt</code> ændrer i systemets filer:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> pandoc</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="filnavnet" class="level3">
+<h3 class="anchored" data-anchor-id="filnavnet">Filnavnet</h3>
+<p>Kilden hedder <code>&lt;program&gt;.&lt;sektion&gt;.md</code>, og den færdige man page <code>&lt;program&gt;.&lt;sektion&gt;</code>. Dit program er en kommando, som brugeren kører, så det hører til sektion 1: <code>minapp.1.md</code> bliver til <code>minapp.1</code>.</p>
+</section>
+<section id="metadata-giver-sidehovedet" class="level3">
+<h3 class="anchored" data-anchor-id="metadata-giver-sidehovedet">Metadata giver sidehovedet</h3>
+<p>Øverst i Markdown-filen står en YAML-blok mellem to linjer med <code>---</code>. Pandoc bruger den til man pagens første linje (<code>.TH</code>), som giver sidehoved og sidefod:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Hvor det vises</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>title</code></td>
+<td>øverst til venstre og højre, sammen med sektionen: <code>MINAPP(1)</code></td>
+</tr>
+<tr class="even">
+<td><code>section</code></td>
+<td>sektionsnummeret i parentes</td>
+</tr>
+<tr class="odd">
+<td><code>header</code></td>
+<td>midt i sidehovedet, f.eks. navnet på manualen</td>
+</tr>
+<tr class="even">
+<td><code>footer</code></td>
+<td>nederst til venstre, typisk programnavn og version</td>
+</tr>
+<tr class="odd">
+<td><code>date</code></td>
+<td>midt i sidefoden. <code>man-pages(7)</code> anbefaler formatet <code>ÅÅÅÅ-MM-DD</code></td>
+</tr>
+</tbody>
+</table>
+<p>Udelader du <code>header</code>, sætter groff (programmet, som <code>man</code> bruger til at sætte siden op) normalt selv en standardtekst ind for sektion 1–9, f.eks. “General Commands Manual” for sektion 1. <!-- TJEK: at standardteksten også kommer, når Pandoc skriver header som tom streng ("") i .TH-linjen. --></p>
+</section>
+<section id="afsnittene-i-markdown" class="level3">
+<h3 class="anchored" data-anchor-id="afsnittene-i-markdown">Afsnittene i Markdown</h3>
+<ul>
+<li>Hvert afsnit er en overskrift på niveau 1: <code># NAME</code>. Pandoc laver den om til et afsnit i man pagen (<code>.SH</code>). Skriv selv overskrifterne med store bogstaver, som konventionen er.</li>
+<li><code>**fed**</code> og <code>*kursiv*</code> bruges som i SYNOPSIS-reglerne ovenfor.</li>
+<li>Options skrives som en <em>definitionsliste</em> i Pandocs Markdown: optionen på én linje, og forklaringen på næste linje, der starter med <code>:</code> og mellemrum.</li>
+</ul>
+</section>
+</section>
+<section id="eksempel-man-page-til-minapp" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-man-page-til-minapp">Eksempel: man page til minapp</h2>
+<p>Her er en man page til appen fra <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a>. I eksemplet hedder appen <code>minapp</code>; brug dit eget navn, og skriv beskrivelsen, så den passer til det, din app faktisk gør.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>minapp.1.md</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="minapp.1.md"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> MINAPP</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">section:</span><span class="co"> 1</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">header:</span><span class="co"> Brugervejledning</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="an">footer:</span><span class="co"> minapp 1.0</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> 2026-12-01</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu"># NAME</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>minapp - viser temperatur eller luftfugtighed på Sense HAT</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu"># SYNOPSIS</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>**minapp** **-p** *visning*</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu"># DESCRIPTION</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>**minapp** aflæser Sense HAT'ens sensorer og viser temperaturen i</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>grader celsius eller den relative luftfugtighed på LED-displayet.</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>Visningen opdateres løbende, indtil programmet stoppes.</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>Et tryk midt på joysticket skifter mellem temperatur og luftfugtighed.</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>Joysticket drejer visningen: op 0, højre 90, ned 180 og venstre 270 grader.</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>Programmet stopper pænt og slukker displayet, når det får signalet</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>SIGTERM eller SIGINT (Ctrl+C).</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="fu"># OPTIONS</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>**-p** *visning*</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>:   Vælger, hvad der vises ved start: **temp** for temperatur eller</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    **fugt** for luftfugtighed. Andre værdier giver en fejlbesked,</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    og programmet afslutter.</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="fu"># FILES</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>*/etc/systemd/system/minapp.service*</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>:   Unit-filen, der kører programmet som service.</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="fu"># EXAMPLES</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>Vis temperaturen:</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a><span class="in">    minapp -p temp</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>Start programmet som service:</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a><span class="in">    sudo systemctl start minapp</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a><span class="fu"># SEE ALSO</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>**systemctl**(1), **systemd.service**(5)</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Bemærk:</p>
+<ul>
+<li>NAME-linjen er <code>navn - beskrivelse</code>, med små bogstaver (<code>man-pages(7)</code>) og normalt uden punktum til sidst. Det er netop den linje, <code>man -k</code> søger i.</li>
+<li><code>-p</code> står uden <code>[ ]</code> i SYNOPSIS, fordi den skal gives. Kan din app startes uden <code>-p</code>, så skriv <code>**minapp** [**-p** *visning*]</code>.</li>
+<li><code>temp</code> og <code>fugt</code> er fed, fordi de skal skrives præcis sådan, mens <em>visning</em> er kursiv, fordi brugeren selv vælger værdien.</li>
+<li>SEE ALSO må kun henvise til sider, der findes. Har du også skrevet en man page til <code>clearHat</code> fra Opgave 2, kan du tilføje <strong>clearHat</strong>(1).</li>
+<li>Indrykkede linjer (fire mellemrum) bliver til kodeeksempler, som vises uden ombrydning.</li>
+<li>SEE ALSO er sorteret efter sektion og derefter alfabetisk, og listen slutter uden punktum (<code>man-pages(7)</code>).</li>
+<li>FILES passer kun, hvis din unit-fil ligger dér. Ret stien, eller fjern afsnittet.</li>
+</ul>
+<section id="konvertér-og-se-resultatet" class="level3">
+<h3 class="anchored" data-anchor-id="konvertér-og-se-resultatet">Konvertér og se resultatet</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pandoc</span> <span class="at">-s</span> <span class="at">-t</span> man minapp.1.md <span class="at">-o</span> minapp.1</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> ./minapp.1</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><code>-s</code> (<code>--standalone</code>) laver en hel man page med <code>.TH</code>-linjen. Uden den kommer metadata ikke med, og sidehovedet mangler.</li>
+<li><code>-t man</code> vælger formatet roff man.</li>
+<li><code>-o minapp.1</code> er filen, der skrives.</li>
+<li><code>man ./minapp.1</code> viser en lokal fil. Fordi argumentet indeholder <code>/</code>, forstår <code>man</code>, at det er en sti og ikke et navn, den skal slå op.</li>
+</ul>
+<p>Vil du se, hvad Pandoc har lavet, så åbn <code>minapp.1</code> med <code>less minapp.1</code>. Den første rigtige linje er ca.:</p>
+<pre class="text"><code>.TH "MINAPP" "1" "2026-12-01" "minapp 1.0" "Brugervejledning"</code></pre>
+<div class="billede-mangler">
+<p>Terminalen med <code>man ./minapp.1</code>: <code>MINAPP(1)</code> og “Brugervejledning” i sidehovedet, afsnittene NAME til SEE ALSO, og “minapp 1.0” og datoen i sidefoden.</p>
+</div>
+</section>
+<section id="installér-siden" class="level3">
+<h3 class="anchored" data-anchor-id="installér-siden">Installér siden</h3>
+<p>Så længe man pagen kun ligger i din projektmappe, virker <code>man minapp</code> ikke. <code>man</code> leder i bestemte mapper, og til man pages, som administratoren selv installerer, er det <code>/usr/local/share/man</code>, på samme måde som linket til programmet ligger i <code>/usr/local/bin</code> (se <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a>). <code>man</code> leder automatisk i <code>/usr/local/share/man</code>, så siden skal ligge dér, selv om selve programmet ligger under <code>/opt</code>. Sektion 1 har sin egen undermappe, <code>man1</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mkdir <span class="at">-p</span> /usr/local/share/man/man1</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp minapp.1 /usr/local/share/man/man1/</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mandb</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> minapp</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> <span class="at">-k</span> minapp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<!-- TJEK: om /usr/local/share/man/man1 findes på en frisk Raspberry Pi OS Lite. mkdir -p er harmløs, hvis den gør. -->
+<ul>
+<li><code>sudo</code> er nødvendigt, fordi mapperne under <code>/usr/local</code> ejes af root.</li>
+<li><code>mkdir -p</code> laver mappen, hvis den ikke findes, og giver ingen fejl, hvis den gør.</li>
+<li><code>mandb</code> opdaterer manualens indeks, som <code>man -k</code>, <code>apropos</code> og <code>whatis</code> søger i. <code>man minapp</code> virker ofte også uden, men <code>man -k minapp</code> finder først siden, når indekset er opdateret. Debian opdaterer det også selv en gang i døgnet, men du vil ikke vente så længe.</li>
+</ul>
+<!-- TJEK: at man minapp virker før sudo mandb, og at man-db.timer kører dagligt på Raspberry Pi OS Lite. -->
+<p>Man pages fra pakker er ofte komprimeret med <code>gzip</code> (<code>minapp.1.gz</code>), og <code>man</code> læser begge dele. Det er ikke nødvendigt for din egen side.</p>
+<p>I Opgave 3 skal administratoren kunne installere appen med din Makefile. Konverteringen og kopieringen er oplagte at lægge i et target, så man pagen kommer med automatisk. Se emnesiden <a href="../Emner/makefile.html">Makefile</a>.</p>
+</section>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Åbn <code>man man</code>. Find ud af, hvilken option der svarer til <code>apropos</code>, og hvilken der svarer til <code>whatis</code>. Luk siden igen. Hvilke taster brugte du?</li>
+<li>Kør <code>man -f passwd</code>, og åbn derefter begge sider. Skriv ned, hvad der står i NAME-linjen på hver af dem, og hvorfor de har forskellige sektionsnumre.</li>
+<li>Brug <code>man -k</code> til at finde en kommando, der viser, hvor længe maskinen har været tændt. Søg på engelske ord, der beskriver det, ikke på kommandoens navn. Skriv søgningen og svaret ned.</li>
+<li>Åbn <code>man 7 signal</code>, og find tabellen over signaler. Hvilket nummer har SIGTERM og SIGINT? (Dem skal din app fange i Opgave 3.)</li>
+<li>Åbn <code>man 7 man-pages</code>, og find afsnittet om rækkefølgen af afsnit. Hvor skal EXAMPLES stå i forhold til SEE ALSO?</li>
+<li>Skriv <code>minapp.1.md</code> til din egen app fra Opgave 3, med mindst NAME, SYNOPSIS, DESCRIPTION, OPTIONS og SEE ALSO. Konvertér den med Pandoc, og se den med <code>man ./&lt;navn&gt;.1</code>. Vis siden for en sidemand: kan han eller hun bruge appen ud fra den alene?</li>
+<li>Installér siden, så <code>man &lt;navn&gt;</code> virker fra en vilkårlig mappe, og tjek, at <code>man -k &lt;navn&gt;</code> finder den.</li>
+<li><em>Ekstra:</em> Lav et target i din Makefile, der konverterer man pagen og installerer den. Kør det, og tjek med <code>man &lt;navn&gt;</code>, at ændringer i Markdown-filen kommer med.</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong><code>No manual entry for minapp</code>:</strong> siden er ikke kopieret til <code>/usr/local/share/man/man1/</code>, eller filen hedder forkert (den skal ende på <code>.1</code> i mappen <code>man1</code>).</li>
+<li><strong><code>man minapp.1</code> uden <code>./</code>:</strong> <code>man</code> læser det som <code>man 1 minapp</code> og slår minapp op i sektion 1 i manualen i stedet for at åbne filen i mappen. Før siden er installeret, giver det <code>No manual entry</code>. Brug <code>man ./minapp.1</code>.</li>
+<li><strong>Sidehovedet mangler navn og sektion, f.eks. <code>MINAPP(1)</code>:</strong> du har glemt <code>-s</code> til <code>pandoc</code>, eller YAML-blokken bliver ikke læst som metadata. Start filen med <code>---</code>, og tjek, at der står <code>---</code> både før og efter blokken.</li>
+<li><strong><code>man -k minapp</code> finder ingenting:</strong> du har ikke kørt <code>sudo mandb</code>, eller NAME-linjen er ikke på formen <code>navn - beskrivelse</code>.</li>
+<li><strong>Ændringer kommer ikke med:</strong> du har rettet Markdown-filen, men ikke kørt <code>pandoc</code> igen og kopieret den nye <code>minapp.1</code> på plads.</li>
+<li><strong>Options vises som almindelig tekst og ikke indrykket:</strong> linjen med forklaringen skal starte med <code>:</code> efterfulgt af mellemrum, lige under optionen.</li>
+<li><strong><code>pandoc: command not found</code>:</strong> Pandoc er ikke installeret. Kør <code>sudo apt install -y pandoc</code>.</li>
+</ul>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li><code>man(1)</code>, bl.a. sektionerne, <code>-k</code>, <code>-f</code>, lokale filer og SYNOPSIS-konventionerne: <a href="https://man7.org/linux/man-pages/man1/man.1.html" class="uri">https://man7.org/linux/man-pages/man1/man.1.html</a></li>
+<li><code>man-pages(7)</code>, konventionerne for afsnit, rækkefølge og <code>.TH</code>: <a href="https://man7.org/linux/man-pages/man7/man-pages.7.html" class="uri">https://man7.org/linux/man-pages/man7/man-pages.7.html</a></li>
+<li><code>man(7)</code>, <code>.TH</code>-makroen og hvor dens felter vises: <a href="https://man7.org/linux/man-pages/man7/man.7.html" class="uri">https://man7.org/linux/man-pages/man7/man.7.html</a></li>
+<li><code>mandb(8)</code>: <a href="https://man7.org/linux/man-pages/man8/mandb.8.html" class="uri">https://man7.org/linux/man-pages/man8/mandb.8.html</a></li>
+<li>man-db’s standardkonfiguration (søgestier, bl.a. <code>/usr/local/share/man</code>): <a href="https://gitlab.com/man-db/man-db/-/blob/main/src/man_db.conf.in" class="uri">https://gitlab.com/man-db/man-db/-/blob/main/src/man_db.conf.in</a></li>
+<li>Pandocs manual (man-output, variabler for man pages, definitionslister og YAML-metadata): <a href="https://pandoc.org/MANUAL.html" class="uri">https://pandoc.org/MANUAL.html</a></li>
+<li>Pandocs skabelon til man pages: <a href="https://github.com/jgm/pandoc/blob/main/data/templates/default.man" class="uri">https://github.com/jgm/pandoc/blob/main/data/templates/default.man</a></li>
+<li>Pandoc-demoer, bl.a. Markdown til man page: <a href="https://pandoc.org/demos.html" class="uri">https://pandoc.org/demos.html</a></li>
+<li>Pandoc i Debian trixie (version 3.1.11.1): <a href="https://packages.debian.org/trixie/pandoc" class="uri">https://packages.debian.org/trixie/pandoc</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

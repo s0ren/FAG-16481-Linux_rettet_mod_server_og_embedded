@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Signaler og pæn nedlukning – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/signaler.html">Signaler og pæn nedlukning</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#hvad-er-et-signal" id="toc-hvad-er-et-signal" class="nav-link" data-scroll-target="#hvad-er-et-signal">Hvad er et signal?</a>
+  <ul class="collapse">
+  <li><a href="#find-signalerne" id="toc-find-signalerne" class="nav-link" data-scroll-target="#find-signalerne">Find signalerne</a></li>
+  <li><a href="#de-signaler-du-skal-kende" id="toc-de-signaler-du-skal-kende" class="nav-link" data-scroll-target="#de-signaler-du-skal-kende">De signaler, du skal kende</a></li>
+  <li><a href="#send-et-signal" id="toc-send-et-signal" class="nav-link" data-scroll-target="#send-et-signal">Send et signal</a></li>
+  <li><a href="#hvordan-ser-man-at-et-program-blev-dræbt-af-et-signal" id="toc-hvordan-ser-man-at-et-program-blev-dræbt-af-et-signal" class="nav-link" data-scroll-target="#hvordan-ser-man-at-et-program-blev-dræbt-af-et-signal">Hvordan ser man, at et program blev dræbt af et signal?</a></li>
+  </ul></li>
+  <li><a href="#signaler-i-python" id="toc-signaler-i-python" class="nav-link" data-scroll-target="#signaler-i-python">Signaler i Python</a></li>
+  <li><a href="#eksempel-et-program-uden-handler" id="toc-eksempel-et-program-uden-handler" class="nav-link" data-scroll-target="#eksempel-et-program-uden-handler">Eksempel: et program uden handler</a></li>
+  <li><a href="#eksempel-pæn-nedlukning" id="toc-eksempel-pæn-nedlukning" class="nav-link" data-scroll-target="#eksempel-pæn-nedlukning">Eksempel: pæn nedlukning</a></li>
+  <li><a href="#eksempel-sluk-sense-hatens-display" id="toc-eksempel-sluk-sense-hatens-display" class="nav-link" data-scroll-target="#eksempel-sluk-sense-hatens-display">Eksempel: sluk Sense HAT’ens display</a></li>
+  <li><a href="#når-systemd-stopper-en-service" id="toc-når-systemd-stopper-en-service" class="nav-link" data-scroll-target="#når-systemd-stopper-en-service">Når systemd stopper en service</a></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/signaler.html">Signaler og pæn nedlukning</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Signaler og pæn nedlukning</h1>
+<p class="subtitle lead">Fang SIGTERM og SIGINT, og ryd op, før programmet slutter</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. uden_handler.py og paen_nedlukning.py kræver hverken root eller hardware og kan køres i dev containeren. -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør kill -l i bash på Pi'en, og se, at de første to linjer i output svarer til blokken på siden.
+2. Kør uden_handler.py, stop den med Ctrl+C, og se KeyboardInterrupt-tracebacken og echo $? = 130.
+3. Kør uden_handler.py igen, stop den med kill <PID> fra en anden terminal, og se, at bash skriver "Terminated" og echo $? = 143.
+4. Kør paen_nedlukning.py, stop den både med Ctrl+C og med kill <PID>, og se, at output svarer til siden, og at echo $? = 0.
+5. Kør paen_nedlukning.py og stop den med kill -9 <PID>: "Rydder op" må ikke blive skrevet, og bash skriver "Killed".
+6. Byg Sense HAT-stykket ind i et lille testprogram på en Pi med Sense HAT, og se, at displayet slukker ved Ctrl+C og ved kill, men ikke ved kill -9.
+7. TJEK: at Emner/eksekverbare_scripts.qmd og Emner/systemd.qmd findes med præcis de filnavne, når workflowet er færdigt. Ellers skal de to links laves om til almindelig tekst.
+8. TJEK: at systemctl stop giver "Fik SIGTERM" og "Rydder op" i journalctl -u <navn>, når programmet kører som service med Environment=PYTHONUNBUFFERED=1, og at tællerlinjerne kommer løbende (testes sammen med emnesiden om systemd).
+9. BILLEDE: to terminaler side om side, hvor den ene kører paen_nedlukning.py og den anden sender kill.
+10. BILLEDE: Sense HAT'en med slukket display efter pæn nedlukning (gerne før/efter).
+11. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+<p>Når du trykker Ctrl+C i terminalen, eller når systemd stopper en service, får programmet besked om at stoppe. Den besked er et <em>signal</em>. Gør programmet ingenting, dør det med det samme, midt i det, det var i gang med, og LED-displayet på Sense HAT’en bliver ved med at lyse. Et program, der fanger signalet, kan i stedet rydde op og lukke <em>pænt</em> ned (<span lang="en">graceful shutdown</span>). Det er krav 3.2 i <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01).</p>
+</div>
+</div>
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan forklare, hvad et signal er, og finde signalerne med <code>kill -l</code> og <code>man 7 signal</code>.</li>
+<li>Du kan forklare forskellen på SIGINT, SIGTERM og SIGKILL.</li>
+<li>Du kan sende et signal til et program med Ctrl+C og med <code>kill</code>.</li>
+<li>Du kan skrive et Python-program, der fanger SIGTERM og SIGINT, rydder op og afslutter.</li>
+<li>Du ved, hvilket signal systemd sender, når en service stoppes.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 7, 8 og 9 (se <a href="../laeringsmaal.html">Læringsmål</a>): signaler er en del af programmeringsmodellen i Linux (7), samme teknik bruges, når en service stoppes på en server, og når et embedded program skal slukke sin hardware (8), og du slår signalerne op i man-siderne (9).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li>Du kan logge ind på din Raspberry Pi med SSH og skrive og køre et Python-script (se <a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1</a> og <a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2</a>).</li>
+<li>Du kan åbne to terminaler (to SSH-forbindelser) til Pi’en på samme tid. Den ene kører programmet, den anden sender signaler.</li>
+<li>Shebang-linjer og <code>chmod +x</code> er forklaret på <a href="../Emner/eksekverbare_scripts.html">Eksekverbare scripts</a>. <!-- TJEK: at Emner/eksekverbare_scripts.qmd findes; ellers skal linket blive til almindelig tekst. --></li>
+</ul>
+</section>
+<section id="hvad-er-et-signal" class="level2">
+<h2 class="anchored" data-anchor-id="hvad-er-et-signal">Hvad er et signal?</h2>
+<p>Et signal er en lille besked, som kernen leverer til en proces. Det vigtigste i beskeden er et nummer, f.eks. 15, og hvert nummer har et navn, f.eks. <code>SIGTERM</code>. Signaler kan komme fra kernen selv, fra terminalen (når du trykker Ctrl+C) eller fra et andet program (<code>kill</code>, systemd).</p>
+<p>Når en proces får et signal, sker der en af tre ting:</p>
+<ol type="1">
+<li><strong>Standardhandlingen</strong> (<span lang="en">default action</span>). For de fleste signaler er det at afslutte processen.</li>
+<li>Processen har sagt, at den vil <strong>ignorere</strong> signalet.</li>
+<li>Processen har installeret en <strong>handler</strong>: en funktion, der bliver kaldt, når signalet kommer. Det er den, du skriver for at lukke pænt ned.</li>
+</ol>
+<p>Undtagelsen er SIGKILL og SIGSTOP. Man-siden siger: “The signals SIGKILL and SIGSTOP cannot be caught, blocked, or ignored.” Et program kan altså ikke rydde op efter SIGKILL.</p>
+<section id="find-signalerne" class="level3">
+<h3 class="anchored" data-anchor-id="find-signalerne">Find signalerne</h3>
+<p>Alle signaler og deres standardhandlinger står i man-siden <code>signal</code> i sektion 7 (oversigter):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> 7 signal</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Shellens indbyggede <code>kill</code> kan liste navne og numre:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-l</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Output begynder sådan her (resten er udeladt):</p>
+<pre class="text"><code> 1) SIGHUP   2) SIGINT   3) SIGQUIT  4) SIGILL   5) SIGTRAP
+ 6) SIGABRT  7) SIGBUS   8) SIGFPE   9) SIGKILL 10) SIGUSR1</code></pre>
+<p><code>kill -l</code> kan også oversætte et tal til et navn, f.eks. <code>kill -l 15</code>.</p>
+</section>
+<section id="de-signaler-du-skal-kende" class="level3">
+<h3 class="anchored" data-anchor-id="de-signaler-du-skal-kende">De signaler, du skal kende</h3>
+<p>Numrene gælder for Raspberry Pi (ARM) og almindelige pc’er (x86). På enkelte andre arkitekturer har nogle signaler andre numre, så brug navnene i din kode.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Nr.</th>
+<th>Standard</th>
+<th>Hvem sender det typisk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SIGHUP</code></td>
+<td>1</td>
+<td>afslut</td>
+<td>terminalen lukkes, f.eks. når SSH-forbindelsen ryger</td>
+</tr>
+<tr class="even">
+<td><code>SIGINT</code></td>
+<td>2</td>
+<td>afslut</td>
+<td>du trykker Ctrl+C i terminalen</td>
+</tr>
+<tr class="odd">
+<td><code>SIGQUIT</code></td>
+<td>3</td>
+<td>afslut og lav core dump</td>
+<td>du trykker Ctrl+\</td>
+</tr>
+<tr class="even">
+<td><code>SIGKILL</code></td>
+<td>9</td>
+<td>afslut (kan ikke fanges)</td>
+<td><code>kill -9</code>, eller systemd, når programmet ikke stopper i tide</td>
+</tr>
+<tr class="odd">
+<td><code>SIGTERM</code></td>
+<td>15</td>
+<td>afslut</td>
+<td><code>kill</code> uden andre valg, og systemd ved <code>systemctl stop</code></td>
+</tr>
+<tr class="even">
+<td><code>SIGTSTP</code></td>
+<td>20</td>
+<td>stop (pause)</td>
+<td>du trykker Ctrl+Z</td>
+</tr>
+</tbody>
+</table>
+<p>Forskellen på de tre vigtigste:</p>
+<ul>
+<li><strong>SIGINT</strong> betyder “brugeren vil afbryde”. Det kommer fra tastaturet.</li>
+<li><strong>SIGTERM</strong> betyder “vær venlig at afslutte”. Det er det høflige signal fra et andet program, og det er her, du rydder op.</li>
+<li><strong>SIGKILL</strong> er ikke en besked til programmet. Kernen fjerner processen med det samme, uden at programmet får noget at vide. Brug det kun, når et program ikke reagerer på SIGTERM.</li>
+</ul>
+</section>
+<section id="send-et-signal" class="level3">
+<h3 class="anchored" data-anchor-id="send-et-signal">Send et signal</h3>
+<p>Ctrl+C i terminalen sender SIGINT til det program, der kører i forgrunden.</p>
+<p>Fra en anden terminal bruger du <code>kill</code> med programmets proces-id (PID):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="op">&lt;</span>PID<span class="op">&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-s</span> INT <span class="op">&lt;</span>PID<span class="op">&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-9</span> <span class="op">&lt;</span>PID<span class="op">&gt;</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><code>kill &lt;PID&gt;</code> sender SIGTERM. Det er standard, når du ikke angiver et signal.</li>
+<li><code>kill -s INT &lt;PID&gt;</code> sender SIGINT, ligesom Ctrl+C.</li>
+<li><code>kill -9 &lt;PID&gt;</code> sender SIGKILL. <code>kill -KILL &lt;PID&gt;</code> gør det samme og er lettere at læse.</li>
+</ul>
+<p>Navnet <code>kill</code> er misvisende: kommandoen sender et signal, og det er signalet, der afgør, om programmet dør. Du kan finde et programs PID med <code>pgrep -f &lt;navn&gt;</code> eller <code>ps aux</code>. Eksemplerne nedenfor skriver selv deres PID, når de starter.</p>
+<p>En almindelig bruger kan kun sende signaler til sine egne processer. Til andres processer, f.eks. en service, der kører som root, skal du bruge <code>sudo</code>.</p>
+</section>
+<section id="hvordan-ser-man-at-et-program-blev-dræbt-af-et-signal" class="level3">
+<h3 class="anchored" data-anchor-id="hvordan-ser-man-at-et-program-blev-dræbt-af-et-signal">Hvordan ser man, at et program blev dræbt af et signal?</h3>
+<p>Når et program bliver afsluttet af et signal med nummer <em>n</em>, sætter bash afslutningskoden <code>$?</code> til 128 + <em>n</em>. Efter SIGTERM (15) er den altså 143, og efter SIGINT (2) er den 130. <code>kill -l 143</code> skriver navnet på signalet (<code>TERM</code>).</p>
+</section>
+</section>
+<section id="signaler-i-python" class="level2">
+<h2 class="anchored" data-anchor-id="signaler-i-python">Signaler i Python</h2>
+<p>Python har modulet <code>signal</code> i standardbiblioteket. Med det installerer du en handler:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>signal.signal(signal.SIGTERM, min_handler)</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Første argument er signalet, andet er funktionen, der skal kaldes. Funktionen returnerer den handler, der var der før.</li>
+<li>Handleren kaldes med to argumenter: signalets nummer og den aktuelle <span lang="en">stack frame</span>. Du behøver sjældent den sidste, men funktionen skal tage imod begge: <code>def min_handler(signum, frame):</code>.</li>
+<li>I stedet for en funktion kan du give <code>signal.SIG_IGN</code> (ignorer signalet) eller <code>signal.SIG_DFL</code> (brug standardhandlingen).</li>
+<li><code>signal.Signals(signum).name</code> giver navnet, f.eks. <code>"SIGTERM"</code>, så du kan skrive det i loggen.</li>
+</ul>
+<p>Det skal du vide om, hvordan Python håndterer signaler:</p>
+<ul>
+<li><strong>Python fanger allerede SIGINT.</strong> Standard er, at Ctrl+C bliver til undtagelsen <code>KeyboardInterrupt</code>. SIGTERM har ingen handler i Python, så her bruges Linux’ standardhandling: processen dør, uden at din kode får at vide det. Derfor skal du selv fange SIGTERM.</li>
+<li><strong>Handleren kører i hovedtråden</strong> og først mellem to Python-instruktioner. Et langt kald, der kører i C (f.eks. en stor regex-søgning), bliver ikke afbrudt.</li>
+<li><strong><code>time.sleep()</code> sover færdig.</strong> Hvis signalet kommer under <code>time.sleep(5)</code>, og handleren ikke rejser en undtagelse, sover Python videre i resten af tiden, før løkken ser, at den skal stoppe. Brug derfor korte pauser i hovedløkken. Det samme gælder <code>show_message()</code> på Sense HAT’en: teksten ruller færdig, før løkken stopper.</li>
+<li><strong>Hold handleren lille.</strong> Lad den sætte en variabel, og lad hovedløkken gøre resten. Så sker oprydningen ét sted, uanset hvilket signal der kom.</li>
+</ul>
+</section>
+<section id="eksempel-et-program-uden-handler" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-et-program-uden-handler">Eksempel: et program uden handler</h2>
+<p>Start med at se, hvad der sker, når du ikke gør noget. Opret <code>uden_handler.py</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>uden_handler.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="uden_handler.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Tæller op hvert sekund og fanger ingen signaler."""</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>PAUSE <span class="op">=</span> <span class="fl">1.0</span>  <span class="co"># sekunder mellem hver optælling</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Kører med PID </span><span class="sc">{</span>os<span class="sc">.</span>getpid()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    taeller <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        taeller <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(taeller)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        time.sleep(PAUSE)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x uden_handler.py</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./uden_handler.py</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Tryk Ctrl+C efter et par sekunder. Python skriver en <code>KeyboardInterrupt</code>-traceback, og programmet slutter. Kør det igen, og send SIGTERM fra en anden terminal med <code>kill &lt;PID&gt;</code>. Nu slutter programmet uden en eneste linje fra Python, og bash skriver blot:</p>
+<pre class="text"><code>Terminated</code></pre>
+<p>Kør <code>echo $?</code> lige bagefter i den første terminal. Du får 143 (128 + 15).</p>
+</section>
+<section id="eksempel-pæn-nedlukning" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-pæn-nedlukning">Eksempel: pæn nedlukning</h2>
+<p>Denne udgave fanger både SIGTERM og SIGINT, stopper løkken og rydder op:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>paen_nedlukning.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="paen_nedlukning.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Tæller op hvert sekund og lukker pænt ned ved SIGTERM eller SIGINT."""</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> signal</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>PAUSE <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># sekunder mellem hver optælling; kort, så nedlukningen ikke venter længe</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>STOP_SIGNALER <span class="op">=</span> (signal.SIGTERM, signal.SIGINT)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Sættes af handleren. None betyder: intet stopsignal endnu.</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>modtaget_signal <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stop_handler(signum, frame):</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Handleren gør så lidt som muligt: den husker signalet, og hovedløkken stopper selv.</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> modtaget_signal</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    modtaget_signal <span class="op">=</span> signum</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ryd_op():</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Her lukker et rigtigt program filer, forbindelser og hardware.</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Rydder op"</span>)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> sig <span class="kw">in</span> STOP_SIGNALER:</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        signal.signal(sig, stop_handler)</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Kører med PID </span><span class="sc">{</span>os<span class="sc">.</span>getpid()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    taeller <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> modtaget_signal <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>            taeller <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(taeller)</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>            time.sleep(PAUSE)</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"Fik </span><span class="sc">{</span>signal<span class="sc">.</span>Signals(modtaget_signal)<span class="sc">.</span>name<span class="sc">}</span><span class="ss">, lukker ned"</span>)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">finally</span>:</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>        <span class="co"># finally kører også, hvis løkken stopper med en fejl, så oprydningen sker altid.</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>        ryd_op()</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    sys.exit(main())</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x paen_nedlukning.py</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./paen_nedlukning.py</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Stop programmet med <code>kill &lt;PID&gt;</code> fra den anden terminal. Output slutter med:</p>
+<pre class="text"><code>Fik SIGTERM, lukker ned
+Rydder op</code></pre>
+<p><code>echo $?</code> giver nu 0: programmet sluttede selv og normalt. Prøv det samme med Ctrl+C, som giver <code>Fik SIGINT, lukker ned</code>, og uden traceback. Terminalen viser <code>^C</code>, når du trykker.</p>
+<p>Prøv til sidst <code>kill -9 &lt;PID&gt;</code>. Programmet forsvinder, bash skriver <code>Killed</code>, og “Rydder op” bliver aldrig skrevet: SIGKILL kan ikke fanges.</p>
+<div class="billede-mangler">
+<p>To terminaler side om side: til venstre kører <code>paen_nedlukning.py</code> og slutter med “Fik SIGTERM, lukker ned” og “Rydder op”, til højre er <code>kill &lt;PID&gt;</code> skrevet. Se lignende billeder: <a href="https://man7.org/linux/man-pages/man7/signal.7.html">man 7 signal</a>.</p>
+</div>
+</section>
+<section id="eksempel-sluk-sense-hatens-display" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-sluk-sense-hatens-display">Eksempel: sluk Sense HAT’ens display</h2>
+<p>I Opgave 3 er oprydningen at slukke LED-matrixen. <code>clear()</code> uden argumenter sætter alle LED’er til farven <code>(0, 0, 0)</code>, altså slukket. Det er det samme, du gjorde i <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2: clearHat</a>. I <code>paen_nedlukning.py</code> skal du kun tilføje importen, oprette <code>SenseHat</code>-objektet og skrive <code>ryd_op()</code> om:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>sense <span class="op">=</span> SenseHat()</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ryd_op():</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># LED'erne beholder deres sidste farve, når programmet slutter, så de skal slukkes udtrykkeligt.</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    sense.clear()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Stykket kræver en Pi med Sense HAT og pakken <code>sense-hat</code> (se <a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2</a>). Det kan ikke køres i dev containeren.</p>
+<div class="billede-mangler">
+<p>Sense HAT’en før og efter: først med tal eller tekst på displayet, så helt slukket efter <code>kill &lt;PID&gt;</code>. Se lignende billeder: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html">Sense HAT hos Raspberry Pi</a>.</p>
+</div>
+</section>
+<section id="når-systemd-stopper-en-service" class="level2">
+<h2 class="anchored" data-anchor-id="når-systemd-stopper-en-service">Når systemd stopper en service</h2>
+<!-- TJEK: at Emner/systemd.qmd findes; ellers skal linket blive til almindelig tekst. -->
+<p>Når din app kører som service (se <a href="../Emner/systemd.html">systemd</a>), og du skriver <code>sudo systemctl stop &lt;navn&gt;</code>, gør systemd som standard dette:</p>
+<ol type="1">
+<li>Sender <strong>SIGTERM</strong> til alle processer i servicen. Det er standardværdien for <code>KillSignal=</code>, og <code>KillMode=control-group</code> (standard) betyder, at alle processer, servicen har startet, får signalet. Lige efter sender systemd også <code>SIGCONT</code>, så en proces, der er sat på pause, kan nå at reagere.</li>
+<li><strong>Venter.</strong> Hvor længe står i <code>TimeoutStopSec=</code>. Standard er 90 sekunder (<code>DefaultTimeoutStopSec=</code>).</li>
+<li>Sender <strong>SIGKILL</strong> til de processer, der stadig kører.</li>
+</ol>
+<p>Din handler for SIGTERM er altså dét, der gør, at displayet bliver slukket, når servicen stoppes. Ryd hurtigt op: tager det mere end 90 sekunder, bliver programmet dræbt alligevel, og <code>systemctl stop</code> hænger imens.</p>
+<p>systemd regner det ikke som en fejl, hvis en service slutter med afslutningskode 0, eller hvis den dør af SIGHUP, SIGINT, SIGTERM eller SIGPIPE (gælder ikke <code>Type=oneshot</code>). Det, der skrives med <code>print</code>, havner i journalen og kan ses med <code>journalctl -u &lt;navn&gt;</code>. Men når Python ikke skriver til en terminal, samler det output i en buffer og skriver først, når bufferen er fuld, eller når programmet slutter. Så kommer tællerlinjerne ikke løbende i journalen, og efter SIGKILL er det, der stod i bufferen, tabt. Skriv <code>print(..., flush=True)</code>, eller sæt <code>Environment=PYTHONUNBUFFERED=1</code> i unit-filen, så linjerne kommer i journalen med det samme.</p>
+<!-- TJEK: at "Fik SIGTERM, lukker ned" og "Rydder op" vises i journalctl -u <navn>, og at tællerlinjerne kommer løbende, når paen_nedlukning.py køres som service med Environment=PYTHONUNBUFFERED=1 og stoppes med systemctl stop. -->
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Kør <code>kill -l</code> og find numrene for SIGINT, SIGTERM og SIGKILL. Find derefter de samme tre signaler i <code>man 7 signal</code> (søg med <code>/</code> i <code>man</code>). Hvilken standardhandling har de? Skriv svarene ned.</li>
+<li>Kør <code>uden_handler.py</code>, og stop den først med Ctrl+C og så med <code>kill &lt;PID&gt;</code>. Skriv for hver gang ned, hvad der stod i terminalen, og hvad <code>echo $?</code> gav. Brug <code>kill -l</code> til at oversætte afslutningskoden til et signalnavn.</li>
+<li>Kør <code>paen_nedlukning.py</code>, og stop den med Ctrl+C, med <code>kill &lt;PID&gt;</code> og med <code>kill -9 &lt;PID&gt;</code>. I hvilke tilfælde blev “Rydder op” skrevet, og hvorfor ikke i det sidste?</li>
+<li>Sæt <code>PAUSE</code> til 10 sekunder, og send SIGTERM lige efter et tal er skrevet. Hvor længe går der, før programmet stopper? Forklar det ud fra, hvad der sker med <code>time.sleep()</code>, når et signal kommer.</li>
+<li>Byg Sense HAT-stykket ind i din app til <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a>, så displayet slukkes ved både SIGTERM og SIGINT. Vis læreren, at displayet slukker, når du stopper appen med Ctrl+C og med <code>kill</code>.</li>
+<li><em>Ekstra:</em> Lad programmet fange SIGHUP og blot skrive “Fik SIGHUP, fortsætter” uden at stoppe. Send <code>kill -s HUP &lt;PID&gt;</code>. Mange servere bruger SIGHUP til at genindlæse deres konfiguration: find et eksempel med <code>man</code> eller på nettet, og skriv kort, hvad programmet gør, når det får SIGHUP.</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong>Kun SIGINT er fanget.</strong> Programmet virker med Ctrl+C, men når systemd stopper servicen, dør det uden at rydde op, og displayet bliver ved med at lyse. Fang også SIGTERM, og test med <code>kill &lt;PID&gt;</code>.</li>
+<li><strong><code>TypeError: ... takes 0 positional arguments but 2 were given</code>:</strong> handleren skal tage imod to argumenter, <code>signum</code> og <code>frame</code>, også selvom du ikke bruger dem.</li>
+<li><strong><code>signal.signal(signal.SIGTERM, stop_handler())</code></strong> med parenteser kalder funktionen med det samme. Python stopper med <code>TypeError: stop_handler() missing 2 required positional arguments</code>. Giv selve funktionen: <code>stop_handler</code> uden parenteser.</li>
+<li><strong>Oprydningen sker ikke.</strong> Tjek, at den ligger i <code>finally</code>, eller efter løkken, og at løkken faktisk ser på variablen, som handleren sætter.</li>
+<li><strong>Programmet stopper langsomt.</strong> En lang <code>time.sleep()</code> eller <code>show_message()</code> bliver gjort færdig, før løkken stopper. Brug korte pauser.</li>
+<li><strong><code>Operation not permitted</code> fra <code>kill</code>:</strong> processen tilhører en anden bruger (f.eks. root, hvis servicen kører som root). Brug <code>sudo kill &lt;PID&gt;</code> eller hellere <code>sudo systemctl stop &lt;navn&gt;</code>.</li>
+<li><strong><code>kill -9</code> som første valg.</strong> Så får programmet ingen chance for at rydde op. Send SIGTERM først.</li>
+</ul>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li><code>signal(7)</code>, oversigt over signaler, numre og standardhandlinger: <a href="https://man7.org/linux/man-pages/man7/signal.7.html" class="uri">https://man7.org/linux/man-pages/man7/signal.7.html</a></li>
+<li><code>kill(1)</code>: <a href="https://man7.org/linux/man-pages/man1/kill.1.html" class="uri">https://man7.org/linux/man-pages/man1/kill.1.html</a> (siden bruger bashs indbyggede <code>kill</code>, se bash-manualen nedenfor; valgmulighederne er lidt forskellige)</li>
+<li><code>kill(2)</code>, hvem må sende signaler til hvem: <a href="https://man7.org/linux/man-pages/man2/kill.2.html" class="uri">https://man7.org/linux/man-pages/man2/kill.2.html</a></li>
+<li><code>termios(3)</code>, hvilke taster der sender hvilke signaler: <a href="https://man7.org/linux/man-pages/man3/termios.3.html" class="uri">https://man7.org/linux/man-pages/man3/termios.3.html</a></li>
+<li>GNU Bash-manualen, den indbyggede <code>kill</code>: <a href="https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html" class="uri">https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html</a>, og afslutningskoden 128 + <em>n</em>: <a href="https://www.gnu.org/software/bash/manual/bash.html#Simple-Commands" class="uri">https://www.gnu.org/software/bash/manual/bash.html#Simple-Commands</a></li>
+<li>Python, modulet <code>signal</code>: <a href="https://docs.python.org/3/library/signal.html" class="uri">https://docs.python.org/3/library/signal.html</a></li>
+<li>Python, <code>time.sleep()</code> og signaler: <a href="https://docs.python.org/3/library/time.html#time.sleep" class="uri">https://docs.python.org/3/library/time.html#time.sleep</a></li>
+<li>Python, buffering af <code>sys.stdout</code>: <a href="https://docs.python.org/3/library/sys.html#sys.stdout" class="uri">https://docs.python.org/3/library/sys.html#sys.stdout</a></li>
+<li>systemd, <code>KillMode=</code>, <code>KillSignal=</code> og <code>SendSIGKILL=</code>: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html</a></li>
+<li>systemd, <code>SuccessExitStatus=</code> og <code>ExecStop=</code>: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html</a></li>
+<li>systemd, <code>DefaultTimeoutStopSec=</code>: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html</a></li>
+<li>Sense HAT API, <code>clear()</code>: <a href="https://sense-hat.readthedocs.io/en/latest/api/" class="uri">https://sense-hat.readthedocs.io/en/latest/api/</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

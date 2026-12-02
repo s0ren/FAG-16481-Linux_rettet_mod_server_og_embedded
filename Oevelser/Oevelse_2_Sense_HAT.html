@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Øvelse 2: Sense HAT-biblioteket og displayet – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Oevelser/index.html">Øvelser</a></li><li class="breadcrumb-item"><a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2: Sense HAT-biblioteket og displayet</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#trin-1-installér-pakken" id="toc-trin-1-installér-pakken" class="nav-link" data-scroll-target="#trin-1-installér-pakken">Trin 1: Installér pakken</a></li>
+  <li><a href="#trin-2-tjek-at-biblioteket-virker" id="toc-trin-2-tjek-at-biblioteket-virker" class="nav-link" data-scroll-target="#trin-2-tjek-at-biblioteket-virker">Trin 2: Tjek at biblioteket virker</a></li>
+  <li><a href="#trin-3-dit-første-program" id="toc-trin-3-dit-første-program" class="nav-link" data-scroll-target="#trin-3-dit-første-program">Trin 3: Dit første program</a></li>
+  <li><a href="#trin-4-hent-et-eksempel-der-efterlader-noget-på-displayet" id="toc-trin-4-hent-et-eksempel-der-efterlader-noget-på-displayet" class="nav-link" data-scroll-target="#trin-4-hent-et-eksempel-der-efterlader-noget-på-displayet">Trin 4: Hent et eksempel, der efterlader noget på displayet</a>
+  <ul class="collapse">
+  <li><a href="#bemærk-python-eller-python3" id="toc-bemærk-python-eller-python3" class="nav-link" data-scroll-target="#bemærk-python-eller-python3">Bemærk: <code>python</code> eller <code>python3</code></a></li>
+  </ul></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  <li><a href="#fortsæt" id="toc-fortsæt" class="nav-link" data-scroll-target="#fortsæt">Fortsæt</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Oevelser/index.html">Øvelser</a></li><li class="breadcrumb-item"><a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2: Sense HAT-biblioteket og displayet</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Øvelse 2: Sense HAT-biblioteket og displayet</h1>
+<p class="subtitle lead">Installér Python-biblioteket og vis tekst og billeder på LED-displayet</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Installér sense-hat med apt på en frisk Raspberry Pi OS Lite (trixie, 2026-12-01) på en Pi 4 med Sense HAT, og genstart.
+2. Kør tjek-kommandoen i trin 2 og se, at den skriver "Sense HAT er klar".
+3. Kør hej.py, også med rød tekst, og se teksten rulle over displayet.
+4. Hent space_invader.py og space_invader.png med wget, kør scriptet, og se, at billedet bliver stående, når programmet er slut.
+5. TJEK: at kommandoen python ikke findes på Lite (så ./space_invader.py fejler med "/usr/bin/python: bad interpreter").
+6. TJEK: at en almindelig bruger (ikke root) kan bruge Sense HAT'en uden sudo efter installationen.
+7. TJEK: at sense-hat ikke allerede er installeret på Lite-billedet (på desktop-udgaven er den måske forudinstalleret).
+8. BILLEDE: Sense HAT'en med den rullende tekst.
+9. BILLEDE: space invaderen på displayet.
+10. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+<p>I <a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1</a> satte du Raspberry Pi’en og Sense HAT’en op. Nu skal du få Pi’en til at styre Sense HAT’en fra et Python-program. Det kræver et bibliotek, <code>sense_hat</code>, som ikke følger med Raspberry Pi OS Lite. Når det er installeret, kan du skrive tekst og tegne billeder på det lille LED-display med 8 × 8 lysdioder, og det er dét, du bygger videre på i <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a> og <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01).</p>
+</div>
+</div>
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan installere en pakke fra Raspberry Pi OS’ pakkearkiv med <code>apt</code>.</li>
+<li>Du kan tjekke fra kommandolinjen, at et Python-bibliotek er installeret.</li>
+<li>Du kan skrive et lille Python-program, der viser tekst på Sense HAT’ens display.</li>
+<li>Du kan hente et eksempel fra nettet med <code>wget</code> og køre det.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Øvelsen arbejder med målpind 3, 6, 7, 8 og 9 (se <a href="../laeringsmaal.html">Læringsmål</a>): du installerer en pakke med <code>apt</code> (3), programmerer Sense HAT’en i Python på en embedded Linux (6, 7 og 8) og finder selv svar i API-dokumentationen (9).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li><a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</a>: Pi’en kører Raspberry Pi OS Lite, er på skolens netværk, og du kan logge ind med SSH. Sense HAT’en sidder på Pi’ens GPIO-stik.</li>
+<li>Pi’en skal have adgang til internettet for at hente pakker og eksempler.</li>
+</ul>
+</section>
+<section id="trin-1-installér-pakken" class="level2">
+<h2 class="anchored" data-anchor-id="trin-1-installér-pakken">Trin 1: Installér pakken</h2>
+<p>Biblioteket <code>sense_hat</code> ligger som pakken <code>sense-hat</code> i Raspberry Pi OS’ pakkearkiv. Bemærk forskellen: pakken hedder <code>sense-hat</code> med bindestreg, mens Python-modulet, du importerer, hedder <code>sense_hat</code> med understregning. Pakken trækker selv det, den skal bruge, med ind, bl.a. selve Python-biblioteket (<code>python3-sense-hat</code>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> sense-hat</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> reboot</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><code>sudo</code> er nødvendigt, fordi <code>apt</code> ændrer i systemets filer, og det må kun root.</li>
+<li><code>apt update</code> henter den nyeste liste over pakker, så du får den aktuelle udgave.</li>
+<li><code>-y</code> svarer ja til spørgsmålet, om pakken skal installeres.</li>
+<li><code>sudo reboot</code> genstarter Pi’en. Både bibliotekets egen vejledning og Raspberry Pis dokumentation siger, at du skal genstarte efter installationen, så I²C-bussen, som Sense HAT’ens sensorer bruger, bliver slået til.</li>
+</ul>
+<p>SSH-forbindelsen bliver afbrudt, når Pi’en genstarter. Vent et halvt minuts tid, og log ind igen.</p>
+</section>
+<section id="trin-2-tjek-at-biblioteket-virker" class="level2">
+<h2 class="anchored" data-anchor-id="trin-2-tjek-at-biblioteket-virker">Trin 2: Tjek at biblioteket virker</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">"from sense_hat import SenseHat; print('Sense HAT er klar')"</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>python3 -c</code> kører den Python-kode, der står i anførselstegnene, uden at du skal lave en fil. Koden importerer biblioteket og skriver en besked. Hvis alt er i orden, ser du:</p>
+<pre class="text"><code>Sense HAT er klar</code></pre>
+<p>Kommer der en fejl i stedet, så læs fejlteksten. <code>ModuleNotFoundError: No module named 'sense_hat'</code> betyder, at installationen ikke gik igennem: kør trin 1 igen, og læs, hvad <code>apt</code> skriver.</p>
+</section>
+<section id="trin-3-dit-første-program" class="level2">
+<h2 class="anchored" data-anchor-id="trin-3-dit-første-program">Trin 3: Dit første program</h2>
+<p>Opret filen <code>hej.py</code>, f.eks. med <code>nano hej.py</code>, med dette indhold. Det er bibliotekets eget “Hello world”-eksempel, med en shebang-linje øverst:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>hej.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="hej.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>sense <span class="op">=</span> SenseHat()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>sense.show_message(<span class="st">"Hello world!"</span>)</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Første linje er en <em>shebang</em>, som fortæller systemet, hvilket program der skal køre filen. Den får først betydning, når du gør filen eksekverbar; det ser du på i <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a>. Indtil da kører du filen med <code>python3</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> hej.py</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Teksten ruller fra højre mod venstre hen over LED-displayet. <code>show_message</code> venter, til hele teksten er rullet forbi, og så slutter programmet.</p>
+<div class="billede-mangler">
+<p>Sense HAT’en på en Raspberry Pi 4 med “Hello world!” midt i rulningen. Se lignende billeder: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html">Sense HAT hos Raspberry Pi</a>.</p>
+</div>
+<p>Prøv nu at ændre teksten og farven. Farven angives som rød, grøn og blå, hver fra 0 til 255:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sense.show_message(<span class="st">"Hej H3"</span>, text_colour<span class="op">=</span>[<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>])</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Bemærk den britiske stavemåde <code>colour</code>. Skriver du <code>color</code>, får du en fejl.</p>
+</section>
+<section id="trin-4-hent-et-eksempel-der-efterlader-noget-på-displayet" class="level2">
+<h2 class="anchored" data-anchor-id="trin-4-hent-et-eksempel-der-efterlader-noget-på-displayet">Trin 4: Hent et eksempel, der efterlader noget på displayet</h2>
+<p>Biblioteket har en mappe med eksempler: <a href="https://github.com/astro-pi/python-sense-hat/tree/master/docs/examples" class="uri">https://github.com/astro-pi/python-sense-hat/tree/master/docs/examples</a>. Du skal hente eksemplet <em>Space Invader</em>, som består af et lille Python-script og et billede på 8 × 8 pixels.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/eksempler</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/eksempler</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://raw.githubusercontent.com/astro-pi/python-sense-hat/master/docs/examples/space_invader.py</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://raw.githubusercontent.com/astro-pi/python-sense-hat/master/docs/examples/space_invader.png</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><code>mkdir -p</code> laver mappen <code>eksempler</code> i din hjemmemappe (<code>~</code>) og giver ingen fejl, hvis den findes i forvejen.</li>
+<li><code>wget</code> henter en fil fra nettet og gemmer den i den mappe, du står i. Adresserne starter med <code>raw.githubusercontent.com</code>, som giver selve filen og ikke GitHubs webside om den.</li>
+</ul>
+<p>Se scriptet:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> space_invader.py</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>#!/usr/bin/python
+from sense_hat import SenseHat
+
+sense = SenseHat()
+sense.clear()
+sense.load_image("space_invader.png")</code></pre>
+<p>Scriptet slukker displayet med <code>clear()</code> og viser så billedet med <code>load_image()</code>. Filnavnet er relativt, så Python leder efter billedet i den mappe, du står i, når du kører scriptet. Kør det derfor fra <code>~/eksempler</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> space_invader.py</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>En space invader vises nu på displayet, og den bliver stående, efter programmet er færdigt. LED’erne beholder den sidste tilstand, de fik, indtil et andet program ændrer den. Det er den space invader, du skal rydde op efter med <code>clearHat</code> i <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a>.</p>
+<div class="billede-mangler">
+<p>Sense HAT’ens display med space invaderen, efter scriptet er færdigt. Se billedet, der bruges: <a href="https://github.com/astro-pi/python-sense-hat/blob/master/docs/examples/space_invader.png">space_invader.png</a>.</p>
+</div>
+<section id="bemærk-python-eller-python3" class="level3">
+<h3 class="anchored" data-anchor-id="bemærk-python-eller-python3">Bemærk: <code>python</code> eller <code>python3</code></h3>
+<p>Scriptet starter med shebang-linjen <code>#!/usr/bin/python</code>. På nyere udgaver af Raspberry Pi OS, som bygger på Debian, findes kommandoen <code>python</code> ikke, kun <code>python3</code>. Derfor kører du scriptet med <code>python3 space_invader.py</code>, som ikke bruger shebang-linjen. Overvej, hvilken shebang-linje du selv skal bruge i Opgave 2 og 3. Se <code>hej.py</code> ovenfor for et bud.</p>
+<!-- TJEK: at /usr/bin/python ikke findes på Raspberry Pi OS Lite (trixie). Debian installerer kun python3; kommandoen python kommer først med pakken python-is-python3. -->
+</section>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Få <code>hej.py</code> til at vise dit navn i grøn tekst. Skriv ned, hvilken værdi du gav <code>text_colour</code>.</li>
+<li>Find i <a href="https://sense-hat.readthedocs.io/en/latest/api/">API-dokumentationen</a> parameteren, der styrer, hvor hurtigt teksten ruller. Få teksten til at rulle dobbelt så langsomt. Hvad er standardværdien?</li>
+<li>Kør <code>space_invader.py</code> fra din hjemmemappe i stedet for fra <code>~/eksempler</code>, altså <code>python3 ~/eksempler/space_invader.py</code>. Hvad sker der, og hvorfor?</li>
+<li><em>Ekstra:</em> Prøv at køre scriptet direkte med <code>./space_invader.py</code>. Hvilke to fejl skal rettes, før det virker? (Tip: rettigheder og shebang.)</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong><code>E: Unable to locate package sense-hat</code>:</strong> du har glemt <code>sudo apt update</code>, eller Pi’en har ikke forbindelse til internettet.</li>
+<li><strong><code>ModuleNotFoundError: No module named 'sense_hat'</code>:</strong> pakken er ikke installeret, eller du har stavet modulet med bindestreg (<code>sense-hat</code>) i <code>import</code>-linjen.</li>
+<li><strong><code>OSError: space_invader.png not found</code> ved <code>load_image</code>:</strong> du står ikke i den mappe, hvor <code>space_invader.png</code> ligger.</li>
+<li><strong><code>-bash: python: command not found</code> eller <code>bad interpreter</code>:</strong> brug <code>python3</code>, ikke <code>python</code>.</li>
+<li><strong>Displayet viser ingenting:</strong> tjek, at Sense HAT’en sidder rigtigt på alle 40 ben, og at du har genstartet efter installationen.</li>
+</ul>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li>Sense HAT-biblioteket, installation og eksempler: <a href="https://github.com/astro-pi/python-sense-hat" class="uri">https://github.com/astro-pi/python-sense-hat</a></li>
+<li>Sense HAT-bibliotekets API-dokumentation: <a href="https://sense-hat.readthedocs.io/en/latest/api/" class="uri">https://sense-hat.readthedocs.io/en/latest/api/</a></li>
+<li>Raspberry Pis dokumentation om Sense HAT: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html" class="uri">https://www.raspberrypi.com/documentation/accessories/sense-hat.html</a></li>
+<li>Udgivelsesnoter for Raspberry Pi OS: <a href="https://downloads.raspberrypi.com/raspios_lite_arm64/release_notes.txt" class="uri">https://downloads.raspberrypi.com/raspios_lite_arm64/release_notes.txt</a></li>
+</ul>
+</section>
+<section id="fortsæt" class="level2">
+<h2 class="anchored" data-anchor-id="fortsæt">Fortsæt</h2>
+<p>Nu efterlader space invaderen et billede på displayet. I <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2: clearHat</a> skriver du dit eget lille program, der rydder displayet igen.</p>
+<p>Vil du vide mere om biblioteket, f.eks. sensorerne, joysticket og hvordan du drejer displayet, så læs emnesiden <a href="../Emner/sense_hat.html">Sense HAT</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

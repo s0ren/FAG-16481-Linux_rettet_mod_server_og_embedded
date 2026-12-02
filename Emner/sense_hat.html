@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Sense HAT i Python – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/sense_hat.html">Sense HAT i Python</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#sense-haten-og-biblioteket" id="toc-sense-haten-og-biblioteket" class="nav-link" data-scroll-target="#sense-haten-og-biblioteket">Sense HAT’en og biblioteket</a>
+  <ul class="collapse">
+  <li><a href="#led-displayet" id="toc-led-displayet" class="nav-link" data-scroll-target="#led-displayet">LED-displayet</a></li>
+  <li><a href="#sensorerne" id="toc-sensorerne" class="nav-link" data-scroll-target="#sensorerne">Sensorerne</a></li>
+  </ul></li>
+  <li><a href="#temperatur-for-hoej" id="toc-temperatur-for-hoej" class="nav-link" data-scroll-target="#temperatur-for-hoej">Hvorfor temperaturen er for høj</a>
+  <ul class="collapse">
+  <li><a href="#cpu-temperaturen-ligger-i-en-fil" id="toc-cpu-temperaturen-ligger-i-en-fil" class="nav-link" data-scroll-target="#cpu-temperaturen-ligger-i-en-fil">CPU-temperaturen ligger i en fil</a></li>
+  </ul></li>
+  <li><a href="#joysticket" id="toc-joysticket" class="nav-link" data-scroll-target="#joysticket">Joysticket</a>
+  <ul class="collapse">
+  <li><a href="#joysticket-er-en-enhed-i-devinput" id="toc-joysticket-er-en-enhed-i-devinput" class="nav-link" data-scroll-target="#joysticket-er-en-enhed-i-devinput">Joysticket er en enhed i /dev/input</a></li>
+  <li><a href="#rotation" id="toc-rotation" class="nav-link" data-scroll-target="#rotation">Rotation</a></li>
+  </ul></li>
+  <li><a href="#eksempel-pixels" id="toc-eksempel-pixels" class="nav-link" data-scroll-target="#eksempel-pixels">Eksempel: pixels</a></li>
+  <li><a href="#eksempel-mål-temperatur-og-luftfugtighed" id="toc-eksempel-mål-temperatur-og-luftfugtighed" class="nav-link" data-scroll-target="#eksempel-mål-temperatur-og-luftfugtighed">Eksempel: mål temperatur og luftfugtighed</a></li>
+  <li><a href="#eksempel-korrigeret-temperatur-på-displayet" id="toc-eksempel-korrigeret-temperatur-på-displayet" class="nav-link" data-scroll-target="#eksempel-korrigeret-temperatur-på-displayet">Eksempel: korrigeret temperatur på displayet</a></li>
+  <li><a href="#eksempel-se-joystickets-hændelser" id="toc-eksempel-se-joystickets-hændelser" class="nav-link" data-scroll-target="#eksempel-se-joystickets-hændelser">Eksempel: se joystickets hændelser</a></li>
+  <li><a href="#eksempel-drej-displayet-med-joysticket" id="toc-eksempel-drej-displayet-med-joysticket" class="nav-link" data-scroll-target="#eksempel-drej-displayet-med-joysticket">Eksempel: drej displayet med joysticket</a></li>
+  <li><a href="#joysticket-mens-teksten-ruller" id="toc-joysticket-mens-teksten-ruller" class="nav-link" data-scroll-target="#joysticket-mens-teksten-ruller">Joysticket mens teksten ruller</a></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/sense_hat.html">Sense HAT i Python</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Sense HAT i Python</h1>
+<p class="subtitle lead">LED-display, sensorer og joystick med biblioteket sense_hat</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen og bibliotekets kildekode, men ikke kørt. De kræver en Sense HAT og kan ikke køres i dev containeren. -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør pixels.py på en Pi 4 med Sense HAT og se den røde og blå pixel og derefter skakbrættet.
+2. Kør maal.py og se, at den skriver fire temperaturer og luftfugtigheden uden fejl.
+3. Kør cat /sys/class/thermal/thermal_zone0/type og /temp på Pi'en, og se, at det er CPU'ens zone (TJEK nedenfor).
+4. Kør kompensation.py og sammenlign den korrigerede temperatur med et termometer i lokalet.
+5. Kør joystick_log.py, tryk i alle fem retninger og hold en retning nede. Se, at der kommer pressed, held og released.
+6. Kør drej.py: midten skifter mellem T og F, de fire retninger drejer displayet. Ctrl+C slukker displayet.
+7. Kør kommandoerne med /sys/class/input og /dev/input, og se, at joysticket findes med navnet "Raspberry Pi Sense HAT Joystick".
+8. TJEK: hvilken version af python3-sense-hat Raspberry Pi OS Lite (trixie) installerer, og at API'et svarer til version 2.6.1 på GitHub.
+9. TJEK: at thermal_zone0 er CPU'en på en Pi 4 (type "cpu-thermal").
+10. TJEK: forklaringen på, hvorfor temperaturen er for høj (varme fra CPU'en og LED-displayet), har ingen officiel kilde. Se, om det passer: kør maal.py med slukket display og med hele displayet tændt hvidt.
+11. TJEK: FAKTOR = 1.5 i kompensation.py er et udbredt erfaringstal, ikke en officiel værdi. Find en værdi, der passer til klassens Pi'er og kabinetter.
+12. TJEK: at "HDMI-porten nedad" (dokumentationens beskrivelse af rotation 0) giver mening på en Pi 4 med Sense HAT, og hvilken vej displayet så vender i praksis.
+13. TJEK: at en almindelig bruger kan læse joysticket og skrive til displayet uden sudo (grupperne input og video).
+14. TJEK: om første måling efter start faktisk kan give 0.
+15. TJEK: skønnet "5–10 grader for høj" under Typiske fejl. Ret det til det, I måler.
+16. BILLEDE: Sense HAT'ens joystick tæt på.
+17. BILLEDE: drej.py med bogstavet T i to forskellige rotationer.
+18. BILLEDE: terminalen med output fra maal.py og kompensation.py.
+19. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+<p>Sense HAT’en er et lille printkort med et LED-display på 8 × 8 lysdioder, et joystick og en række sensorer. I <a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2</a> fik du tekst til at rulle hen over displayet. I <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a> skal din app måle temperatur og luftfugtighed, vise dem på displayet og reagere på joysticket. Denne side gennemgår de dele af biblioteket <code>sense_hat</code>, du skal bruge til det, og forklarer, hvorfor temperaturen altid er for høj.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01) og biblioteket <code>sense_hat</code> version 2.6.1.</p>
+</div>
+</div>
+<!-- TJEK: versionen 2.6.1 er den, der står i bibliotekets kildekode på GitHub (master); tjek med `apt policy python3-sense-hat`, hvilken version Raspberry Pi OS installerer. -->
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan tegne på LED-displayet med <code>clear</code>, <code>set_pixel</code>, <code>set_pixels</code>, <code>show_letter</code> og <code>show_message</code>.</li>
+<li>Du kan aflæse temperatur, luftfugtighed og lufttryk.</li>
+<li>Du kan forklare, hvorfor Sense HAT’ens temperatur er for høj, og korrigere den med CPU-temperaturen fra <code>/sys</code>.</li>
+<li>Du kan læse joysticket med <code>wait_for_event</code> og <code>get_events</code> og dreje displayet med <code>set_rotation</code>.</li>
+<li>Du kan slå funktioner op i bibliotekets API-dokumentation.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 5, 7, 8 og 9 (se <a href="../laeringsmaal.html">Læringsmål</a>): du ser, hvordan kernen viser hardware som filer i <code>/sys</code> og <code>/dev</code> (5), bruger Linux’ programmeringsmodel med enheder og hændelser (7) på en embedded Linux (8) og finder selv svar i dokumentationen (9).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li><a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2: Sense HAT-biblioteket og displayet</a>: pakken <code>sense-hat</code> er installeret, Pi’en er genstartet, og <code>hej.py</code> virker. Installationen gentages ikke her.</li>
+<li>Du kan skrive og køre et Python-program på Pi’en over SSH.</li>
+</ul>
+</section>
+<section id="sense-haten-og-biblioteket" class="level2">
+<h2 class="anchored" data-anchor-id="sense-haten-og-biblioteket">Sense HAT’en og biblioteket</h2>
+<p>Alt går gennem ét objekt af klassen <code>SenseHat</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>sense <span class="op">=</span> SenseHat()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Når objektet bliver oprettet, finder biblioteket Sense HAT’ens display og joystick. Sidder Sense HAT’en ikke ordentligt, eller har du ikke genstartet efter installationen, får du en fejl allerede her (se <a href="#typiske-fejl">Typiske fejl</a>). <!-- TJEK: at en almindelig bruger kan oprette SenseHat() og læse joysticket uden sudo (adgang til /dev/fb* og /dev/input via grupperne video og input). --></p>
+<p>Biblioteket bruger britisk stavning: <code>colour</code>, ikke <code>color</code>. Farver angives som tre tal for rød, grøn og blå, hver fra 0 til 255, f.eks. <code>(255, 0, 0)</code> for rød. Du må bruge en tuple <code>( )</code> eller en liste <code>[ ]</code>.</p>
+<section id="led-displayet" class="level3">
+<h3 class="anchored" data-anchor-id="led-displayet">LED-displayet</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Hvad den gør</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sense.clear()</code></td>
+<td>Slukker alle 64 LED’er. Med en farve, <code>sense.clear((0, 0, 255))</code>, farves hele displayet.</td>
+</tr>
+<tr class="even">
+<td><code>sense.set_pixel(x, y, farve)</code></td>
+<td>Sætter én LED. <code>x</code> og <code>y</code> går fra 0 til 7.</td>
+</tr>
+<tr class="odd">
+<td><code>sense.set_pixels(liste)</code></td>
+<td>Sætter alle LED’er på én gang. Listen skal have præcis 64 farver, række for række.</td>
+</tr>
+<tr class="even">
+<td><code>sense.get_pixels()</code></td>
+<td>Giver en liste med de 64 farver, displayet viser nu. Farverne er afrundede, fordi displayet kun gemmer 16 bit pr. LED, så <code>(255, 0, 0)</code> kommer tilbage som <code>[248, 0, 0]</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>sense.show_letter("A")</code></td>
+<td>Viser ét tegn, der bliver stående.</td>
+</tr>
+<tr class="even">
+<td><code>sense.show_message("Hej")</code></td>
+<td>Ruller en tekst hen over displayet.</td>
+</tr>
+<tr class="odd">
+<td><code>sense.low_light = True</code></td>
+<td>Dæmper lysstyrken.</td>
+</tr>
+</tbody>
+</table>
+<p><code>show_message</code> har tre valgfri parametre: <code>scroll_speed</code> (sekunder pr. trin, standard <code>0.1</code>), <code>text_colour</code> (standard hvid) og <code>back_colour</code> (standard sort, altså slukket). Funktionen <em>blokerer</em>: den vender først tilbage, når hele teksten er rullet forbi. Det betyder noget for joysticket, se <a href="#joysticket-mens-teksten-ruller">Joysticket mens teksten ruller</a>.</p>
+<p>Skrifttypen kender kun store og små bogstaver fra A til Z, tal og nogle tegn, bl.a. <code>%</code>, <code>.</code>, <code>-</code> og <code>:</code>. Andre tegn, f.eks. <code>°</code>, <code>æ</code>, <code>ø</code> og <code>å</code>, vises som et spørgsmålstegn. Skriv derfor <code>21.5C</code>, ikke <code>21.5°C</code>.</p>
+</section>
+<section id="sensorerne" class="level3">
+<h3 class="anchored" data-anchor-id="sensorerne">Sensorerne</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Giver</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sense.get_humidity()</code></td>
+<td>Relativ luftfugtighed i procent</td>
+</tr>
+<tr class="even">
+<td><code>sense.get_temperature()</code></td>
+<td>Temperatur i °C (samme som <code>get_temperature_from_humidity()</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>sense.get_temperature_from_humidity()</code></td>
+<td>Temperatur i °C, målt af fugtighedssensoren</td>
+</tr>
+<tr class="even">
+<td><code>sense.get_temperature_from_pressure()</code></td>
+<td>Temperatur i °C, målt af tryksensoren</td>
+</tr>
+<tr class="odd">
+<td><code>sense.get_pressure()</code></td>
+<td>Lufttryk i millibar</td>
+</tr>
+</tbody>
+</table>
+<p>Alle funktionerne giver et kommatal (<code>float</code>). Der er altså ikke én temperatursensor, men to sensorer, der begge måler temperatur som en del af deres arbejde. <code>get_temperature()</code> er bare et andet navn for <code>get_temperature_from_humidity()</code>.</p>
+<p>Hvis en måling ikke er gyldig, giver funktionerne <code>0</code> i stedet for en fejl. Får du <code>0</code> lige efter starten, så mål igen. Kan biblioteket slet ikke få kontakt med sensoren, får du derimod en fejl (se <a href="#typiske-fejl">Typiske fejl</a>). <!-- TJEK: kildekoden returnerer 0, når sensoren melder ugyldig måling. Tjek, om det sker i praksis ved første måling. --></p>
+</section>
+</section>
+<section id="temperatur-for-hoej" class="level2">
+<h2 class="anchored" data-anchor-id="temperatur-for-hoej">Hvorfor temperaturen er for høj</h2>
+<p>Sense HAT’en sidder direkte oven på Pi’en, tæt på CPU’en. Varmen fra CPU’en stiger op i printkortet, så sensorerne måler deres egen omgivelse og ikke lokalets luft. Også LED-displayet varmer, når det lyser, så målingen afhænger af, hvad displayet viser. Resultatet er en temperatur, der typisk ligger flere grader over den rigtige, og jo hårdere Pi’en arbejder, jo mere. <!-- TJEK: forklaringen (varme fra CPU og LED-display) er udbredt, men står ikke i Raspberry Pis dokumentation. Afprøv den med slukket og fuldt tændt display. --></p>
+<p>Du kan ikke fjerne varmen, men du kan <em>kompensere</em> for den. Ideen er: jo varmere CPU’en er i forhold til sensoren, jo mere har den varmet sensoren op. En udbredt formel er:</p>
+<p><span class="math display">\[
+T_\text{korrigeret} = T_\text{sensor} - \frac{T_\text{CPU} - T_\text{sensor}}{\text{FAKTOR}}
+\]</span></p>
+<p><code>FAKTOR</code> er et erfaringstal, som du selv finder ved at sammenligne med et rigtigt termometer. Et udbredt startgæt er 1,5. Formlen er en tilnærmelse, ikke en præcis fysisk model, og den tager ikke højde for varmen fra LED-displayet. <!-- TJEK: FAKTOR 1,5 stammer fra udbredte eksempler på nettet, ikke fra officiel dokumentation. Vurdér, om eleverne skal finde den selv. --></p>
+<section id="cpu-temperaturen-ligger-i-en-fil" class="level3">
+<h3 class="anchored" data-anchor-id="cpu-temperaturen-ligger-i-en-fil">CPU-temperaturen ligger i en fil</h3>
+<p>Linux-kernen viser hardware som filer. CPU-temperaturen ligger i <em>sysfs</em>, et filsystem under <code>/sys</code>, som kernen laver, mens systemet kører. Filerne findes ikke på SD-kortet; kernen skriver indholdet, hver gang du læser dem.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /sys/class/thermal/thermal_zone0/type</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /sys/class/thermal/thermal_zone0/temp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>cpu-thermal
+48686</code></pre>
+<p>Den første fil fortæller, hvilken sensor zonen er. Den anden er temperaturen i <em>tusindedele grader</em> (millidegree Celsius, ifølge kernens dokumentation), så <code>48686</code> betyder 48,686 °C. I Python læser du filen som enhver anden tekstfil og dividerer med 1000. <!-- TJEK: at thermal_zone0 har typen "cpu-thermal" på en Pi 4 med Raspberry Pi OS Lite (trixie). Tallet i eksemplet er opfundet. --></p>
+</section>
+</section>
+<section id="joysticket" class="level2">
+<h2 class="anchored" data-anchor-id="joysticket">Joysticket</h2>
+<p>Joysticket har fem retninger: op, ned, venstre, højre og tryk i midten. Hver gang der sker noget, laver biblioteket en <em>hændelse</em> (<span lang="en">event</span>), et <code>InputEvent</code> med tre felter:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Indhold</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>timestamp</code></td>
+<td>Tidspunktet i sekunder (kommatal)</td>
+</tr>
+<tr class="even">
+<td><code>direction</code></td>
+<td><code>"up"</code>, <code>"down"</code>, <code>"left"</code>, <code>"right"</code> eller <code>"middle"</code></td>
+</tr>
+<tr class="odd">
+<td><code>action</code></td>
+<td><code>"pressed"</code> (trykket ned), <code>"released"</code> (sluppet) eller <code>"held"</code> (holdes nede)</td>
+</tr>
+</tbody>
+</table>
+<p>Ét tryk giver altså mindst to hændelser: <code>pressed</code> og <code>released</code>, og flere <code>held</code>, hvis du holder knappen nede. Vil du reagere én gang pr. tryk, så se kun på <code>pressed</code>. Biblioteket har konstanter til værdierne, f.eks. <code>ACTION_PRESSED</code> og <code>DIRECTION_MIDDLE</code>, som du importerer fra <code>sense_hat</code>.</p>
+<p>Der er to måder at læse hændelserne på:</p>
+<ul>
+<li><code>sense.stick.wait_for_event()</code> venter, til der kommer en hændelse, og giver den. Programmet står stille imens. Med <code>emptybuffer=True</code> smides gamle hændelser væk først (standard er <code>False</code>).</li>
+<li><code>sense.stick.get_events()</code> venter ikke. Den giver en liste med alle hændelser siden sidste kald, i den rækkefølge de skete. Er der ingen, får du en tom liste.</li>
+</ul>
+<p>Biblioteket kan også kalde en funktion for dig, f.eks. <code>sense.stick.direction_middle = min_funktion</code>. Det er beskrevet i API-dokumentationen; denne side bruger de to metoder ovenfor.</p>
+<div class="billede-mangler">
+<p>Sense HAT’ens joystick tæt på, så man kan se, hvor det sidder i forhold til LED-displayet. Se lignende billeder: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html">Sense HAT hos Raspberry Pi</a>.</p>
+</div>
+<section id="joysticket-er-en-enhed-i-devinput" class="level3">
+<h3 class="anchored" data-anchor-id="joysticket-er-en-enhed-i-devinput">Joysticket er en enhed i /dev/input</h3>
+<p>Biblioteket gør ikke noget magisk. Kernens driver viser joysticket som en <em>inputenhed</em>, ligesom et tastatur, med en fil i <code>/dev/input/</code>. Biblioteket finder den rigtige fil ved at læse navnene i <code>/sys/class/input/</code>. Du kan gøre det samme:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /dev/input/</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /sys/class/input/event<span class="pp">*</span>/device/name</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Én af linjerne er <code>Raspberry Pi Sense HAT Joystick</code>. Det er det navn, biblioteket leder efter.</p>
+</section>
+<section id="rotation" class="level3">
+<h3 class="anchored" data-anchor-id="rotation">Rotation</h3>
+<p><code>sense.set_rotation(grader)</code> drejer alt, hvad displayet viser: pixels, bogstaver og rullende tekst. Gyldige værdier er <code>0</code>, <code>90</code>, <code>180</code> og <code>270</code>; andre værdier giver en <code>ValueError</code>. Ifølge dokumentationen er <code>0</code> den stilling, hvor Pi’ens HDMI-port vender nedad. Som standard tegnes det, der står på displayet, igen i den nye retning (<code>redraw=True</code>). <!-- TJEK: hvordan "HDMI-porten nedad" passer på en Pi 4, som har to micro-HDMI-porte på langsiden. --></p>
+<p>Joysticket drejer ikke med. <code>"up"</code> er altid den samme fysiske retning på printkortet, uanset hvordan displayet er drejet.</p>
+</section>
+</section>
+<section id="eksempel-pixels" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-pixels">Eksempel: pixels</h2>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pixels.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="pixels.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Tegn enkelte pixels og derefter et skakbræt på Sense HAT'ens display."""</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>ROED <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>SORT <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>PAUSE <span class="op">=</span> <span class="dv">2</span>  <span class="co"># sekunder mellem de to billeder</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> skakbraet():</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># set_pixels vil have 64 farver i én liste: række 0 fra venstre mod højre, så række 1 osv.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [ROED <span class="cf">if</span> (x <span class="op">+</span> y) <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> SORT <span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)]</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    sense <span class="op">=</span> SenseHat()</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    sense.clear()</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Begge former virker; vælg den, der er lettest at læse</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    sense.set_pixel(<span class="dv">0</span>, <span class="dv">0</span>, ROED)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    sense.set_pixel(<span class="dv">7</span>, <span class="dv">7</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">255</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    time.sleep(PAUSE)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    sense.set_pixels(skakbraet())</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    time.sleep(PAUSE)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    sense.clear()  <span class="co"># efterlad ikke displayet tændt</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x pixels.py</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./pixels.py</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Gør det samme med de andre scripts på siden: <code>chmod +x &lt;fil&gt;.py</code> én gang, og kør dem med <code>./&lt;fil&gt;.py</code>.</p>
+</section>
+<section id="eksempel-mål-temperatur-og-luftfugtighed" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-mål-temperatur-og-luftfugtighed">Eksempel: mål temperatur og luftfugtighed</h2>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>maal.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="maal.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Skriv Sense HAT'ens målinger og CPU-temperaturen i terminalen."""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Kernen skriver CPU-temperaturen her i tusindedele grader</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>CPU_TEMP_FIL <span class="op">=</span> <span class="st">"/sys/class/thermal/thermal_zone0/temp"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cpu_temperatur():</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(CPU_TEMP_FIL) <span class="im">as</span> fil:</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">int</span>(fil.read()) <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    sense <span class="op">=</span> SenseHat()</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Fra fugtighedssensoren: </span><span class="sc">{</span>sense<span class="sc">.</span>get_temperature_from_humidity()<span class="sc">:.1f}</span><span class="ss"> C"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Fra tryksensoren:       </span><span class="sc">{</span>sense<span class="sc">.</span>get_temperature_from_pressure()<span class="sc">:.1f}</span><span class="ss"> C"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"CPU:                    </span><span class="sc">{</span>cpu_temperatur()<span class="sc">:.1f}</span><span class="ss"> C"</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Luftfugtighed:          </span><span class="sc">{</span>sense<span class="sc">.</span>get_humidity()<span class="sc">:.1f}</span><span class="ss"> %"</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>:.1f</code> i f-strengen viser tallet med én decimal.</p>
+</section>
+<section id="eksempel-korrigeret-temperatur-på-displayet" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-korrigeret-temperatur-på-displayet">Eksempel: korrigeret temperatur på displayet</h2>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>kompensation.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="kompensation.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Vis Sense HAT'ens temperatur korrigeret for varmen fra CPU'en."""</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>CPU_TEMP_FIL <span class="op">=</span> <span class="st">"/sys/class/thermal/thermal_zone0/temp"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Erfaringstal: hvor meget CPU'en varmer sensoren. Justér mod et rigtigt termometer.</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>FAKTOR <span class="op">=</span> <span class="fl">1.5</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cpu_temperatur():</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(CPU_TEMP_FIL) <span class="im">as</span> fil:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">int</span>(fil.read()) <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> korrigeret_temperatur(sense):</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    sensor <span class="op">=</span> sense.get_temperature()</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    cpu <span class="op">=</span> cpu_temperatur()</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Jo større forskel mellem CPU og sensor, jo mere har CPU'en varmet sensoren op</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sensor <span class="op">-</span> (cpu <span class="op">-</span> sensor) <span class="op">/</span> FAKTOR</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    sense <span class="op">=</span> SenseHat()</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    temperatur <span class="op">=</span> korrigeret_temperatur(sense)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Korrigeret: </span><span class="sc">{</span>temperatur<span class="sc">:.1f}</span><span class="ss"> C"</span>)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Skrifttypen har ikke tegnet °, så der står bare C</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    sense.show_message(<span class="ss">f"</span><span class="sc">{</span>temperatur<span class="sc">:.1f}</span><span class="ss">C"</span>, text_colour<span class="op">=</span>(<span class="dv">255</span>, <span class="dv">128</span>, <span class="dv">0</span>))</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="billede-mangler">
+<p>Terminalen efter <code>./maal.py</code> og <code>./kompensation.py</code>, så man kan se forskellen mellem sensor, CPU og den korrigerede temperatur.</p>
+</div>
+</section>
+<section id="eksempel-se-joystickets-hændelser" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-se-joystickets-hændelser">Eksempel: se joystickets hændelser</h2>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>joystick_log.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="joystick_log.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Skriv hver joystick-hændelse i terminalen. Stop med Ctrl+C."""</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> SenseHat</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    sense <span class="op">=</span> SenseHat()</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Venter her, til der sker noget med joysticket</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        event <span class="op">=</span> sense.stick.wait_for_event()</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>event<span class="sc">.</span>timestamp<span class="sc">:.2f}</span><span class="ss">  </span><span class="sc">{</span>event<span class="sc">.</span>direction<span class="sc">:6}</span><span class="ss">  </span><span class="sc">{</span>event<span class="sc">.</span>action<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        main()</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">KeyboardInterrupt</span>:</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">pass</span>  <span class="co"># Ctrl+C er den normale måde at stoppe på</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Et kort tryk opad giver f.eks.:</p>
+<pre class="text"><code>1796119201.37  up      pressed
+1796119201.52  up      released</code></pre>
+<p>Det første tal er sekunder siden 1. januar 1970 (Unix-tid).</p>
+</section>
+<section id="eksempel-drej-displayet-med-joysticket" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-drej-displayet-med-joysticket">Eksempel: drej displayet med joysticket</h2>
+<p>Her viser displayet et bogstav. Tryk i midten skifter mellem <code>T</code> og <code>F</code>, og de fire retninger drejer displayet, som krav 3.7 i Opgave 3 beskriver.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>drej.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="drej.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Skift bogstav med midten af joysticket, og drej displayet med retningerne."""</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sense_hat <span class="im">import</span> ACTION_PRESSED, DIRECTION_MIDDLE, SenseHat</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Joystickets retning -&gt; displayets rotation i grader</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>ROTATION <span class="op">=</span> {<span class="st">"up"</span>: <span class="dv">0</span>, <span class="st">"right"</span>: <span class="dv">90</span>, <span class="st">"down"</span>: <span class="dv">180</span>, <span class="st">"left"</span>: <span class="dv">270</span>}</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>BOGSTAVER <span class="op">=</span> [<span class="st">"T"</span>, <span class="st">"F"</span>]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(sense):</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    valgt <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    sense.show_letter(BOGSTAVER[valgt])</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        event <span class="op">=</span> sense.stick.wait_for_event()</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.action <span class="op">!=</span> ACTION_PRESSED:</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span>  <span class="co"># released og held ignoreres, så ét tryk tæller én gang</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.direction <span class="op">==</span> DIRECTION_MIDDLE:</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>            valgt <span class="op">=</span> (valgt <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> <span class="bu">len</span>(BOGSTAVER)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>            sense.show_letter(BOGSTAVER[valgt])</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>            sense.set_rotation(ROTATION[event.direction])</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    sense <span class="op">=</span> SenseHat()</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        main(sense)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">KeyboardInterrupt</span>:</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">pass</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">finally</span>:</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        sense.clear()  <span class="co"># sluk displayet, også når programmet stoppes</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>finally</code> sørger for, at displayet bliver slukket ved Ctrl+C. Ctrl+C sender signalet SIGINT, som Python laver om til <code>KeyboardInterrupt</code>. En service bliver stoppet med SIGTERM, som Python ikke fanger af sig selv; det ser du på i <a href="../Emner/signaler.html">Signaler</a>.</p>
+<div class="billede-mangler">
+<p>Sense HAT’en med bogstavet T i to rotationer, f.eks. 0 og 90 grader, side om side.</p>
+</div>
+</section>
+<section id="joysticket-mens-teksten-ruller" class="level2">
+<h2 class="anchored" data-anchor-id="joysticket-mens-teksten-ruller">Joysticket mens teksten ruller</h2>
+<p>I <code>drej.py</code> står programmet stille i <code>wait_for_event()</code>, til der sker noget. Det går, fordi bogstavet bliver stående af sig selv. Men i Opgave 3 skal displayet hele tiden vise en ny måling med <code>show_message</code>, og så kan programmet ikke bare vente på joysticket.</p>
+<p>Brug i stedet <code>get_events()</code>, som ikke venter. Mønsteret er en løkke, der skiftevis ser på joysticket og viser en måling:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> sense.stick.get_events():</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.action <span class="op">==</span> ACTION_PRESSED:</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>            ...  <span class="co"># skift visning eller rotation</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    sense.show_message(tekst)  <span class="co"># blokerer, mens teksten ruller</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Hændelser, der sker, mens teksten ruller, går ikke tabt. De venter, til næste kald af <code>get_events()</code>. Til gengæld reagerer appen først, når beskeden er rullet færdig. En kort tekst og en lav <code>scroll_speed</code> (teksten ruller hurtigere) får appen til at reagere hurtigere.</p>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Kør <code>pixels.py</code>. Ret skakbrættet, så det bliver grønt og blåt. Hvilken fejl får du, hvis listen kun har 63 farver?</li>
+<li>Kør <code>maal.py</code> et par gange. Skriv de fire temperaturer ned. Hvor stor er forskellen mellem de to sensorer, og hvor langt ligger de over lokalets temperatur?</li>
+<li>Giv CPU’en noget at lave med <code>yes &gt; /dev/null &amp;</code>, og kør <code>maal.py</code> hvert halve minut i fem minutter. Hvad sker der med CPU-temperaturen og sensorernes temperatur? Stop <code>yes</code> med <code>kill %1</code>.</li>
+<li>Find en <code>FAKTOR</code> til <code>kompensation.py</code>, der passer til din Pi: sammenlign med et termometer i lokalet, og ret konstanten. Skriv den værdi ned, du ender med.</li>
+<li>Kør <code>joystick_log.py</code>. Tryk kort i alle fem retninger, og hold derefter én retning nede i et par sekunder. Hvor mange hændelser giver et kort tryk, og hvad sker der, når du holder?</li>
+<li>Kør <code>drej.py</code>, og drej displayet. Hvad sker der med bogstavet, hvis du ændrer kaldet til <code>sense.set_rotation(ROTATION[event.direction], redraw=False)</code>? Slå <code>redraw</code> op i <a href="https://sense-hat.readthedocs.io/en/latest/api/">API-dokumentationen</a>.</li>
+<li><em>Ekstra:</em> Byg løkken fra <a href="#joysticket-mens-teksten-ruller">Joysticket mens teksten ruller</a> ind i din app til Opgave 3, så den viser temperatur som standard og skifter til luftfugtighed ved tryk i midten.</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong><code>OSError: Cannot detect RPi-Sense FB device</code></strong> når <code>SenseHat()</code> oprettes: biblioteket kan ikke finde displayet. Tjek, at Sense HAT’en sidder rigtigt på alle 40 ben, og at du har genstartet efter installationen.</li>
+<li><strong><code>OSError: Cannot access I2C. Please ensure I2C is enabled in raspi-config</code>:</strong> I2C er ikke slået til. Genstart efter installationen af <code>sense-hat</code>, eller slå I2C til med <code>sudo raspi-config</code>.</li>
+<li><strong><code>RuntimeError: unable to locate SenseHAT joystick device</code>:</strong> samme årsag som den første fejl, men for joysticket.</li>
+<li><strong><code>OSError: Humidity Init Failed</code> eller <code>Pressure Init Failed</code>:</strong> biblioteket kan ikke tale med sensoren over I2C. Tjek, at Sense HAT’en sidder rigtigt, og at du har genstartet.</li>
+<li><strong><code>TypeError</code> om <code>color</code>:</strong> parameteren hedder <code>text_colour</code> med britisk stavning.</li>
+<li><strong><code>?</code> på displayet:</strong> teksten indeholder et tegn, skrifttypen ikke kender, f.eks. <code>°</code> eller <code>æøå</code>.</li>
+<li><strong><code>ValueError: Rotation must be 0, 90, 180 or 270 degrees</code>:</strong> du har givet <code>set_rotation</code> en anden værdi, f.eks. en streng <code>"90"</code> i stedet for tallet <code>90</code>.</li>
+<li><strong><code>ValueError</code> fra <code>set_pixels</code>:</strong> listen har ikke præcis 64 farver, eller en farve har et tal uden for 0–255.</li>
+<li><strong>Ét tryk gør tingen to eller tre gange:</strong> du reagerer på alle hændelser. Se kun på <code>action == "pressed"</code>.</li>
+<li><strong>Displayet opdaterer ikke:</strong> programmet står i <code>wait_for_event()</code> og venter på joysticket. Brug <code>get_events()</code>.</li>
+<li><strong>Joysticket reagerer langsomt:</strong> <code>show_message</code> blokerer, til teksten er rullet forbi. Hændelserne behandles først bagefter.</li>
+<li><strong>Temperaturen er 5–10 grader for høj:</strong> varmen fra CPU’en. Se <a href="#temperatur-for-hoej">Hvorfor temperaturen er for høj</a>.</li>
+<li><strong>Displayet lyser stadig, efter programmet er stoppet:</strong> LED’erne beholder deres sidste farve. Kald <code>sense.clear()</code> i en <code>finally</code>-blok.</li>
+</ul>
+<!-- TJEK: "5–10 grader" er et skøn. Ret det til det, I måler på klassens Pi'er. -->
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li>Sense HAT-bibliotekets API-dokumentation (display, sensorer, joystick, rotation): <a href="https://sense-hat.readthedocs.io/en/latest/api/" class="uri">https://sense-hat.readthedocs.io/en/latest/api/</a></li>
+<li>Bibliotekets kildekode, version 2.6.1 (<code>sense_hat.py</code> og <code>stick.py</code>): <a href="https://github.com/astro-pi/python-sense-hat" class="uri">https://github.com/astro-pi/python-sense-hat</a></li>
+<li>Raspberry Pis dokumentation om Sense HAT: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html" class="uri">https://www.raspberrypi.com/documentation/accessories/sense-hat.html</a></li>
+<li>Linux-kernens dokumentation af <code>/sys/class/thermal</code> (enheden millidegree Celsius): <a href="https://kernel.org/doc/Documentation/ABI/testing/sysfs-class-thermal" class="uri">https://kernel.org/doc/Documentation/ABI/testing/sysfs-class-thermal</a></li>
+<li>Python-dokumentationen om <code>try</code>/<code>finally</code> og <code>KeyboardInterrupt</code>: <a href="https://docs.python.org/3/tutorial/errors.html" class="uri">https://docs.python.org/3/tutorial/errors.html</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

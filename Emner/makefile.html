@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Makefile – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/makefile.html">Makefile</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#hvad-er-make" id="toc-hvad-er-make" class="nav-link" data-scroll-target="#hvad-er-make">Hvad er make?</a>
+  <ul class="collapse">
+  <li><a href="#er-make-installeret" id="toc-er-make-installeret" class="nav-link" data-scroll-target="#er-make-installeret">Er make installeret?</a></li>
+  </ul></li>
+  <li><a href="#regler-target-forudsætninger-og-opskrift" id="toc-regler-target-forudsætninger-og-opskrift" class="nav-link" data-scroll-target="#regler-target-forudsætninger-og-opskrift">Regler: target, forudsætninger og opskrift</a>
+  <ul class="collapse">
+  <li><a href="#hver-linje-er-sin-egen-shell" id="toc-hver-linje-er-sin-egen-shell" class="nav-link" data-scroll-target="#hver-linje-er-sin-egen-shell">Hver linje er sin egen shell</a></li>
+  <li><a href="#phony-targets-der-ikke-er-filer" id="toc-phony-targets-der-ikke-er-filer" class="nav-link" data-scroll-target="#phony-targets-der-ikke-er-filer">.PHONY: targets, der ikke er filer</a></li>
+  <li><a href="#variabler" id="toc-variabler" class="nav-link" data-scroll-target="#variabler">Variabler</a></li>
+  <li><a href="#et-target-der-kalder-andre" id="toc-et-target-der-kalder-andre" class="nav-link" data-scroll-target="#et-target-der-kalder-andre">Et target, der kalder andre</a></li>
+  <li><a href="#sudo-i-opskrifterne" id="toc-sudo-i-opskrifterne" class="nav-link" data-scroll-target="#sudo-i-opskrifterne">sudo i opskrifterne</a></li>
+  <li><a href="#prøv-uden-at-køre-make--n" id="toc-prøv-uden-at-køre-make--n" class="nav-link" data-scroll-target="#prøv-uden-at-køre-make--n">Prøv uden at køre: make -n</a></li>
+  </ul></li>
+  <li><a href="#eksempel-1-en-makefile-uden-root" id="toc-eksempel-1-en-makefile-uden-root" class="nav-link" data-scroll-target="#eksempel-1-en-makefile-uden-root">Eksempel 1: en Makefile uden root</a></li>
+  <li><a href="#eksempel-2-link-og-service-med-sudo" id="toc-eksempel-2-link-og-service-med-sudo" class="nav-link" data-scroll-target="#eksempel-2-link-og-service-med-sudo">Eksempel 2: link og service med sudo</a></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#læs-videre" id="toc-læs-videre" class="nav-link" data-scroll-target="#læs-videre">Læs videre</a>
+  <ul class="collapse">
+  <li><a href="#makefiletutorial.com" id="toc-makefiletutorial.com" class="nav-link" data-scroll-target="#makefiletutorial.com">makefiletutorial.com</a></li>
+  <li><a href="#gnu-make-manualen" id="toc-gnu-make-manualen" class="nav-link" data-scroll-target="#gnu-make-manualen">GNU Make-manualen</a></li>
+  </ul></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/makefile.html">Makefile</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Makefile</h1>
+<p class="subtitle lead">Saml administrationens kommandoer i targets, som du kører med make</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod GNU Make-manualen, men ikke kørt. Eksempel 1 kræver hverken root eller hardware og kan køres i dev containeren (Ubuntu 22.04 med make 4.3, hvis make er installeret der); eksempel 2 kræver sudo og systemd og skal afprøves på Pi'en. -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. (Udgivelsesdatoen i callouten er bekræftet på raspberrypi.com: 1. december 2026.)
+2. TJEK: at make er med på en frisk Raspberry Pi OS Lite (pi-gen installerer build-essential, som afhænger af make). Kør make --version på en ny Pi.
+3. TJEK: at make kører forudsætningerne fra venstre mod højre uden -j. Se manualens afsnit 5.4 Parallel Execution (øvelse 7 bygger på det).
+4. TJEK: at tabulatorerne i kodeblokkene overlever, når man kopierer med kopiknappen på siden og indsætter i nano og i VS Code over Remote-SSH.
+5. TJEK: at VS Code automatisk bruger tabulator i en fil, der hedder Makefile (sprogtilstanden "Makefile").
+6. TJEK: den præcise ordlyd af fejlen "missing separator" på Pi'ens make 4.4.1.
+7. TJEK: at cron-servicen findes og kører på Raspberry Pi OS Lite (trixie), så eksempel 2 kan bruge den. Mangler den, så tilføj "sudo apt install cron" til eksempel 2.
+8. TJEK: at "systemctl status" giver exitkode 3, når servicen er stoppet, og at make så skriver "make: [Makefile:NN: status] Error 3 (ignored)".
+9. Kør eksempel 1 (i dev containeren eller på Pi'en): make, make ryd, make -n, make NAVN=… .
+10. Kør eksempel 2 på Pi'en med blokken sat nederst i Makefile'en: make (skal stadig kun køre all), make link, hej fra en anden mappe, make stop/status/start, make fjern-link.
+11. Kør øvelserne igennem, især øvelse 3 (mellemrum i stedet for tabulator), øvelse 4 (.PHONY) og øvelse 7 (rækkefølge).
+12. BILLEDE: terminal, hvor make kører eksempel 1 og viser kommandoerne og outputtet.
+13. BILLEDE: VS Code med "Render Whitespace" slået til, så tabulatorerne i en Makefile ses som pile.
+14. Fjern IKKE AFPRØVET, denne tjekliste og alle TJEK- og BILLEDE-kommentarer.
+-->
+<p>Når en administrator skal installere eller opdatere et program på en server, er det ofte de samme fem-seks kommandoer hver gang: lav en mappe, kopiér filen, gør den eksekverbar, lav et link, stop servicen og start den igen. Glemmer man én, virker det ikke. Med en <em>Makefile</em> skriver du kommandoerne ned én gang og giver dem et navn. Bagefter kører du dem med <code>make install</code> eller bare <code>make</code>. I <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a> (krav 3.5) skal du lave sådan en Makefile til din app.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01) med GNU Make 4.4.1.</p>
+</div>
+</div>
+<!-- make-versionen er Debian trixies pakke (4.4.1-2). -->
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan forklare, hvad <code>make</code> og en Makefile er, og hvad et target, en forudsætning og en opskrift er.</li>
+<li>Du kan skrive en Makefile med flere targets, der udfører administrationsopgaver (ikke kun oversættelse af kode).</li>
+<li>Du kan bruge <code>.PHONY</code>, variabler og et <code>all</code>-target, der kalder de andre targets.</li>
+<li>Du kan bruge <code>sudo</code> i de linjer, der kræver root, uden at køre hele <code>make</code> som root.</li>
+<li>Du kan genkende de typiske fejl, især mellemrum i stedet for tabulator.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 6, 7 og 8 (se <a href="../laeringsmaal.html">Læringsmål</a>).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li>En Raspberry Pi med Raspberry Pi OS Lite, som du kan logge ind på over SSH (<a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1</a>).</li>
+<li>Du kender shebang-linjer, <code>chmod +x</code>, <code>PATH</code> og symlinks fra <a href="../Emner/eksekverbare_scripts.html">Eksekverbare scripts</a> og <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a>.</li>
+<li>Til service-targets: du ved, hvad en systemd-service er, og hvordan den startes og stoppes med <code>systemctl</code> (<a href="../Emner/systemd.html">systemd</a>).</li>
+</ul>
+</section>
+<section id="hvad-er-make" class="level2">
+<h2 class="anchored" data-anchor-id="hvad-er-make">Hvad er make?</h2>
+<p><code>make</code> er et program, der læser en fil ved navn <code>Makefile</code> i den mappe, du står i, og kører de kommandoer, der står i den. Det blev lavet til at oversætte C-programmer: <code>make</code> holder styr på, hvilke filer der er ændret, og oversætter kun dem, der skal. På Linux bruges GNU Make, og det er den, siden beskriver.</p>
+<p>Men <code>make</code> kan køre alle slags shell-kommandoer. Derfor bruges det også til at samle de opgaver, der hører til et projekt: installere, starte, stoppe, rydde op. Mange projekter på GitHub har en Makefile med targets som <code>install</code>, <code>test</code> og <code>clean</code>, så en ny udvikler eller en administrator kan nøjes med at skrive <code>make install</code>.</p>
+<section id="er-make-installeret" class="level3">
+<h3 class="anchored" data-anchor-id="er-make-installeret">Er make installeret?</h3>
+<p>Tjek det på Pi’en:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="at">--version</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Første linje skulle være noget i retning af <code>GNU Make 4.4.1</code>. Raspberry Pi OS Lite har normalt <code>make</code> med, fordi billedet installerer pakken <code>build-essential</code> (C-compiler og værktøjer), og den trækker <code>make</code> med. Mangler den alligevel (<code>command not found</code>), installerer du den med <code>apt</code>. Det kræver <code>sudo</code>, fordi <code>apt</code> ændrer systemets filer:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install make</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<!-- TJEK: at make er på en frisk Lite-installation. pi-gen's stage2 (Lite) har build-essential i pakkelisten, og build-essential afhænger af make i trixie. -->
+</section>
+</section>
+<section id="regler-target-forudsætninger-og-opskrift" class="level2">
+<h2 class="anchored" data-anchor-id="regler-target-forudsætninger-og-opskrift">Regler: target, forudsætninger og opskrift</h2>
+<p>En Makefile består af <em>regler</em> (<span lang="en">rules</span>). En regel ser sådan ud:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code>target: forudsætning1 forudsætning2
+    kommando1
+    kommando2</code></pre>
+</div>
+<ul>
+<li><strong>Target</strong> er navnet før kolonet. Du kører reglen med <code>make target</code>.</li>
+<li><strong>Forudsætninger</strong> (<span lang="en">prerequisites</span>) står efter kolonet. <code>make</code> sørger for, at de er klaret, før reglens egne kommandoer køres. Er en forudsætning et andet target, kører <code>make</code> det først.</li>
+<li><strong>Opskriften</strong> (<span lang="en">recipe</span>) er kommandolinjerne under. <strong>Hver linje skal starte med et tabulatortegn</strong> (Tab-tasten), ikke mellemrum. Det er den regel, flest falder over.</li>
+</ul>
+<p>Når du skriver <code>make</code> uden et target, kører den <strong>det første target</strong> i filen. Det kaldes <em>default goal</em>. Targets, hvis navn starter med punktum (som <code>.PHONY</code>), tæller ikke med (medmindre navnet også indeholder <code>/</code>). Derfor lægger man normalt <code>all</code> øverst.</p>
+<section id="hver-linje-er-sin-egen-shell" class="level3">
+<h3 class="anchored" data-anchor-id="hver-linje-er-sin-egen-shell">Hver linje er sin egen shell</h3>
+<p><code>make</code> kører hver linje i opskriften i en ny shell (<code>/bin/sh</code>, ikke bash). Før den kører en linje, skriver den linjen ud på skærmen. To ting følger af det:</p>
+<ul>
+<li>En <code>cd</code> på én linje har ingen virkning på den næste. Skal kommandoerne køre i en anden mappe, så skriv dem på samme linje: <code>cd Temp &amp;&amp; ls -l</code>.</li>
+<li>Skal en linje fortsætte på næste linje, så slut den med <code>\</code>.</li>
+</ul>
+<p>To tegn foran en kommando ændrer, hvordan <code>make</code> behandler den:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tegn</th>
+<th>Eksempel</th>
+<th>Virkning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@</code></td>
+<td><code>@echo "Færdig"</code></td>
+<td>Linjen skrives ikke ud, før den køres. Kun outputtet ses.</td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td><code>-rm Temp/gammel.txt</code></td>
+<td>Fejler kommandoen, fortsætter <code>make</code> alligevel.</td>
+</tr>
+</tbody>
+</table>
+<p>Uden <code>-</code> stopper <code>make</code>, så snart en kommando fejler (giver en exitkode, der ikke er 0). Det er en fordel: du vil ikke lave et symlink til en fil, som <code>cp</code> ikke fik kopieret.</p>
+</section>
+<section id="phony-targets-der-ikke-er-filer" class="level3">
+<h3 class="anchored" data-anchor-id="phony-targets-der-ikke-er-filer">.PHONY: targets, der ikke er filer</h3>
+<p><code>make</code> tror som udgangspunkt, at et target er navnet på en fil, som reglen laver. Findes der allerede en fil eller mappe med det navn, og er den nyere end forudsætningerne, siger <code>make</code> bare, at den er opdateret, og gør ingenting.</p>
+<p>Hedder et target <code>Temp</code>, og findes mappen <code>Temp</code> allerede, får du:</p>
+<pre class="text"><code>make: 'Temp' is up to date.</code></pre>
+<p>Administrations-targets som <code>install</code>, <code>start</code> og <code>stop</code> laver ikke en fil med deres navn. Dem skriver du på listen <code>.PHONY</code> (<span lang="en">phony</span>: falsk, uægte). Så kører <code>make</code> altid deres opskrift:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code>.PHONY: all install start stop</code></pre>
+</div>
+</section>
+<section id="variabler" class="level3">
+<h3 class="anchored" data-anchor-id="variabler">Variabler</h3>
+<p>Navne, der går igen, lægger du i variabler øverst i filen, ligesom konstanter i et program. Du bruger dem med <code>$(NAVN)</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code>APP     := minapp
+MAPPE   := Temp
+
+kopier:
+    mkdir -p $(MAPPE)
+    cp $(APP) $(MAPPE)/</code></pre>
+</div>
+<ul>
+<li><code>:=</code> sætter værdien én gang, når linjen læses. Brug den, så slipper du for overraskelser.</li>
+<li><code>=</code> gemmer udtrykket og regner det ud, hver gang variablen bruges.</li>
+<li><code>?=</code> sætter kun værdien, hvis variablen ikke allerede har en.</li>
+</ul>
+<p>Du kan overskrive en variabel fra kommandolinjen, uden at rette i filen:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> kopier APP=andenapp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To variabler er nyttige i en administrations-Makefile:</p>
+<ul>
+<li><code>$(CURDIR)</code>: den fulde sti til den mappe, <code>make</code> kører i. Den skal du bruge til symlinks (se nedenfor).</li>
+<li><code>$$</code>: et dollartegn til shellen. <code>$</code> betyder variabel for <code>make</code>, så en shell-variabel skrives <code>$$HOME</code> i en opskrift.</li>
+</ul>
+</section>
+<section id="et-target-der-kalder-andre" class="level3">
+<h3 class="anchored" data-anchor-id="et-target-der-kalder-andre">Et target, der kalder andre</h3>
+<p>Et target kan nøjes med forudsætninger og ingen opskrift. Så gør det ikke andet end at køre de andre targets:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code>all: install stop start</code></pre>
+</div>
+<p>GNU Make-manualen kalder et <code>.PHONY</code>-target, der er forudsætning for et andet, for en slags underprogram (<span lang="en">subroutine</span>). <code>make</code> kører forudsætningerne fra venstre mod højre, så længe du ikke beder den køre flere ting samtidig med <code>-j</code>. <!-- TJEK: at rækkefølgen er venstre mod højre uden -j er GNU Makes adfærd, men ordlyden er ikke set i manualen. Se afsnit 5.4 Parallel Execution, før kommentaren fjernes. Øvelse 7 (genstart: stop start) bygger på rækkefølgen. --></p>
+</section>
+<section id="sudo-i-opskrifterne" class="level3">
+<h3 class="anchored" data-anchor-id="sudo-i-opskrifterne">sudo i opskrifterne</h3>
+<p>Nogle trin kræver root: at lave et link i <code>/usr/local/bin</code> og at starte og stoppe en systemd-service. Skriv <code>sudo</code> foran præcis de linjer, og kør <code>make</code> som din almindelige bruger:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code>link:
+    sudo ln -sf $(CURDIR)/$(MAPPE)/$(APP) /usr/local/bin/$(APP)</code></pre>
+</div>
+<p>Kør <strong>ikke</strong> hele <code>make</code> med <code>sudo make</code>. Så bliver alt lavet som root, også mappen og filerne i din projektmappe, og bagefter kan du ikke rette eller slette dem uden <code>sudo</code>.</p>
+<p>Læg mærke til <code>$(CURDIR)</code>. Et symlink gemmer stien, som du skriver den. Skriver du en relativ sti som <code>Temp/minapp</code>, leder systemet efter <code>/usr/local/bin/Temp/minapp</code>, og linket peger på ingenting. Med <code>$(CURDIR)</code> bliver det en fuld sti. <code>-f</code> i <code>ln -sf</code> erstatter et gammelt link med samme navn, så du kan køre target’et igen.</p>
+</section>
+<section id="prøv-uden-at-køre-make--n" class="level3">
+<h3 class="anchored" data-anchor-id="prøv-uden-at-køre-make--n">Prøv uden at køre: make -n</h3>
+<p><code>make -n</code> (eller <code>--dry-run</code>) skriver de kommandoer ud, som <code>make</code> ville køre, uden at køre dem. Brug den, før du kører et target med <code>sudo</code> første gang:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="at">-n</span> all</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="eksempel-1-en-makefile-uden-root" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-1-en-makefile-uden-root">Eksempel 1: en Makefile uden root</h2>
+<p>Eksemplet kræver hverken root eller Sense HAT, så du kan køre det på Pi’en eller på din egen Linux-maskine. Lav en mappe <code>make-demo</code> med to filer: et lille script og en Makefile.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>hej</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="hej"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Et lille script, så Makefile'en har noget at kopiere og køre</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Hej fra </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">, kørt fra </span><span class="va">$0</span><span class="st">"</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code># Konfiguration: ret her, ikke nede i reglerne
+NAVN  := hej
+MAPPE := Arkiv
+
+# Ingen af targets laver en fil med deres eget navn
+.PHONY: all mappe kopier koer ryd
+
+# Første target er default: "make" alene kører all
+all: mappe kopier koer
+
+mappe:
+    mkdir -p $(MAPPE)
+
+# kopier kræver, at mappen findes, så mappe er forudsætning
+kopier: mappe
+    cp $(NAVN) $(MAPPE)/
+    chmod +x $(MAPPE)/$(NAVN)
+
+koer:
+    ./$(MAPPE)/$(NAVN)
+
+# rm -rf sletter uden at spørge; @ skjuler kommandoen, echo forklarer
+ryd:
+    rm -rf $(MAPPE)
+    @echo "Mappen $(MAPPE) er slettet"</code></pre>
+</div>
+<p>Kør det:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> make-demo</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Output (værtsnavnet er dit eget):</p>
+<pre class="text"><code>mkdir -p Arkiv
+cp hej Arkiv/
+chmod +x Arkiv/hej
+./Arkiv/hej
+Hej fra &lt;hostnavn&gt;, kørt fra ./Arkiv/hej</code></pre>
+<p><code>make</code> skriver hver kommando ud, før den køres, og så kommer kommandoens eget output. <code>mappe</code> står kun én gang, selvom både <code>all</code> og <code>kopier</code> har den som forudsætning: <code>make</code> kører et target højst én gang pr. kørsel.</p>
+<p>Prøv også <code>make ryd</code>, <code>make -n</code> og <code>make kopier NAVN=hej MAPPE=Andet</code>.</p>
+<div class="billede-mangler">
+<p>Terminal på Pi’en (over SSH), hvor <code>make</code> kører eksempel 1: kommandoerne <code>mkdir</code>, <code>cp</code>, <code>chmod</code> og scriptets “Hej fra …”-linje. Se lignende billeder: <a href="https://makefiletutorial.com/">makefiletutorial.com</a>.</p>
+</div>
+</section>
+<section id="eksempel-2-link-og-service-med-sudo" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-2-link-og-service-med-sudo">Eksempel 2: link og service med sudo</h2>
+<p>Dette eksempel bygger videre på eksempel 1 og skal køres på Pi’en. Det viser de to slags root-trin, du skal bruge i Opgave 3: et symlink i <code>/usr/local/bin</code> og <code>systemctl</code>. Som service bruges <code>cron</code>, som normalt kører på Pi’en og ikke gør skade ved at blive stoppet et øjeblik. I din opgave er det din egen app og din egen service. <!-- TJEK: at cron er installeret og kører som standard på Raspberry Pi OS Lite (trixie). cron står ikke i pi-gen stage2's pakkeliste og kommer kun med via debootstrap (prioritet important), og det har været foreslået at sænke den til optional. Mangler den, så tilføj "sudo apt install cron" som forudsætning her. Brug ikke avahi-daemon i stedet: den er socket-aktiveret og kan starte igen af sig selv. --></p>
+<p>Tilføj blokken nederst i Makefile’en fra eksempel 1, under reglen <code>ryd</code>. Det skal være nederst af to grunde: <code>LINK</code> bruger <code>$(NAVN)</code>, og med <code>:=</code> skal <code>NAVN</code> være sat, før linjen læses. Og står <code>link</code> før <code>all</code>, bliver det det første target, så et almindeligt <code>make</code> pludselig kører <code>sudo ln</code>.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<pre class="make" data-filename="Makefile"><code>SERVICE := cron
+LINK    := /usr/local/bin/$(NAVN)
+
+.PHONY: link fjern-link stop start status
+
+# Linket skal have den fulde sti, derfor $(CURDIR)
+link: kopier
+    sudo ln -sf $(CURDIR)/$(MAPPE)/$(NAVN) $(LINK)
+    ls -l $(LINK)
+
+fjern-link:
+    sudo rm -f $(LINK)
+
+stop:
+    sudo systemctl stop $(SERVICE)
+
+start:
+    sudo systemctl start $(SERVICE)
+
+# systemctl status giver en fejlkode, når servicen er stoppet;
+# "-" får make til at fortsætte alligevel
+status:
+    -systemctl status $(SERVICE) --no-pager</code></pre>
+</div>
+<p>Kør dem et ad gangen og se, hvad der sker:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> link</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">hej</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/make-demo</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> stop status</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> start status</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> fjern-link</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>hej</code> virker nu fra hjemmemappen, fordi <code>/usr/local/bin</code> er med i <code>PATH</code>, og linket peger på filen i <code>Arkiv</code>. Efter <code>make stop</code> viser <code>status</code> “inactive (dead)”, efter <code>make start</code> “active (running)”. Efter <code>make stop</code> skriver <code>make</code> også en linje som <code>make: [Makefile:NN: status] Error 3 (ignored)</code>. Det er <code>-</code> der virker: fejlen ignoreres, og intet er gået galt.</p>
+<p><code>status</code> behøver ikke <code>sudo</code>: alle brugere må læse en services status, men kun root må starte og stoppe den.</p>
+<p>Bemærk, at <code>link</code> har <code>kopier</code> som forudsætning. Kører du <code>make link</code> i en tom mappe, laver den selv mappen og kopierer scriptet først.</p>
+<p>I Opgave 3 skal du selv sætte delene sammen: et target til mappe, kopi og link, et til at stoppe, et til at starte og <code>all</code>, der kalder dem. Find selv på navnene, som opgaven siger.</p>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li><strong>Er make der?</strong> Kør <code>make --version</code> på Pi’en. Notér versionen. Installer <code>make</code> med <code>apt</code>, hvis den mangler.</li>
+<li><strong>Første Makefile.</strong> Lav eksempel 1 og kør <code>make</code>. Kør så <code>make</code> igen. Hvilke kommandoer kører anden gang, og hvorfor kører de alle sammen igen? (Tænk på <code>.PHONY</code>.) Sæt <code>@</code> foran <code>chmod</code>-linjen og se forskellen.</li>
+<li><strong>Tabulatorfejlen.</strong> Erstat tabulatoren foran <code>mkdir</code> med fire mellemrum, og kør <code>make</code>. Skriv fejlmeddelelsen ned med linjenummer. Ret den igen. Slå “Render Whitespace” til i VS Code (eller brug <code>cat -A Makefile</code>, hvor en tabulator vises som <code>^I</code>), så du kan se forskel.</li>
+<li><strong>Hvorfor .PHONY?</strong> Lav en tom fil, der hedder <code>ryd</code> (<code>touch ryd</code>). Fjern <code>ryd</code> fra <code>.PHONY</code>-linjen og kør <code>make ryd</code>. Hvad skriver <code>make</code>? Sæt <code>ryd</code> tilbage på listen og prøv igen.</li>
+<li><strong>Variabler.</strong> Kør <code>make NAVN=hej MAPPE=Test</code>. Hvilken mappe bliver lavet? Kig i filen bagefter: er den ændret?</li>
+<li><strong>Root-trin.</strong> Lav eksempel 2 på Pi’en. Kør først <code>make -n link</code> og læs kommandoerne, før du kører dem for alvor. Kontrollér linket med <code>ls -l /usr/local/bin/hej</code> og <code>readlink -f /usr/local/bin/hej</code>. Ryd op med <code>make fjern-link</code>.</li>
+<li><em>Ekstra:</em> Lav et target <code>install</code>, der kalder <code>link</code>, og et target <code>genstart</code>, der kalder <code>stop</code> og så <code>start</code>. Sæt et nyt <code>all</code> øverst, der kalder <code>install</code> og <code>genstart</code>. Kør <code>make -n</code> og tjek rækkefølgen.</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong><code>missing separator.  Stop.</code></strong> En opskriftslinje starter med mellemrum i stedet for tabulator. Meddelelsen nævner linjenummeret. Kopierer du fra en hjemmeside eller et dokument, kan tabulatorer blive til mellemrum. <!-- TJEK: præcis ordlyd på make 4.4.1, f.eks. "Makefile:9: *** missing separator.  Stop." og evt. "(did you mean TAB instead of 8 spaces?)". --></li>
+<li><strong><code>make: 'X' is up to date.</code></strong> eller <strong><code>Nothing to be done for 'X'</code></strong>: target’et er ikke på <code>.PHONY</code>, og der findes en fil eller mappe med samme navn (f.eks. target <code>Temp</code> og mappen <code>Temp</code>). Eller target’et har ingen opskrift og ingen forudsætninger, der skal køres.</li>
+<li><strong><code>make: *** No rule to make target 'X'.  Stop.</code></strong>: stavefejl i target-navnet, eller du står i en anden mappe end Makefile’en. Brug <code>make -C &lt;mappe&gt;</code> eller <code>cd</code> derhen.</li>
+<li><strong><code>cd</code> virker ikke</strong>: hver linje er sin egen shell. Sæt kommandoerne på samme linje med <code>&amp;&amp;</code>.</li>
+<li><strong>Linket peger på ingenting</strong> (vises rødt i <code>ls -l</code>): du brugte en relativ sti i <code>ln -s</code>. Brug <code>$(CURDIR)</code>.</li>
+<li><strong>Filer i projektmappen ejes af root</strong>: du kørte <code>sudo make</code>. Ret det med <code>sudo chown -R $USER: &lt;mappe&gt;</code>, og brug <code>sudo</code> kun i de linjer, der kræver det.</li>
+<li><strong><code>make</code> stopper midt i <code>all</code></strong>: en kommando fejlede, f.eks. <code>systemctl stop</code> på en service, der ikke findes endnu. Læs fejlen over linjen <code>make: *** [...] Error</code>. Sæt kun <code>-</code> foran, hvis fejlen virkelig er ligegyldig.</li>
+<li><strong>Shell-variablen er tom</strong>: <code>$HOME</code> i en opskrift læses af <code>make</code> som variablen <code>H</code> efterfulgt af <code>OME</code>. Skriv <code>$$HOME</code>.</li>
+</ul>
+</section>
+<section id="læs-videre" class="level2">
+<h2 class="anchored" data-anchor-id="læs-videre">Læs videre</h2>
+<section id="makefiletutorial.com" class="level3">
+<h3 class="anchored" data-anchor-id="makefiletutorial.com">makefiletutorial.com</h3>
+<p><a href="https://makefiletutorial.com/" lang="en">Makefile Tutorial by Example</a> er en kort, eksempelbaseret gennemgang af GNU Make, med små eksempler, du kan køre. Læs afsnittene om targets, kommandoer og variabler, og <em>Other Features</em> om <code>.PHONY</code>. Resten handler mest om at oversætte C og C++ (<code>.o</code>-filer, <code>CFLAGS</code>, implicitte regler), og det skal du ikke bruge her.</p>
+<p>Vær opmærksom på:</p>
+<ul>
+<li>Den skriver, at en Makefile <em>skal</em> indrykkes med tabulatorer. Det gælder opskriftslinjerne. Andre linjer må gerne indrykkes med mellemrum (men en linje, der starter med tabulator lige efter en regel, læses som en del af opskriften), og tegnet kan ændres med <code>.RECIPEPREFIX</code> (det skal du ikke).</li>
+<li>Tutorialen er skrevet til at forklare oversættelse af C-programmer, så “make bygger kun det, der er ændret” fylder meget. I en administrations-Makefile er næsten alle targets <code>.PHONY</code>, og den del betyder mindre.</li>
+</ul>
+</section>
+<section id="gnu-make-manualen" class="level3">
+<h3 class="anchored" data-anchor-id="gnu-make-manualen">GNU Make-manualen</h3>
+<p><a href="https://www.gnu.org/software/make/manual/make.html" lang="en">GNU Make Manual</a> er den officielle beskrivelse. Den er lang, så brug den som opslagsværk: kapitlet <em>Writing Recipes</em> (tabulator, <code>@</code>, <code>-</code>, en shell pr. linje) og afsnittet <em>Phony Targets</em>. På Pi’en har du også <code>man make</code>, som beskriver kommandolinjens tilvalg som <code>-n</code> og <code>-C</code>.</p>
+</section>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li>GNU Make Manual, udgave 0.77 til GNU Make 4.4.1: <a href="https://www.gnu.org/software/make/manual/make.html" class="uri">https://www.gnu.org/software/make/manual/make.html</a> (default goal, regler, opskrifter og tabulator, en shell pr. linje, <code>@</code> og <code>-</code>, <code>.PHONY</code>, variabler, <code>CURDIR</code>, <code>-n</code>, <code>-C</code>, <code>-j</code>)</li>
+<li>Phony Targets: <a href="https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html" class="uri">https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html</a></li>
+<li>Debian-pakken <code>make</code> i trixie (4.4.1-2): <a href="https://packages.debian.org/trixie/make" class="uri">https://packages.debian.org/trixie/make</a></li>
+<li>Debian-pakken <code>build-essential</code> i trixie (afhænger af <code>make</code>): <a href="https://packages.debian.org/trixie/build-essential" class="uri">https://packages.debian.org/trixie/build-essential</a></li>
+<li>Pakkelisten til Raspberry Pi OS Lite (pi-gen, stage2): <a href="https://github.com/RPi-Distro/pi-gen/blob/master/stage2/01-sys-tweaks/00-packages" class="uri">https://github.com/RPi-Distro/pi-gen/blob/master/stage2/01-sys-tweaks/00-packages</a></li>
+<li><code>ln(1)</code>: <a href="https://man7.org/linux/man-pages/man1/ln.1.html" class="uri">https://man7.org/linux/man-pages/man1/ln.1.html</a></li>
+<li><code>systemctl(1)</code>: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" class="uri">https://www.freedesktop.org/software/systemd/man/latest/systemctl.html</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

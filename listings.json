@@ -1,0 +1,57 @@
+[
+  {
+    "listing": "/laeringsmaal.html",
+    "items": [
+      "/Emner/eksekverbare_scripts.html",
+      "/Emner/kommandolinjeparametre.html",
+      "/Emner/makefile.html",
+      "/Emner/man_pages.html",
+      "/Opgaver/Opgave_1_Undersoegelse.html",
+      "/Opgaver/Opgave_2_clearHat.html",
+      "/Opgaver/Opgave_3_Service.html",
+      "/Emner/sense_hat.html",
+      "/Emner/systemd.html",
+      "/Emner/signaler.html",
+      "/Oevelser/Oevelse_1_Opsaetning.html",
+      "/Oevelser/Oevelse_2_Sense_HAT.html"
+    ]
+  },
+  {
+    "listing": "/Oevelser/index.html",
+    "items": [
+      "/Oevelser/Oevelse_1_Opsaetning.html",
+      "/Oevelser/Oevelse_2_Sense_HAT.html"
+    ]
+  },
+  {
+    "listing": "/Emner/index.html",
+    "items": [
+      "/Emner/eksekverbare_scripts.html",
+      "/Emner/kommandolinjeparametre.html",
+      "/Emner/makefile.html",
+      "/Emner/man_pages.html",
+      "/Emner/sense_hat.html",
+      "/Emner/systemd.html",
+      "/Emner/signaler.html"
+    ]
+  },
+  {
+    "listing": "/Grundlag/index.html",
+    "items": []
+  },
+  {
+    "listing": "/Opgaver/index.html",
+    "items": [
+      "/Opgaver/Opgave_1_Undersoegelse.html",
+      "/Opgaver/Opgave_2_clearHat.html",
+      "/Opgaver/Opgave_3_Service.html"
+    ]
+  },
+  {
+    "listing": "/Slides/index.html",
+    "items": [
+      "/Slides/eksempel_slides.html",
+      "/Slides/embedded-linux.html"
+    ]
+  }
+]

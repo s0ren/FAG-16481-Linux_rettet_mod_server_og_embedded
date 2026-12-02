@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Kommandolinjeparametre i Python – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/kommandolinjeparametre.html">Kommandolinjeparametre i Python</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#begreber-parametre-options-og-exitkoder" id="toc-begreber-parametre-options-og-exitkoder" class="nav-link" data-scroll-target="#begreber-parametre-options-og-exitkoder">Begreber: parametre, options og exitkoder</a></li>
+  <li><a href="#den-simple-vej-sys.argv" id="toc-den-simple-vej-sys.argv" class="nav-link" data-scroll-target="#den-simple-vej-sys.argv">Den simple vej: <code>sys.argv</code></a></li>
+  <li><a href="#den-gode-vej-argparse" id="toc-den-gode-vej-argparse" class="nav-link" data-scroll-target="#den-gode-vej-argparse">Den gode vej: <code>argparse</code></a></li>
+  <li><a href="#eksempel-sys.argv-med-egen-kontrol" id="toc-eksempel-sys.argv-med-egen-kontrol" class="nav-link" data-scroll-target="#eksempel-sys.argv-med-egen-kontrol">Eksempel: <code>sys.argv</code> med egen kontrol</a></li>
+  <li><a href="#eksempel-argparse-med-choices" id="toc-eksempel-argparse-med-choices" class="nav-link" data-scroll-target="#eksempel-argparse-med-choices">Eksempel: <code>argparse</code> med <code>choices=</code></a></li>
+  <li><a href="#eksempel-egen-fejlbesked-og-exitkode" id="toc-eksempel-egen-fejlbesked-og-exitkode" class="nav-link" data-scroll-target="#eksempel-egen-fejlbesked-og-exitkode">Eksempel: egen fejlbesked og exitkode</a>
+  <ul class="collapse">
+  <li><a href="#advarsel-at-overskrive-error" id="toc-advarsel-at-overskrive-error" class="nav-link" data-scroll-target="#advarsel-at-overskrive-error">Advarsel: at overskrive <code>error()</code></a></li>
+  </ul></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#læs-videre" id="toc-læs-videre" class="nav-link" data-scroll-target="#læs-videre">Læs videre</a>
+  <ul class="collapse">
+  <li><a href="#pythons-argparse-tutorial" id="toc-pythons-argparse-tutorial" class="nav-link" data-scroll-target="#pythons-argparse-tutorial">Pythons argparse-tutorial</a></li>
+  </ul></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/kommandolinjeparametre.html">Kommandolinjeparametre i Python</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Kommandolinjeparametre i Python</h1>
+<p class="subtitle lead">Læs parametre som -p temp med sys.argv og argparse</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. De kræver hverken root eller hardware og kan køres i dev containeren (Python 3.10) og på Pi'en (Python 3.13). -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Kør argv.py med `./argv.py -f rod "hej med dig"`, og se, at listen har fire elementer, og at "hej med dig" er ét element.
+2. Kør farve_argv.py uden parametre, med `-f rod` og med `-f lilla`, og tjek tekst og exitkode (`echo $?`) mod siden.
+3. Kør farve.py med `-h`, `-f rod`, `-f lilla` og uden parametre, og tjek, at hjælpeteksten (også at "show" og "farven" står i samme kolonne) og fejlbeskederne ser ud som på siden, både i dev containeren (Python 3.10) og på Pi'en (Python 3.13).
+4. Kør farve_egen.py med `-f lilla`, og se, at den skriver "Den angivne farve er ikke tilladt." og afslutter med exitkode 2.
+5. Kør farve_fejl.py med `-f lilla` og uden parametre, og se, at begge giver den danske besked (det er pointen med advarslen på siden).
+6. (Udgaven i callouten er bekræftet på raspberrypi.com: 1. december 2026, Debian 13 trixie.)
+7. TJEK: om I vil kræve en bestemt exitkode i Opgave 3 (siden anbefaler 2, som argparse selv bruger).
+8. Fjern IKKE AFPRØVET, denne tjekliste og TJEK-kommentarerne.
+-->
+<p>Når du starter et program fra kommandolinjen, kan du give det besked med det samme: <code>ls -l</code>, <code>ping -c 3 &lt;adresse&gt;</code> eller <code>minapp -p temp</code>. Det, der står efter programmets navn, er <em>kommandolinjeparametre</em>. De gør det muligt at styre et program uden at ændre koden, og de er en almindelig måde at give en service under systemd sine indstillinger på (i <code>ExecStart=</code>). I <a href="../Opgaver/Opgave_3_Service.html">Opgave 3</a> (krav 3.4) skal din app tage parameteren <code>-p temp</code> eller <code>-p fugt</code> og afvise alt andet med en bestemt besked. Denne side viser, hvordan du gør det i Python.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01), som har Python 3.13. Eksemplerne kræver hverken Sense HAT eller root, så du kan også køre dem i en anden Linux med Python 3.</p>
+</div>
+</div>
+<!-- Python 3.13.5 er tjekket på packages.debian.org/trixie/python3. -->
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan forklare, hvad kommandolinjeparametre, options og exitkoder er.</li>
+<li>Du kan læse parametre med <code>sys.argv</code> og se, hvorfor det hurtigt bliver besværligt.</li>
+<li>Du kan bruge <code>argparse</code> til at definere en option som <code>-p</code>, begrænse dens værdier med <code>choices=</code> og få en hjælpetekst med <code>-h</code> gratis.</li>
+<li>Du kan give din egen fejlbesked og vælge programmets exitkode.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 6, 7 og 9 (se <a href="../laeringsmaal.html">Læringsmål</a>): du bruger Pythons standardbibliotek i Linux-programmeringsmiljøet (6), følger Linux’ programmeringsmodel for parametre, <code>stdout</code>/<code>stderr</code> og exitkoder (7), og du slår selv op i Python-dokumentationen og bruger <code>-h</code> (9).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li>Du kan skrive og køre et lille Python-program med <code>python3 &lt;fil&gt;.py</code>.</li>
+<li>Du kan logge ind på Pi’en med SSH, som i <a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1</a>. Eksemplerne kan også køres i dev containeren eller en anden Linux.</li>
+<li>Det hjælper at have læst <a href="../Emner/eksekverbare_scripts.html">Eksekverbare scripts</a>, men det er ikke nødvendigt: her kører vi scripts med <code>./</code> eller <code>python3</code>.</li>
+</ul>
+</section>
+<section id="begreber-parametre-options-og-exitkoder" class="level2">
+<h2 class="anchored" data-anchor-id="begreber-parametre-options-og-exitkoder">Begreber: parametre, options og exitkoder</h2>
+<p>Tag kommandoen</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ping</span> <span class="at">-c</span> 3 192.0.2.10</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Alt efter <code>ping</code> er parametre (på engelsk <span lang="en">arguments</span>). Skallen deler linjen op ved mellemrum og giver programmet en liste med tekststrenge: <code>-c</code>, <code>3</code> og <code>192.0.2.10</code>. Anførselstegn og wildcards som <code>*.py</code> behandler skallen først (se nedenfor).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Begreb</th>
+<th>Eksempel</th>
+<th>Betydning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Option (<span lang="en">option</span>; en option uden værdi kaldes også et <span lang="en">flag</span>)</td>
+<td><code>-c</code>, <code>-p</code>, <code>--help</code></td>
+<td>Starter med <code>-</code> (kort form) eller <code>--</code> (lang form)</td>
+</tr>
+<tr class="even">
+<td>Værdi til en option</td>
+<td><code>3</code> i <code>-c 3</code>, <code>temp</code> i <code>-p temp</code></td>
+<td>Står lige efter sin option</td>
+</tr>
+<tr class="odd">
+<td>Positionel parameter</td>
+<td><code>192.0.2.10</code></td>
+<td>Har ingen option foran; betydningen afhænger af pladsen</td>
+</tr>
+</tbody>
+</table>
+<p>To andre ting hører til, når et program skal opføre sig ordentligt på Linux:</p>
+<ul>
+<li><strong><code>stdout</code> og <code>stderr</code>.</strong> Et program har to udgange til terminalen: almindelig output (<code>stdout</code>) og fejlbeskeder (<code>stderr</code>). Begge vises på konsollen, men de kan sendes forskellige steder hen, f.eks. til en fil eller til systemd’s log.</li>
+<li><strong>Exitkoden.</strong> Når et program slutter, giver det et tal tilbage til skallen. <code>0</code> betyder, at alt gik godt, alt andet betyder fejl. Python-dokumentationen skriver, at Unix-programmer normalt bruger <code>2</code> for forkert brug af kommandolinjen og <code>1</code> for andre fejl. Du ser exitkoden for den seneste kommando med <code>echo $?</code>.</li>
+</ul>
+</section>
+<section id="den-simple-vej-sys.argv" class="level2">
+<h2 class="anchored" data-anchor-id="den-simple-vej-sys.argv">Den simple vej: <code>sys.argv</code></h2>
+<p>Python lægger parametrene i listen <code>sys.argv</code>. Det første element, <code>sys.argv[0]</code>, er navnet på scriptet. Resten er parametrene som tekst, i den rækkefølge de blev skrevet.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>argv.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="argv.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.argv)</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x argv.py</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./argv.py</span> <span class="at">-f</span> rod <span class="st">"hej med dig"</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>['./argv.py', '-f', 'rod', 'hej med dig']</code></pre>
+<p>Læg mærke til, at <code>"hej med dig"</code> bliver ét element: anførselstegnene fortæller skallen, at mellemrummene ikke deler.</p>
+<p><code>sys.argv</code> er nok til meget små scripts. Men du skal selv tjekke, at der er det rigtige antal parametre, at <code>-f</code> står det rigtige sted, og at værdien er gyldig. Du skal også selv skrive en hjælpetekst. Det ser du i eksemplet nedenfor.</p>
+</section>
+<section id="den-gode-vej-argparse" class="level2">
+<h2 class="anchored" data-anchor-id="den-gode-vej-argparse">Den gode vej: <code>argparse</code></h2>
+<p>Modulet <code>argparse</code> er en del af Pythons standardbibliotek, så du skal ikke installere noget. Du beskriver, hvilke parametre programmet tager, og så klarer <code>argparse</code> resten:</p>
+<ol type="1">
+<li><code>argparse.ArgumentParser(...)</code> laver en <em>parser</em>, der skal læse kommandolinjen. <code>description=</code> er en tekst, der vises i hjælpen.</li>
+<li><code>parser.add_argument(...)</code> tilføjer en parameter. Et navn, der starter med <code>-</code>, gør den til en option.</li>
+<li><code>parser.parse_args()</code> læser <code>sys.argv</code> og giver et objekt tilbage, hvor hver parameter er en attribut, f.eks. <code>args.farve</code>.</li>
+</ol>
+<p>De vigtigste nøgleord til <code>add_argument</code>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Nøgleord</th>
+<th>Hvad det gør</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dest="farve"</code></td>
+<td>Navnet på attributten i resultatet. Uden <code>dest</code> hedder den <code>f</code> for <code>-f</code>.</td>
+</tr>
+<tr class="even">
+<td><code>choices=[...]</code></td>
+<td>De eneste tilladte værdier. Andre værdier giver en fejl.</td>
+</tr>
+<tr class="odd">
+<td><code>required=True</code></td>
+<td>Optionen skal være med.</td>
+</tr>
+<tr class="even">
+<td><code>default=...</code></td>
+<td>Værdien, hvis optionen ikke er med.</td>
+</tr>
+<tr class="odd">
+<td><code>help="..."</code></td>
+<td>Teksten ved optionen i hjælpen.</td>
+</tr>
+<tr class="even">
+<td><code>metavar="..."</code></td>
+<td>Hvordan værdien vises i hjælpen.</td>
+</tr>
+</tbody>
+</table>
+<p>Du får desuden <code>-h</code> og <code>--help</code> gratis: <code>argparse</code> skriver en hjælpetekst ud fra det, du har beskrevet, og afslutter.</p>
+<p>Når <code>argparse</code> finder en fejl, skriver den en kort brugsvejledning og fejlbeskeden på <code>stderr</code> og afslutter med exitkode 2. Beskeden er på engelsk.</p>
+</section>
+<section id="eksempel-sys.argv-med-egen-kontrol" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-sys.argv-med-egen-kontrol">Eksempel: <code>sys.argv</code> med egen kontrol</h2>
+<p>Programmet skriver en hilsen og tager én option, <code>-f</code>, med en farve. Det er bygget op som den app, du skal lave i Opgave 3, men med farver i stedet for målinger, så det kan køre uden Sense HAT.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>farve_argv.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="farve_argv.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># De tilladte værdier står ét sted, så de er nemme at ændre</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>FARVER <span class="op">=</span> (<span class="st">"rod"</span>, <span class="st">"groen"</span>, <span class="st">"blaa"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>BRUG <span class="op">=</span> <span class="st">"Brug: farve_argv.py -f {rod,groen,blaa}"</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>EXIT_FORKERT_BRUG <span class="op">=</span> <span class="dv">2</span>  <span class="co"># Unix-konvention for forkert brug af kommandolinjen</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> laes_farve():</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Returnerer farven fra kommandolinjen eller afslutter med en fejl."""</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># sys.argv[0] er scriptets navn, så vi forventer præcis to parametre efter det</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(sys.argv) <span class="op">!=</span> <span class="dv">3</span> <span class="kw">or</span> sys.argv[<span class="dv">1</span>] <span class="op">!=</span> <span class="st">"-f"</span>:</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(BRUG, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        sys.exit(EXIT_FORKERT_BRUG)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    farve <span class="op">=</span> sys.argv[<span class="dv">2</span>]</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> farve <span class="kw">not</span> <span class="kw">in</span> FARVER:</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Den angivne farve er ikke tilladt."</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        sys.exit(EXIT_FORKERT_BRUG)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> farve</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    farve <span class="op">=</span> laes_farve()</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Hej i farven </span><span class="sc">{</span>farve<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x farve_argv.py</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./farve_argv.py</span> <span class="at">-f</span> rod</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./farve_argv.py</span> <span class="at">-f</span> lilla</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>Hej i farven rod
+Den angivne farve er ikke tilladt.
+2</code></pre>
+<p>Det virker, men programmet kan kun klare præcis <code>-f &lt;farve&gt;</code>. Det kender ikke <code>--help</code>, og hvis du senere vil have en option mere, skal tjekket skrives om. Det er det, <code>argparse</code> løser.</p>
+</section>
+<section id="eksempel-argparse-med-choices" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-argparse-med-choices">Eksempel: <code>argparse</code> med <code>choices=</code></h2>
+<p>Samme program med <code>argparse</code>. Nu står reglerne for <code>-f</code> ét sted, i <code>add_argument</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>farve.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="farve.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>FARVER <span class="op">=</span> (<span class="st">"rod"</span>, <span class="st">"groen"</span>, <span class="st">"blaa"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> laes_parametre():</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Beskriver programmets parametre og læser dem fra kommandolinjen."""</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    parser <span class="op">=</span> argparse.ArgumentParser(description<span class="op">=</span><span class="st">"Skriver en hilsen i den valgte farve."</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># choices: argparse afviser selv alle andre værdier</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    parser.add_argument(<span class="st">"-f"</span>, dest<span class="op">=</span><span class="st">"farve"</span>, choices<span class="op">=</span>FARVER, required<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">"farven på hilsenen"</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> parser.parse_args()</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> laes_parametre()</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Hej i farven </span><span class="sc">{</span>args<span class="sc">.</span>farve<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Hjælpeteksten kommer af sig selv:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x farve.py</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./farve.py</span> <span class="at">-h</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>usage: farve.py [-h] -f {rod,groen,blaa}
+
+Skriver en hilsen i den valgte farve.
+
+options:
+  -h, --help           show this help message and exit
+  -f {rod,groen,blaa}  farven på hilsenen</code></pre>
+<p>En gyldig og en ugyldig værdi:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./farve.py</span> <span class="at">-f</span> groen</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./farve.py</span> <span class="at">-f</span> lilla</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>Hej i farven groen
+usage: farve.py [-h] -f {rod,groen,blaa}
+farve.py: error: argument -f: invalid choice: 'lilla' (choose from 'rod', 'groen', 'blaa')
+2</code></pre>
+<p>Glemmer du <code>-f</code>, får du <code>farve.py: error: the following arguments are required: -f</code>, også med exitkode 2.</p>
+<p><code>choices=</code> er den nemmeste løsning, og beskeden er god for en udvikler. Men den er på engelsk, og den er ikke den tekst, Opgave 3 kræver. Det løser du i næste eksempel.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><code>required=True</code> eller <code>default=</code>?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Python-dokumentationen kalder en option, der skal være med, for “bad form”, fordi brugerne forventer, at options kan udelades. Alternativet er <code>default=</code>, f.eks. <code>default="rod"</code>, så programmet har en fornuftig standard. Opgave 3 siger ikke, hvad appen skal gøre uden <code>-p</code>. Vælg selv, og skriv dit valg i appens man-side, som du også afleverer i Opgave 3 (se <a href="../Emner/man_pages.html">Man pages</a>).</p>
+</div>
+</div>
+</section>
+<section id="eksempel-egen-fejlbesked-og-exitkode" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-egen-fejlbesked-og-exitkode">Eksempel: egen fejlbesked og exitkode</h2>
+<p>Vil du bestemme fejlbeskeden selv, så lad være med at bruge <code>choices=</code> og tjek værdien selv, efter <code>parse_args()</code>. Til at afslutte bruger du <code>parser.exit(status, message)</code>. Den skriver beskeden på <code>stderr</code> og afslutter med den exitkode, du giver den. Husk <code>\n</code> til sidst i beskeden: <code>exit</code> tilføjer ikke selv et linjeskift.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>farve_egen.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="farve_egen.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>FARVER <span class="op">=</span> (<span class="st">"rod"</span>, <span class="st">"groen"</span>, <span class="st">"blaa"</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>FEJLBESKED <span class="op">=</span> <span class="st">"Den angivne farve er ikke tilladt.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>EXIT_FORKERT_BRUG <span class="op">=</span> <span class="dv">2</span>  <span class="co"># samme kode, som argparse selv bruger ved fejl</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> laes_parametre():</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Læser parametrene og afslutter med vores egen besked ved en ugyldig farve."""</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    parser <span class="op">=</span> argparse.ArgumentParser(description<span class="op">=</span><span class="st">"Skriver en hilsen i den valgte farve."</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Ingen choices her, ellers når argparse at afvise værdien med sin egen besked.</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># metavar viser alligevel de tilladte værdier i hjælpen.</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    parser.add_argument(<span class="st">"-f"</span>, dest<span class="op">=</span><span class="st">"farve"</span>, required<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>                        metavar<span class="op">=</span><span class="st">"{"</span> <span class="op">+</span> <span class="st">","</span>.join(FARVER) <span class="op">+</span> <span class="st">"}"</span>,</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">"farven på hilsenen"</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> parser.parse_args()</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> args.farve <span class="kw">not</span> <span class="kw">in</span> FARVER:</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>        parser.exit(EXIT_FORKERT_BRUG, FEJLBESKED)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> args</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> laes_parametre()</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Hej i farven </span><span class="sc">{</span>args<span class="sc">.</span>farve<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x farve_egen.py</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./farve_egen.py</span> <span class="at">-f</span> lilla</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>Den angivne farve er ikke tilladt.
+2</code></pre>
+<p><code>-h</code> virker stadig, og en manglende <code>-f</code> giver stadig argparse’ egen besked. Det er kun den ugyldige værdi, der får din tekst.</p>
+<p>Du kunne også bruge <code>sys.exit("Den angivne farve er ikke tilladt.")</code>. Den skriver teksten på <code>stderr</code>, men afslutter altid med exitkode 1, så du kan ikke selv vælge koden.</p>
+<!-- TJEK: Opgave 3 siger ikke, hvilken exitkode appen skal give ved en ugyldig værdi. Siden anbefaler 2 (Python-dokumentationens Unix-konvention for forkert brug og det, argparse selv bruger). Skal det med i opgaveteksten? -->
+<section id="advarsel-at-overskrive-error" class="level3">
+<h3 class="anchored" data-anchor-id="advarsel-at-overskrive-error">Advarsel: at overskrive <code>error()</code></h3>
+<p>På nettet ser du ofte, at man laver en underklasse af <code>ArgumentParser</code> og overskriver metoden <code>error()</code>, som argparse kalder ved alle fejl:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>farve_fejl.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="farve_fejl.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>FARVER <span class="op">=</span> (<span class="st">"rod"</span>, <span class="st">"groen"</span>, <span class="st">"blaa"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>FEJLBESKED <span class="op">=</span> <span class="st">"Den angivne farve er ikke tilladt.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>EXIT_FORKERT_BRUG <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DanskParser(argparse.ArgumentParser):</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> error(<span class="va">self</span>, message):</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Kaldes ved ALLE fejl på kommandolinjen, ikke kun ugyldige værdier</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.exit(EXIT_FORKERT_BRUG, FEJLBESKED)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    parser <span class="op">=</span> DanskParser()</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    parser.add_argument(<span class="st">"-f"</span>, dest<span class="op">=</span><span class="st">"farve"</span>, choices<span class="op">=</span>FARVER, required<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> parser.parse_args()</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Hej i farven </span><span class="sc">{</span>args<span class="sc">.</span>farve<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Det virker med <code>choices=</code>, men nu giver også en manglende <code>-f</code> og en stavefejl som <code>-g</code> beskeden “Den angivne farve er ikke tilladt.”, og det er forkert. Brug hellere eksemplet ovenfor.</p>
+</section>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Kør <code>argv.py</code> med forskellige parametre: ingen, <code>-f rod</code>, <code>"to ord"</code> og <code>*.py</code>. Skriv ned, hvad der står i <code>sys.argv</code> hver gang. Hvorfor indeholder den sidste filnavne og ikke <code>*.py</code>?</li>
+<li>Kør <code>farve.py -f lilla</code> to gange: først som den er, og så med <code>2&gt;/dev/null</code> til sidst. Hvad forsvinder, og hvad siger det om, hvor fejlbeskeden bliver skrevet?</li>
+<li>Tilføj en option <code>-n</code> til <code>farve.py</code>, der angiver, hvor mange gange hilsenen skal skrives. Brug <code>type=int</code> og <code>default=1</code>. Hvad skriver argparse, hvis du giver <code>-n tre</code>? Se efter <code>type=</code> i <a href="https://docs.python.org/3/library/argparse.html">argparse-referencen</a>.</li>
+<li>Giv <code>-f</code> i <code>farve_egen.py</code> også en lang form, <code>--farve</code>. Hvordan ser hjælpeteksten ud nu?</li>
+<li><em>Ekstra:</em> Lav et lille bash-script, der kører <code>./farve_egen.py -f "$1"</code> og bagefter skriver “OK” eller “Fejl” ud fra exitkoden. Hvordan kan en systemd-service eller en Makefile bruge exitkoden?</li>
+</ol>
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong>Din fejlbesked kommer aldrig frem:</strong> du bruger både <code>choices=</code> og dit eget tjek. <code>parse_args()</code> afviser værdien, før dit tjek bliver kørt. Fjern <code>choices=</code>.</li>
+<li><strong><code>AttributeError: 'Namespace' object has no attribute 'farve'</code>:</strong> attributten hedder det samme som optionen (<code>args.f</code>), medmindre du har sat <code>dest=</code>.</li>
+<li><strong>Fejlbeskeden og prompten står på samme linje:</strong> du har glemt <code>\n</code> til sidst i beskeden til <code>parser.exit()</code>.</li>
+<li><strong><code>IndexError: list index out of range</code> med <code>sys.argv</code>:</strong> programmet blev kørt med færre parametre, end koden forventer. Tjek <code>len(sys.argv)</code> først.</li>
+<li><strong>Exitkoden er 0, selvom værdien var forkert:</strong> du har skrevet fejlbeskeden med <code>print</code> og ikke afsluttet med en exitkode forskellig fra 0.</li>
+<li><strong>Parametrene virker i terminalen, men ikke i servicen:</strong> tjek, at <code>ExecStart=</code> i unit-filen har dem med, f.eks. <code>-p temp</code>. Se <a href="../Emner/systemd.html">systemd</a>.</li>
+</ul>
+</section>
+<section id="læs-videre" class="level2">
+<h2 class="anchored" data-anchor-id="læs-videre">Læs videre</h2>
+<section id="pythons-argparse-tutorial" class="level3">
+<h3 class="anchored" data-anchor-id="pythons-argparse-tutorial">Pythons argparse-tutorial</h3>
+<p><a href="https://docs.python.org/3/howto/argparse.html">Argparse Tutorial</a> er Python-dokumentationens egen gennemgang. Den bygger et program op trin for trin, fra positionelle parametre til options, korte options (<code>-v</code>) og <code>choices=</code>. Læs den, hvis du vil se flere muligheder, end denne side viser, f.eks. options uden værdi (<code>action="store_true"</code>) og options, der udelukker hinanden.</p>
+<p>Bemærk, at dokumentationen på adressen altid er til den nyeste Python. Pi’en har Python 3.13, så brug versionsvælgeren øverst på siden og vælg 3.13. Nyere ting som farvet output og forslag ved stavefejl (<code>color</code> og <code>suggest_on_error</code>, begge fra Python 3.14) findes ikke på Pi’en.</p>
+</section>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li>argparse, reference: <a href="https://docs.python.org/3/library/argparse.html" class="uri">https://docs.python.org/3/library/argparse.html</a> (<code>choices</code>, <code>required</code>, <code>exit_on_error</code>, <code>ArgumentParser.exit()</code> og <code>ArgumentParser.error()</code>)</li>
+<li>Argparse Tutorial: <a href="https://docs.python.org/3/howto/argparse.html" class="uri">https://docs.python.org/3/howto/argparse.html</a></li>
+<li><code>sys.argv</code> og <code>sys.exit()</code>, med konventionen for exitkoder: <a href="https://docs.python.org/3/library/sys.html" class="uri">https://docs.python.org/3/library/sys.html</a></li>
+<li>argparse’ kildekode for Python 3.13 (formen på “invalid choice”-beskeden): <a href="https://github.com/python/cpython/blob/3.13/Lib/argparse.py" class="uri">https://github.com/python/cpython/blob/3.13/Lib/argparse.py</a></li>
+<li>bash(1), parameteren <code>$?</code>: <a href="https://man7.org/linux/man-pages/man1/bash.1.html" class="uri">https://man7.org/linux/man-pages/man1/bash.1.html</a></li>
+<li>Python-versionen i Debian trixie: <a href="https://packages.debian.org/trixie/python3" class="uri">https://packages.debian.org/trixie/python3</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

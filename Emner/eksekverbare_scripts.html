@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="da" xml:lang="da"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Søren Magnusson">
+
+<title>Eksekverbare scripts – FAG 16481 Linux rettet mod server og embedded</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1958bf8fe25c7117446dee592769f80d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Ingen resultater",
+    "search-matching-documents-text": "Matchende dokumenter",
+    "search-copy-link-title": "Kopier link for at søge",
+    "search-hide-matches-text": "Skjul yderligere resultater",
+    "search-more-match-text": "andet resultat i dette dokument",
+    "search-more-matches-text": "andre resultater i dette dokument",
+    "search-clear-button-title": "Ryd",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Fortryd",
+    "search-submit-button-title": "Indsend",
+    "search-label": "Søg"
+  }
+}</script>
+<meta name="quarto:status" content="draft">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Udkast</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">FAG 16481 Linux rettet mod server og embedded</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Søg"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Skift navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Hjem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../laeringsmaal.html" aria-current="page"> 
+<span class="menu-text">Læringsmål</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Om sitet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/eksekverbare_scripts.html">Eksekverbare scripts</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Skift sidebjælke" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Om sitet</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Grundlag/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Grundlag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Referencer/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencer</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laeringsmaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Læringsmål</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Emner/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Emner</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/eksekverbare_scripts.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Eksekverbare scripts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/kommandolinjeparametre.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommandolinjeparametre i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/makefile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makefile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/man_pages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Man pages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/sense_hat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sense HAT i Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/signaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Signaler og pæn nedlukning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Emner/systemd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Services med systemd</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Oevelser/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelser</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_1_Opsaetning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Oevelser/Oevelse_2_Sense_HAT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Øvelse 2: Sense HAT-biblioteket og displayet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Opgaver/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgaver</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_1_Undersoegelse_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 1: Undersøgelse og fremlæggelse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_2_clearHat_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 2: clearHat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Opgaver/Opgave_3_Service_checkliste.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkliste: Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Slides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Skift sektion">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eksempel (slides)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Embedded Linux og embedded software</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">På denne side</h2>
+   
+  <ul>
+  <li><a href="#formål" id="toc-formål" class="nav-link active" data-scroll-target="#formål">Formål</a></li>
+  <li><a href="#målpinde" id="toc-målpinde" class="nav-link" data-scroll-target="#målpinde">Målpinde</a></li>
+  <li><a href="#forudsætninger" id="toc-forudsætninger" class="nav-link" data-scroll-target="#forudsætninger">Forudsætninger</a></li>
+  <li><a href="#shebang-hvilket-program-skal-køre-filen" id="toc-shebang-hvilket-program-skal-køre-filen" class="nav-link" data-scroll-target="#shebang-hvilket-program-skal-køre-filen">Shebang: hvilket program skal køre filen?</a></li>
+  <li><a href="#eksekverbar-chmod-x" id="toc-eksekverbar-chmod-x" class="nav-link" data-scroll-target="#eksekverbar-chmod-x">Eksekverbar: <code>chmod +x</code></a></li>
+  <li><a href="#path-hvor-leder-shellen-efter-kommandoer" id="toc-path-hvor-leder-shellen-efter-kommandoer" class="nav-link" data-scroll-target="#path-hvor-leder-shellen-efter-kommandoer"><code>PATH</code>: hvor leder shellen efter kommandoer?</a>
+  <ul class="collapse">
+  <li><a href="#hvor-ligger-en-kommando" id="toc-hvor-ligger-en-kommando" class="nav-link" data-scroll-target="#hvor-ligger-en-kommando">Hvor ligger en kommando?</a></li>
+  </ul></li>
+  <li><a href="#store-og-små-bogstaver" id="toc-store-og-små-bogstaver" class="nav-link" data-scroll-target="#store-og-små-bogstaver">Store og små bogstaver</a></li>
+  <li><a href="#symlinks-et-navn-der-peger-på-en-anden-fil" id="toc-symlinks-et-navn-der-peger-på-en-anden-fil" class="nav-link" data-scroll-target="#symlinks-et-navn-der-peger-på-en-anden-fil">Symlinks: et navn, der peger på en anden fil</a></li>
+  <li><a href="#hvor-skal-programmet-ligge-filesystem-hierarchy-standard" id="toc-hvor-skal-programmet-ligge-filesystem-hierarchy-standard" class="nav-link" data-scroll-target="#hvor-skal-programmet-ligge-filesystem-hierarchy-standard">Hvor skal programmet ligge? Filesystem Hierarchy Standard</a></li>
+  <li><a href="#eksempel-et-script-du-kører-med-." id="toc-eksempel-et-script-du-kører-med-." class="nav-link" data-scroll-target="#eksempel-et-script-du-kører-med-.">Eksempel: et script, du kører med <code>./</code></a></li>
+  <li><a href="#eksempel-et-program-du-kan-kalde-ved-navn" id="toc-eksempel-et-program-du-kan-kalde-ved-navn" class="nav-link" data-scroll-target="#eksempel-et-program-du-kan-kalde-ved-navn">Eksempel: et program, du kan kalde ved navn</a></li>
+  <li><a href="#øvelser" id="toc-øvelser" class="nav-link" data-scroll-target="#øvelser">Øvelser</a></li>
+  <li><a href="#typiske-fejl" id="toc-typiske-fejl" class="nav-link" data-scroll-target="#typiske-fejl">Typiske fejl</a></li>
+  <li><a href="#læs-videre" id="toc-læs-videre" class="nav-link" data-scroll-target="#læs-videre">Læs videre</a>
+  <ul class="collapse">
+  <li><a href="#shebang-på-wikipedia" id="toc-shebang-på-wikipedia" class="nav-link" data-scroll-target="#shebang-på-wikipedia">Shebang på Wikipedia</a></li>
+  </ul></li>
+  <li><a href="#kilder" id="toc-kilder" class="nav-link" data-scroll-target="#kilder">Kilder</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Emner/index.html">Emner</a></li><li class="breadcrumb-item"><a href="../Emner/eksekverbare_scripts.html">Eksekverbare scripts</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Eksekverbare scripts</h1>
+<p class="subtitle lead">Shebang, chmod +x, PATH, filsystemets mapper og symlinks</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Forfatter</div>
+  <div class="quarto-title-meta-heading">Uddannelse</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Søren Magnusson </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Data, TEC
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Udgivet</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">1. december 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Ændret</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">1. december 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- IKKE AFPRØVET: eksemplerne er tjekket mod dokumentationen, men ikke kørt. -->
+<!--
+TJEKLISTE TIL LÆREREN (afprøves, før draft: true fjernes):
+1. Lav hej (bash) i ~/projekter som i "Eksempel: et script, du kører med ./", og se "Permission denied" før chmod +x og "Hej fra ..." efter.
+2. TJEK: at /usr/bin/python ikke findes på Raspberry Pi OS Lite (trixie) (ls -l /usr/bin/python, og at python-is-python3 ikke er installeret). Ret derefter shebang-linjen i hej.py til #!/usr/bin/python, og se fejlen "bad interpreter: No such file or directory".
+3. Kør echo $PATH som almindelig bruger på Pi'en, og ret den viste PATH, hvis den ikke passer. TJEK: Raspberry Pi OS' standard-PATH.
+4. TJEK: at readlink -f /usr/bin/python3 giver /usr/bin/python3.13 på trixie.
+5. Lav cputemp og symlinket i /usr/local/bin som i "Eksempel: et program, du kan kalde ved navn", og kør cputemp fra /tmp. Se ls -l- og readlink -f-uddata, og ret dem på siden, hvis de afviger. Prøv også øvelse 5: se, at det relative link cputemp2 er brudt, og TJEK at "cputemp2" ved navn giver "command not found", mens /usr/local/bin/cputemp2 giver "No such file or directory".
+6. TJEK: at hjemmemapper på Raspberry Pi OS Lite (trixie) har rettighederne drwx------ (0700), også for den første bruger, der er oprettet med Raspberry Pi Imager, så andre brugere ikke kan følge et link ind i dem.
+7. TJEK: fejlteksten fra env, når filen har Windows-linjeskift: begge linjer ("python3\r": No such file or directory og "use -[v]S to pass options in shebang lines"), og om anførselstegnene er '...' eller ‘...’ i Pi'ens UTF-8-locale.
+8. TJEK: hvad dpkg -S /usr/bin/ls skriver på trixie (øvelse 6).
+9. BILLEDE: terminalen med ls -l /usr/local/bin, der viser symlinket og pilen.
+10. Fjern IKKE AFPRØVET, denne tjekliste og TJEK/BILLEDE-kommentarerne.
+-->
+<p>I <a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2</a> kørte du dine Python-programmer med <code>python3 hej.py</code>, fra den mappe, hvor filen lå. Sådan arbejder man ikke med færdige programmer på Linux: <code>ls</code>, <code>nano</code> og <code>apt</code> kalder du bare ved navn, fra en vilkårlig mappe. Denne side viser, hvordan dit eget script bliver en rigtig kommando: med en shebang-linje, en eksekverbar fil, en fornuftig placering i filsystemet og et symlink. Det er det, du skal bruge i <a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a> og i krav 3.1 i <a href="../Opgaver/Opgave_3_Service.html#eksekverbar-ved-navn">Opgave 3</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Siden er lavet til Raspberry Pi OS Lite (64-bit, Debian 13 “trixie”, udgivet 2026-12-01).</p>
+</div>
+</div>
+<section id="formål" class="level2">
+<h2 class="anchored" data-anchor-id="formål">Formål</h2>
+<ul>
+<li>Du kan skrive en shebang-linje og forklare, hvorfor <code>#!/usr/bin/env python3</code> virker på Raspberry Pi OS, og <code>#!/usr/bin/python</code> ikke gør.</li>
+<li>Du kan gøre en fil eksekverbar med <code>chmod +x</code> og køre den med <code>./</code>.</li>
+<li>Du kan forklare, hvad <code>PATH</code> er, og finde ud af, hvor en kommando ligger, med <code>which</code>, <code>ls -l</code> og <code>readlink -f</code>.</li>
+<li>Du kan lave et symbolsk link med <code>ln -s</code>.</li>
+<li>Du kan vælge den rigtige mappe til et program efter Filesystem Hierarchy Standard: <code>/usr/bin</code>, <code>/usr/local/bin</code> eller <code>/opt/&lt;pakke&gt;/bin</code>.</li>
+</ul>
+</section>
+<section id="målpinde" class="level2">
+<h2 class="anchored" data-anchor-id="målpinde">Målpinde</h2>
+<p>Siden arbejder med målpind 2, 3 og 7 (se <a href="../laeringsmaal.html">Læringsmål</a>): hvordan Linux-filsystemet er bygget op (2), kommandoerne <code>chmod</code>, <code>ln</code>, <code>which</code> og <code>readlink</code> (3), og hvordan Linux starter et program ud fra shebang-linjen (7).</p>
+</section>
+<section id="forudsætninger" class="level2">
+<h2 class="anchored" data-anchor-id="forudsætninger">Forudsætninger</h2>
+<ul>
+<li><a href="../Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1</a>: du kan logge ind på Pi’en med SSH.</li>
+<li><a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2</a>: du har skrevet <code>hej.py</code> og set shebang-linjen <code>#!/usr/bin/python</code> i <code>space_invader.py</code>.</li>
+<li>Du kan oprette og redigere en fil med <code>nano</code> og bruge <code>cd</code> og <code>ls</code>.</li>
+</ul>
+</section>
+<section id="shebang-hvilket-program-skal-køre-filen" class="level2">
+<h2 class="anchored" data-anchor-id="shebang-hvilket-program-skal-køre-filen">Shebang: hvilket program skal køre filen?</h2>
+<p>Et Python-script er en tekstfil. Processoren kan ikke køre den direkte; det er Python-fortolkeren (interpreteren), der læser og udfører den. Når du skriver <code>python3 hej.py</code>, starter du selv fortolkeren og giver den filen.</p>
+<p>Skal filen kunne køres som et program i sig selv, må den selv fortælle, hvilken fortolker der skal bruges. Det gør første linje, <em>shebang</em>-linjen, som starter med tegnene <code>#!</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>hej.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="hej.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Hej"</span>)</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Når du kører filen, læser Linux-kernen første linje og starter i stedet programmet efter <code>#!</code> med filens navn som argument. <code>./hej.py</code> bliver altså til <code>/usr/bin/env python3 ./hej.py</code>. For Python selv er linjen bare en kommentar, fordi den starter med <code>#</code>.</p>
+<p>Der er tre almindelige måder at skrive den på:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Shebang</th>
+<th>Hvad sker der</th>
+<th>På Raspberry Pi OS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#!/usr/bin/env python3</code></td>
+<td><code>env</code> leder efter <code>python3</code> i <code>PATH</code> (se nedenfor) og starter den</td>
+<td>Virker. Anbefales i Pythons egen dokumentation</td>
+</tr>
+<tr class="even">
+<td><code>#!/usr/bin/python3</code></td>
+<td>Starter netop filen <code>/usr/bin/python3</code></td>
+<td>Virker, men kun hvor Python ligger præcis dér</td>
+</tr>
+<tr class="odd">
+<td><code>#!/usr/bin/python</code></td>
+<td>Starter filen <code>/usr/bin/python</code></td>
+<td>Virker <strong>ikke</strong>: filen findes ikke</td>
+</tr>
+</tbody>
+</table>
+<p>Den sidste er den, du så i <code>space_invader.py</code>. Debian, som Raspberry Pi OS bygger på, installerer kun <code>python3</code>. Kommandoen <code>python</code> kommer først med, hvis man installerer pakken <code>python-is-python3</code>, som laver et link fra <code>/usr/bin/python</code> til <code>python3</code>. <!-- TJEK: at /usr/bin/python ikke findes på Raspberry Pi OS Lite (trixie) --> Kører du et script med den forkerte shebang, svarer bash:</p>
+<pre class="text"><code>-bash: ./space_invader.py: /usr/bin/python: bad interpreter: No such file or directory</code></pre>
+<p>Fejlen handler altså ikke om dit script, men om fortolkeren, der ikke findes. Brug <code>#!/usr/bin/env python3</code> til Python og <code>#!/usr/bin/env bash</code> til bash-scripts.</p>
+<p>Shebang-linjen skal stå på allerførste linje, og <code>#!</code> skal være de to første tegn i filen. Når kernen har shebang-linjen, er filnavnet ligegyldigt: filen behøver ikke hedde <code>.py</code> for at blive kørt som Python. Derfor kan dine programmer hedde <code>clearHat</code> eller <code>minapp</code> uden endelse.</p>
+</section>
+<section id="eksekverbar-chmod-x" class="level2">
+<h2 class="anchored" data-anchor-id="eksekverbar-chmod-x">Eksekverbar: <code>chmod +x</code></h2>
+<p>En fil kan kun køres som et program, hvis den har rettigheden <em>execute</em> (<code>x</code>). En ny fil, du laver med <code>nano</code>, har den ikke. Det ser du med <code>ls -l</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> hej.py</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>-rw-r--r-- 1 &lt;brugernavn&gt; &lt;brugernavn&gt; 36 Dec  1 10:12 hej.py</code></pre>
+<p>De tre grupper <code>rw-</code>, <code>r--</code> og <code>r--</code> er rettighederne for ejeren, gruppen og alle andre: <code>r</code> er læse, <code>w</code> er skrive og <code>x</code> er køre. Giv filen <code>x</code> med <code>chmod</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x hej.py</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> hej.py</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>-rwxr-xr-x 1 &lt;brugernavn&gt; &lt;brugernavn&gt; 36 Dec  1 10:12 hej.py</code></pre>
+<p><code>chmod +x</code> uden <code>u</code>, <code>g</code> eller <code>o</code> foran giver alle <code>x</code>, undtagen dem, din <code>umask</code> udelukker. Et script skal også kunne <em>læses</em> af den, der kører det, fordi fortolkeren læser filen.</p>
+</section>
+<section id="path-hvor-leder-shellen-efter-kommandoer" class="level2">
+<h2 class="anchored" data-anchor-id="path-hvor-leder-shellen-efter-kommandoer"><code>PATH</code>: hvor leder shellen efter kommandoer?</h2>
+<p>Når du skriver et kommandonavn uden <code>/</code> i, f.eks. <code>ls</code>, leder bash efter en fil med det navn i en liste af mapper. Listen står i miljøvariablen <code>PATH</code>, adskilt af kolon:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$PATH</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games</code></pre>
+<!-- TJEK: Raspberry Pi OS' standard-PATH for en almindelig bruger (Debians /etc/profile sætter denne). Hvis ~/.local/bin eller ~/bin findes, tilføjer ~/.profile dem også. -->
+<p>Bash prøver mapperne fra venstre mod højre og kører den første fil, der passer. Finder den ingen, skriver den <code>command not found</code>, og kommandoen får exit-status 127 (se den med <code>echo $?</code>). Shellen selv kører videre.</p>
+<p>Den mappe, du står i, er <strong>ikke</strong> med i <code>PATH</code>. Det er bevidst: ellers kunne en fil med navnet <code>ls</code> i en fremmed mappe blive kørt i stedet for den rigtige <code>ls</code>. Vil du køre en fil i den mappe, du står i, skal du derfor skrive stien selv, og <code>./</code> betyder “i den mappe, jeg står i”:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./hej.py</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Indeholder kommandoen en <code>/</code>, leder bash slet ikke i <code>PATH</code>, men kører præcis den fil. Det samme gælder en fuld sti som <code>/home/&lt;brugernavn&gt;/projekter/hej.py</code>.</p>
+<p>For at kunne skrive <code>clearHat</code> eller <code>minapp</code> uden <code>./</code> skal programmet altså ligge i en af mapperne i <code>PATH</code>, eller der skal ligge et link til det dér.</p>
+<section id="hvor-ligger-en-kommando" class="level3">
+<h3 class="anchored" data-anchor-id="hvor-ligger-en-kommando">Hvor ligger en kommando?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kommando</th>
+<th>Hvad den viser</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>which python3</code></td>
+<td>Den fil i <code>PATH</code>, som bash ville køre, f.eks. <code>/usr/bin/python3</code></td>
+</tr>
+<tr class="even">
+<td><code>type python3</code></td>
+<td>Det samme, men bash’ eget svar; viser også, hvis navnet er et alias eller en indbygget kommando</td>
+</tr>
+<tr class="odd">
+<td><code>ls -l /usr/bin/python3</code></td>
+<td>Om filen er et link, og i så fald hvor det peger hen (efter <code>-&gt;</code>)</td>
+</tr>
+<tr class="even">
+<td><code>readlink -f /usr/bin/python3</code></td>
+<td>Den endelige fil, når alle links er fulgt, f.eks. <code>/usr/bin/python3.13</code></td>
+</tr>
+</tbody>
+</table>
+<!-- TJEK: at readlink -f /usr/bin/python3 giver /usr/bin/python3.13 på trixie. -->
+</section>
+</section>
+<section id="store-og-små-bogstaver" class="level2">
+<h2 class="anchored" data-anchor-id="store-og-små-bogstaver">Store og små bogstaver</h2>
+<p>Linux skelner mellem store og små bogstaver i alle fil- og mappenavne. <code>clearHat</code>, <code>clearhat</code> og <code>ClearHat</code> er tre forskellige navne, og <code>/opt/sensehat</code> og <code>/opt/senseHat</code> er to forskellige mapper. Det er en klassisk fejl, hvis du er vant til Windows, hvor det er ligegyldigt. Når opgaven siger, at programmet hedder <code>clearHat</code>, skal du stave det præcis sådan, både i filnavnet, i linket og når du kører det.</p>
+</section>
+<section id="symlinks-et-navn-der-peger-på-en-anden-fil" class="level2">
+<h2 class="anchored" data-anchor-id="symlinks-et-navn-der-peger-på-en-anden-fil">Symlinks: et navn, der peger på en anden fil</h2>
+<p>Et <em>symbolsk link</em> (symlink) er en lille fil, der kun indeholder en sti til en anden fil. Når du åbner eller kører linket, følger systemet stien. Linux bruger det selv overalt; <code>/usr/bin/python3</code> er et link til den aktuelle Python-udgave.</p>
+<p>Du laver et symlink med <code>ln -s</code>:</p>
+<pre class="text"><code>ln -s &lt;mål&gt; &lt;linknavn&gt;</code></pre>
+<ul>
+<li><code>&lt;mål&gt;</code> er den fil, linket skal pege på. Den skal komme <strong>først</strong>.</li>
+<li><code>&lt;linknavn&gt;</code> er det nye link.</li>
+</ul>
+<p>Huskeregel: rækkefølgen er den samme som i <code>cp &lt;fra&gt; &lt;til&gt;</code>: det, der findes i forvejen, først.</p>
+<p>Brug en <strong>absolut</strong> sti (der starter med <code>/</code>) som mål. En relativ sti i et link bliver nemlig læst i forhold til den mappe, <em>linket</em> ligger i, ikke den mappe, du stod i, da du lavede det.</p>
+<p>Med et symlink kan programmet ligge ét sted, og navnet kan ligge i en mappe i <code>PATH</code>. Retter du i programmet, virker linket stadig, for det peger bare på filen.</p>
+<p><code>ls -l</code> viser et link med et <code>l</code> forrest og pilen <code>-&gt;</code> til målet:</p>
+<pre class="text"><code>lrwxrwxrwx 1 root root 41 Dec  1 10:30 /usr/local/bin/cputemp -&gt; /home/&lt;brugernavn&gt;/projekter/cputemp/cputemp</code></pre>
+<p>Tallet før datoen (her 41) er linkets størrelse, og den er antallet af tegn i målstien. Det afhænger altså af dit brugernavn.</p>
+<p>Rettighederne <code>rwxrwxrwx</code> på selve linket betyder ingenting; det er målfilens rettigheder, der gælder. Derfor er det målfilen, der skal have <code>chmod +x</code>. Giver du <code>chmod</code> linkets navn, ændrer den målfilen, for linket har ingen rettigheder af sine egne.</p>
+</section>
+<section id="hvor-skal-programmet-ligge-filesystem-hierarchy-standard" class="level2">
+<h2 class="anchored" data-anchor-id="hvor-skal-programmet-ligge-filesystem-hierarchy-standard">Hvor skal programmet ligge? Filesystem Hierarchy Standard</h2>
+<p>Mapperne i et Linux-system er ikke tilfældige. <em>Filesystem Hierarchy Standard</em> (FHS) beskriver, hvad der hører hjemme hvor, og Debian (og dermed Raspberry Pi OS) følger FHS 3.0. For programmer er tre steder vigtige:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mappe</th>
+<th>Hvad hører hjemme der</th>
+<th>Hvem lægger filer der</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/usr/bin</code></td>
+<td>Systemets almindelige kommandoer (FHS 4.4)</td>
+<td>Distributionens pakker, installeret med <code>apt</code>. Ikke dig</td>
+</tr>
+<tr class="even">
+<td><code>/usr/local/bin</code></td>
+<td>Programmer, som administratoren selv installerer lokalt (FHS 4.9). Bliver ikke overskrevet, når systemet opdateres</td>
+<td>Dig som administrator. Debian-pakker må ikke lægge filer her</td>
+</tr>
+<tr class="odd">
+<td><code>/opt/&lt;pakke&gt;/bin</code></td>
+<td>Programmer fra en selvstændig tilføjet pakke, hvor alle pakkens filer ligger samlet under <code>/opt/&lt;pakke&gt;/</code> (FHS 3.13)</td>
+<td>Den, der installerer pakken</td>
+</tr>
+</tbody>
+</table>
+<p>Tre ting at bemærke:</p>
+<ul>
+<li>Læg aldrig dine egne programmer i <code>/usr/bin</code>. Filer dér kan blive overskrevet eller slettet, når <code>apt</code> opdaterer systemet, og du kan ikke se, hvad der er dit, og hvad der er systemets.</li>
+<li><code>/usr/local/bin</code> står allerede i <code>PATH</code>, men <code>/opt/&lt;pakke&gt;/bin</code> gør ikke. Et program i <code>/opt</code> skal derfor have et symlink i en mappe i <code>PATH</code>, eller brugeren skal skrive hele stien.</li>
+<li>Både <code>/usr/local</code> og <code>/opt</code> ejes af root. Du skal bruge <code>sudo</code> for at oprette mapper, kopiere filer og lave links dér, fordi en almindelig bruger ikke må ændre systemets mapper.</li>
+</ul>
+<p><a href="../Opgaver/Opgave_2_clearHat.html">Opgave 2</a> bruger både <code>/opt</code> og <code>/usr/local/bin</code>. Eksemplerne nedenfor viser byggestenene; det er din opgave at sætte dem sammen.</p>
+</section>
+<section id="eksempel-et-script-du-kører-med-." class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-et-script-du-kører-med-.">Eksempel: et script, du kører med <code>./</code></h2>
+<p>Opret en mappe til dine projekter og et lille bash-script:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/projekter</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projekter</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> hej</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>hej</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="hej"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Viser maskinens navn, så du kan se, hvilken Pi scriptet kører på</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Hej fra </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Prøv at køre det, før det er eksekverbart, og igen bagefter:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./hej</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x hej</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./hej</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">hej</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>-bash: ./hej: Permission denied
+Hej fra &lt;værtsnavn&gt;
+-bash: hej: command not found</code></pre>
+<p>Første forsøg fejler, fordi filen mangler <code>x</code>. Det andet virker. Det tredje fejler, fordi <code>~/projekter</code> ikke står i <code>PATH</code>.</p>
+</section>
+<section id="eksempel-et-program-du-kan-kalde-ved-navn" class="level2">
+<h2 class="anchored" data-anchor-id="eksempel-et-program-du-kan-kalde-ved-navn">Eksempel: et program, du kan kalde ved navn</h2>
+<p>Her bliver et Python-program til kommandoen <code>cputemp</code>, som du kan køre fra en vilkårlig mappe. Programmet læser CPU’ens temperatur, så det virker også uden Sense HAT.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/projekter/cputemp</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projekter/cputemp</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> cputemp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>cputemp</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="cputemp"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Skriver CPU'ens temperatur i grader celsius."""</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Kernen stiller temperaturen til rådighed som en tekstfil i tusindedele grader</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>TEMP_FIL <span class="op">=</span> <span class="st">"/sys/class/thermal/thermal_zone0/temp"</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> laes_cpu_temperatur():</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(TEMP_FIL) <span class="im">as</span> fil:</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">int</span>(fil.read()) <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"CPU: </span><span class="sc">{</span>laes_cpu_temperatur()<span class="sc">:.1f}</span><span class="ss"> °C"</span>)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Gør filen eksekverbar, og test den, hvor den ligger:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x cputemp</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./cputemp</span></span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Lav så et symlink i <code>/usr/local/bin</code>. Det kræver <code>sudo</code>, fordi mappen ejes af root. Din shell udvider <code>~</code> til den fulde sti til din hjemmemappe, før <code>sudo</code> kører, så målet bliver en absolut sti:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ln <span class="at">-s</span> ~/projekter/cputemp/cputemp /usr/local/bin/cputemp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Gå til en anden mappe, og kør programmet ved navn. Se derefter, hvor det ligger:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cputemp</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> cputemp</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> /usr/local/bin/cputemp</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">readlink</span> <span class="at">-f</span> /usr/local/bin/cputemp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>CPU: 47.2 °C
+/usr/local/bin/cputemp
+lrwxrwxrwx 1 root root 41 Dec  1 10:30 /usr/local/bin/cputemp -&gt; /home/&lt;brugernavn&gt;/projekter/cputemp/cputemp
+/home/&lt;brugernavn&gt;/projekter/cputemp/cputemp</code></pre>
+<div class="billede-mangler">
+<p>Terminalen på Pi’en med <code>ls -l /usr/local/bin</code>, hvor symlinket og pilen <code>-&gt;</code> til målfilen ses. Se lignende eksempler i <code>man ln</code>: <a href="https://man7.org/linux/man-pages/man1/ln.1.html">ln(1)</a>.</p>
+</div>
+<p>Et link ind i din egen hjemmemappe er praktisk, mens du udvikler: du retter i filen, og kommandoen bruger straks den nye udgave. Til et færdigt program er det ikke godt nok. Andre brugere har normalt ikke adgang til din hjemmemappe (rettighederne er <code>drwx------</code>), så de kan ikke følge linket, og det gælder også en service, der kører som en anden bruger. Derfor installerer man færdige programmer et fælles sted, f.eks. under <code>/opt</code>, som i Opgave 2.</p>
+<!-- TJEK: at hjemmemapper på Raspberry Pi OS Lite (trixie) har rettighederne 0700 (adduser har brugt DIR_MODE=0700 siden bookworm), også for den første bruger, som Imager/userconf opretter. -->
+<p>Vil du fjerne linket igen, sletter du kun linket; filen, det peger på, bliver liggende:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rm /usr/local/bin/cputemp</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="øvelser" class="level2">
+<h2 class="anchored" data-anchor-id="øvelser">Øvelser</h2>
+<ol type="1">
+<li>Lav <code>hej</code> fra det første eksempel. Kør <code>./hej</code> før og efter <code>chmod +x</code>, og skriv de to svar ned. Hvad viser <code>ls -l hej</code> før og efter?</li>
+<li>Gør <code>hej.py</code> fra Øvelse 2 eksekverbar, og kør den med <code>./hej.py</code>. Ret shebang-linjen til <code>#!/usr/bin/python</code>, og kør igen. Skriv fejlteksten ned, og forklar med dine egne ord, hvad den betyder. Ret linjen tilbage.</li>
+<li>Kør <code>echo $PATH</code>. Hvilke mapper leder bash i, og i hvilken rækkefølge? Find derefter med <code>which</code>, <code>ls -l</code> og <code>readlink -f</code>, hvor <code>python3</code> ligger, og hvilken fil der faktisk bliver kørt.</li>
+<li>Lav <code>cputemp</code> og symlinket fra det andet eksempel. Kør <code>cputemp</code> fra <code>/tmp</code>. Kør også <code>CPUtemp</code>, og forklar svaret.</li>
+<li>Prøv at lave symlinket med en relativ sti: stå i din hjemmemappe (<code>cd ~</code>), og kør <code>sudo ln -s projekter/cputemp/cputemp /usr/local/bin/cputemp2</code>. Virker <code>cputemp2</code>? Se med <code>ls -l</code>, hvor linket peger hen, og forklar. Slet <code>cputemp2</code> bagefter.</li>
+<li><em>Ekstra:</em> Kør <code>dpkg -S /usr/bin/ls</code>. Hvad fortæller svaret om, hvem der har lagt filen i <code>/usr/bin</code>? Prøv det samme med <code>/usr/local/bin/cputemp</code>, og forklar forskellen. Se derefter, hvad der ligger i <code>/usr/local/bin</code> og <code>/opt</code> på din Pi.</li>
+</ol>
+<!-- TJEK: hvad dpkg -S /usr/bin/ls skriver på trixie (pakken coreutils), og at dpkg -S /usr/local/bin/cputemp svarer "no path found matching pattern". -->
+</section>
+<section id="typiske-fejl" class="level2">
+<h2 class="anchored" data-anchor-id="typiske-fejl">Typiske fejl</h2>
+<ul>
+<li><strong><code>Permission denied</code>:</strong> filen mangler <code>x</code>. Kør <code>chmod +x</code> på filen. Giver du <code>chmod</code> linkets navn, ændrer den målfilen, for et link har ikke sine egne rettigheder.</li>
+<li><strong><code>bad interpreter: No such file or directory</code>:</strong> fortolkeren i shebang-linjen findes ikke, typisk <code>#!/usr/bin/python</code>. Brug <code>#!/usr/bin/env python3</code>.</li>
+<li><strong><code>/usr/bin/env: 'python3\r': No such file or directory</code>:</strong> filen er gemt med Windows-linjeskift (CRLF), og <code>\r</code> er blevet en del af fortolkerens navn. <code>env</code> skriver også en linje mere, <code>/usr/bin/env: use -[v]S to pass options in shebang lines</code>. Den er misvisende her: den egentlige fejl er <code>\r</code>. Gem filen med LF-linjeskift; i VS Code står det nederst til højre i statuslinjen. <!-- TJEK: den præcise fejltekst fra env på trixie, begge linjer, og om anførselstegnene er '...' eller ‘...’ i Pi'ens UTF-8-locale. --></li>
+<li><strong><code>command not found</code>:</strong> programmet ligger ikke i en mappe i <code>PATH</code>, linket mangler eller er brudt, eller navnet er stavet med forkerte store og små bogstaver.</li>
+<li><strong>Linket er rødt i <code>ls</code>, eller du får <code>command not found</code> (når du kører det ved navn) eller <code>No such file or directory</code> (når du kører det med fuld sti):</strong> linket peger på en sti, der ikke findes. Se med <code>ls -l</code>, hvor det peger hen. Typisk er <code>&lt;mål&gt;</code> og <code>&lt;linknavn&gt;</code> byttet om, eller målet er en relativ sti. <!-- TJEK: at et brudt link ved navn giver "command not found" og med fuld sti "No such file or directory" (øvelse 5). --></li>
+<li><strong><code>ln: failed to create symbolic link ...: File exists</code>:</strong> der ligger allerede et link med det navn. Slet det med <code>rm</code>, og lav det igen.</li>
+<li><strong><code>ln: failed to create symbolic link ...: Permission denied</code>:</strong> du har glemt <code>sudo</code> i en mappe, som root ejer.</li>
+<li><strong>Bash kører en gammel placering:</strong> bash husker, hvor den fandt en kommando. Har du flyttet programmet, så kør <code>hash -r</code>, så bash glemmer de gemte placeringer, eller log ind igen.</li>
+</ul>
+</section>
+<section id="læs-videre" class="level2">
+<h2 class="anchored" data-anchor-id="læs-videre">Læs videre</h2>
+<section id="shebang-på-wikipedia" class="level3">
+<h3 class="anchored" data-anchor-id="shebang-på-wikipedia">Shebang på Wikipedia</h3>
+<p>Den engelske artikel <span lang="en">Shebang (Unix)</span> på Wikipedia, <a href="https://en.wikipedia.org/wiki/Shebang_(Unix)" class="uri">https://en.wikipedia.org/wiki/Shebang_(Unix)</a>, forklarer shebang-linjen grundigere end denne side: historien, hvordan forskellige Unix-systemer læser linjen, og problemer med Windows-linjeskift og BOM (et usynligt tegn, som nogle editorer sætter først i filen).</p>
+<p>Artiklen handler om Unix generelt, ikke kun Linux. Når den nævner korte grænser for linjens længde (16 eller cirka 32 tegn), er det historie: siden Linux 5.1 læser kernen op til 255 tegn af linjen. Artiklens pointe om, at <code>/usr/bin/env</code> ikke findes på alle systemer, er rigtig, men gælder ikke Raspberry Pi OS, hvor <code>env</code> altid er installeret.</p>
+</section>
+</section>
+<section id="kilder" class="level2">
+<h2 class="anchored" data-anchor-id="kilder">Kilder</h2>
+<ul>
+<li>Python-dokumentationen, Using Python on Unix platforms (shebang og <code>chmod +x</code>): <a href="https://docs.python.org/3/using/unix.html" class="uri">https://docs.python.org/3/using/unix.html</a></li>
+<li><code>execve(2)</code>, hvordan kernen kører et script med <code>#!</code>: <a href="https://man7.org/linux/man-pages/man2/execve.2.html" class="uri">https://man7.org/linux/man-pages/man2/execve.2.html</a></li>
+<li>GNU Bash manual, Command Search and Execution (<code>PATH</code>): <a href="https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html" class="uri">https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html</a></li>
+<li><code>bash(1)</code>, <code>PATH</code>, <code>hash</code> og <code>type</code>: <a href="https://man7.org/linux/man-pages/man1/bash.1.html" class="uri">https://man7.org/linux/man-pages/man1/bash.1.html</a></li>
+<li><code>chmod(1)</code>: <a href="https://man7.org/linux/man-pages/man1/chmod.1.html" class="uri">https://man7.org/linux/man-pages/man1/chmod.1.html</a></li>
+<li><code>ln(1)</code>: <a href="https://man7.org/linux/man-pages/man1/ln.1.html" class="uri">https://man7.org/linux/man-pages/man1/ln.1.html</a></li>
+<li><code>readlink(1)</code>: <a href="https://man7.org/linux/man-pages/man1/readlink.1.html" class="uri">https://man7.org/linux/man-pages/man1/readlink.1.html</a></li>
+<li>Filesystem Hierarchy Standard 3.0, afsnit 3.13 <code>/opt</code>: <a href="https://specifications.freedesktop.org/fhs/latest/opt.html" class="uri">https://specifications.freedesktop.org/fhs/latest/opt.html</a></li>
+<li>Filesystem Hierarchy Standard 3.0, afsnit 4.4 <code>/usr/bin</code>: <a href="https://specifications.freedesktop.org/fhs/latest/usrBin.html" class="uri">https://specifications.freedesktop.org/fhs/latest/usrBin.html</a></li>
+<li>Filesystem Hierarchy Standard 3.0, afsnit 4.9 <code>/usr/local</code>: <a href="https://specifications.freedesktop.org/fhs/latest/usrLocal.html" class="uri">https://specifications.freedesktop.org/fhs/latest/usrLocal.html</a></li>
+<li>Debian Policy, kapitel 9.1 (FHS 3.0, og at pakker ikke må lægge filer i <code>/usr/local</code>): <a href="https://www.debian.org/doc/debian-policy/ch-opersys.html" class="uri">https://www.debian.org/doc/debian-policy/ch-opersys.html</a></li>
+<li>Debian-pakken <code>python-is-python3</code>: <a href="https://packages.debian.org/trixie/python-is-python3" class="uri">https://packages.debian.org/trixie/python-is-python3</a></li>
+<li>Debian-pakken <code>debianutils</code> (indeholder <code>which</code>): <a href="https://packages.debian.org/trixie/debianutils" class="uri">https://packages.debian.org/trixie/debianutils</a></li>
+<li>Raspberry Pi OS, udgaver: <a href="https://www.raspberrypi.com/software/operating-systems/" class="uri">https://www.raspberrypi.com/software/operating-systems/</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopieret!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopieret!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
