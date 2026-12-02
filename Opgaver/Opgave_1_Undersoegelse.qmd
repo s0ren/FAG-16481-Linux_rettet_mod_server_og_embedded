@@ -25,7 +25,7 @@ Kundens board er ikke klar endnu. Derfor udvikler og tester du softwaren på com
 
 Før du skriver software til kundens board, skal du vide, hvad det er for en slags system, du udvikler til, og hvilke krav og vaner der gælder for software til det.
 
-Et godt sted at starte er slides'ene om [embedded Linux](../Slides/embedded-linux.qmd){target="_blank"}.
+Et godt sted at starte er slides'ene om [embedded Linux](../Slides/embedded-linux.qmd).
 
 ## Opgaven
 

@@ -8,6 +8,8 @@ project:
     - "**/*.qmd"
   # Sætter filernes ændringstid til sidste commit, så "Ændret" passer
   pre-render: _scripts/git_mtime.py
+  # Links til slides (også i sidebjælken og listerne) åbner i ny fane
+  post-render: _scripts/slides_ny_fane.py
 
 website:
   navbar:

@@ -9,7 +9,7 @@ Embedded Linux findes mange steder, hvor man ikke tænker på det: i bilens info
 
 I faget arbejder du på samme måde med en Raspberry Pi 4 med et Sense HAT. Du installerer selv Raspberry Pi OS Lite, som er uden grafisk brugerflade, og styrer den fra din egen computer over SSH. Undervejs skriver du scripts og programmer, der bruger Sense HAT'ets sensorer og display, og gør dem til en service, der kører på Pi'en.
 
-[Slides: Embedded Linux og embedded software](Slides/embedded-linux.qmd){target="_blank"}
+[Slides: Embedded Linux og embedded software](Slides/embedded-linux.qmd)
 
 ## Værktøjer
 
@@ -24,7 +24,7 @@ I faget arbejder du på samme måde med en Raspberry Pi 4 med et Sense HAT. Du i
 +-----------+-------------------------------------------------------------------------------------------------------------+
 | Dag       | Indhold                                                                                                     |
 +===========+=============================================================================================================+
-| Dag 1     | - Intro og [slides om embedded Linux](Slides/embedded-linux.qmd){target="_blank"}                           |
+| Dag 1     | - Intro og [slides om embedded Linux](Slides/embedded-linux.qmd)                           |
 |           | - [Opgave 1: Undersøgelse og fremlæggelse](Opgaver/Opgave_1_Undersoegelse.qmd)                              |
 |           | - [Øvelse 1: Opsætning af Raspberry Pi og Sense HAT](Oevelser/Oevelse_1_Opsaetning.qmd)                     |
 +-----------+-------------------------------------------------------------------------------------------------------------+
