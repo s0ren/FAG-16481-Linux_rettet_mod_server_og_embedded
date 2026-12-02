@@ -3,7 +3,7 @@ title: "{{< var fag.nummer >}} {{< var fag.titel >}}"
 date: 2026-11-29
 ---
 
-Her er faget ***{{< var fag.titel >}}***. Det handler om Linux i små, indbyggede computere: embedded Linux. Embedded Linux er en minimal udgave af Linux, der styrer computere bygget ind i elektroniske enheder, som ikke er en pc. Det er stadig Linux, men skåret ned til det, enheden har brug for.
+Her er faget {{< var fag.titel >}}. Det handler om Linux i små, indbyggede computere: embedded Linux. Embedded Linux er en minimal udgave af Linux, der styrer computere bygget ind i elektroniske enheder, som ikke er en pc. Det er stadig Linux, men skåret ned til det, enheden har brug for.
 
 Embedded Linux findes mange steder, hvor man ikke tænker på det: i bilens infotainmentsystem, i opvaskemaskinen, i robotter på et lager, i overvågningskameraer, i klimastyringen i et datacenter og i industrirobotter og produktionslinjer. Ingen af dem ligner en computer, men alle har en indbygget computer, der løser én bestemt opgave. De har sjældent skærm og mus, så de styres fra terminalen, ofte over SSH.
 
@@ -21,11 +21,21 @@ I faget arbejder du på samme måde med en Raspberry Pi 4 med et Sense HAT. Du i
 
 <!-- TJEK: Opgaverne og øvelserne har draft: true, og _quarto.yml har draft-mode: unlinked. Tjek efter render, om linkene herfra i output/index.html virker. Fjern draft: true fra opgaverne og øvelserne, før forløbet starter. -->
 
-| Dag | Indhold |
-|-----|---------|
-| Dag 1 | Intro og [slides om embedded Linux](Slides/embedded-linux.qmd){target="_blank"} · [Opgave 1: Undersøgelse og fremlæggelse](Opgaver/Opgave_1_Undersoegelse.qmd) · [Øvelse 1: Opsætning af Raspberry Pi og Sense HAT](Oevelser/Oevelse_1_Opsaetning.qmd) |
-| Dag 2 | [Øvelse 2: Sense HAT-biblioteket og displayet](Oevelser/Oevelse_2_Sense_HAT.qmd) · [Opgave 2: clearHat](Opgaver/Opgave_2_clearHat.qmd) · start på [Opgave 3: Programmering af service på Raspberry Pi med Sense HAT](Opgaver/Opgave_3_Service.qmd) |
-| Dag 3 | [Opgave 3](Opgaver/Opgave_3_Service.qmd) gøres færdig · fremlæggelse af [Opgave 1](Opgaver/Opgave_1_Undersoegelse.qmd) · demonstration af [Opgave 2](Opgaver/Opgave_2_clearHat.qmd) og [Opgave 3](Opgaver/Opgave_3_Service.qmd) |
++-----------+-------------------------------------------------------------------------------------------------------------+
+| Dag       | Indhold                                                                                                     |
++===========+=============================================================================================================+
+| Dag 1     | - Intro og [slides om embedded Linux](Slides/embedded-linux.qmd){target="_blank"}                           |
+|           | - [Opgave 1: Undersøgelse og fremlæggelse](Opgaver/Opgave_1_Undersoegelse.qmd)                              |
+|           | - [Øvelse 1: Opsætning af Raspberry Pi og Sense HAT](Oevelser/Oevelse_1_Opsaetning.qmd)                     |
++-----------+-------------------------------------------------------------------------------------------------------------+
+| Dag 2     | - [Øvelse 2: Sense HAT-biblioteket og displayet](Oevelser/Oevelse_2_Sense_HAT.qmd)                          |
+|           | - [Opgave 2: clearHat](Opgaver/Opgave_2_clearHat.qmd)                                                       |
+|           | - start på [Opgave 3: Programmering af service på Raspberry Pi med Sense HAT](Opgaver/Opgave_3_Service.qmd) |
++-----------+-------------------------------------------------------------------------------------------------------------+
+| Dag 3     | - [Opgave 3](Opgaver/Opgave_3_Service.qmd) gøres færdig                                                     |
+|           | - fremlæggelse af [Opgave 1](Opgaver/Opgave_1_Undersoegelse.qmd)                                            |
+|           | - demonstration af [Opgave 2](Opgaver/Opgave_2_clearHat.qmd) og [Opgave 3](Opgaver/Opgave_3_Service.qmd)    |
++-----------+-------------------------------------------------------------------------------------------------------------+
 
 ## Bedømmelse
 
