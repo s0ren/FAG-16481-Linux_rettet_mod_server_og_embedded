@@ -44,7 +44,11 @@ Se [Eksekverbare scripts](../Emner/eksekverbare_scripts.qmd).
 
 ### 3.2 Fange kill-signaler
 
-Appen skal fange mindst SIGTERM og SIGINT og lukke pænt ned (f.eks. slukke LED-matrixen).
+Appen skal fange mindst SIGTERM og SIGINT og lukke pænt ned.
+
+Inden appen slutter, skal den vise på LED-matrixen, at den stopper, så det kan ses, når den lukker ned. Det kan være en kort tekst eller en kort animation, f.eks. at alle LED'er lyser rødt og fader ud til sort over 1–2 sekunder. Til sidst skal matrixen være slukket.
+
+Det skal virke, både når appen er startet fra kommandolinjen og stoppes med Ctrl+C (SIGINT), og når den kører som service og stoppes med `systemctl stop` (SIGTERM).
 
 Se [Signaler](../Emner/signaler.qmd).
 
@@ -110,6 +114,7 @@ På forløbets sidste dag demonstrerer du appen for læreren. Du skal vise, at:
 
 - appen kører fra kommandolinjen
 - appen kører som service
+- LED-matrixen viser, at appen stopper, både når du stopper den fra kommandolinjen, og når du stopper servicen
 - Makefile'en virker
 - man page'en virker
 
@@ -123,3 +128,5 @@ Til demonstrationen skal du forklare:
 Checklisten findes også som [selvstændig side og PDF](Opgave_3_Service_checkliste.qmd).
 
 {{< include _checkliste_opgave_3.qmd >}}
+
+{{< include _faglige_elementer.qmd >}}

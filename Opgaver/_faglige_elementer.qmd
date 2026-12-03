@@ -1,0 +1,38 @@
+<!-- Faglige elementer i Opgave 2 og 3.
+     Inkluderes nederst i Opgave_3_Service.qmd. Ret kun her.
+     En alternativ opgave skal dække de samme elementer (eller næsten). -->
+
+## Faglige elementer
+
+Listen viser, hvad opgaven skal dække fagligt. Hvis du eller læreren laver en alternativ opgave, skal den dække de samme elementer. Sense HAT'ens display og joystick er faste. Datakilden og det, der vises, kan skiftes ud.
+
+1. **Programmer, der køres som kommandoer**
+   - shebang-linje, eksekverbar fil, ingen `.py`-endelse
+   - startes med navnet alene, uden `python` og `./`
+2. **Filsystemet og installation (FHS)**
+   - programmet placeres efter FHS, med `/opt/<pakke>/bin` og et symlink i `/usr/local/bin`
+   - `PATH` og symlinks
+   - rettigheder og `sudo`
+3. **Processer og signaler**
+   - fange SIGTERM og SIGINT og lukke pænt ned
+   - vise synligt på displayet, at programmet stopper, både fra kommandolinjen (Ctrl+C) og som service (`systemctl stop`)
+4. **Services**
+   - mindst én egen systemd-service med en unit-fil, som kan startes, stoppes og slås til ved opstart
+   - kunne forklare forskellen på systemd og init.d
+5. **Kommandolinjeparametre**
+   - mindst én parameter, der vælger, hvad programmet viser
+   - ugyldige værdier afvises med en fejlmeddelelse, og programmet afslutter
+6. **Byg og administration med Makefile**
+   - targets til at installere, stoppe og starte, og et `all`-target, der kalder dem alle
+7. **Dokumentation med man page**
+   - en man page efter konventionerne (NAME, SYNOPSIS, DESCRIPTION, OPTIONS osv.), så `man <app>` virker
+8. **Sense HAT som brugerflade**
+   - vise data på LED-matrixen som tekst eller grafik
+   - joysticket: tryk i midten skifter visning, og retningerne roterer visningen (0, 90, 180 og 270 grader)
+   - nedlukningen vises med tekst eller animation, og til sidst er matrixen slukket
+9. **Datakilde** (kan skiftes ud)
+   - programmet henter data fra en kilde og viser dem løbende
+   - i denne opgave er kilden Sense HAT'ens sensorer for temperatur og luftfugtighed
+10. **Demonstration og forklaring**
+    - vise, at det hele virker, også nedlukningen begge veje
+    - forklare, hvordan kravene er løst, hvilke kommandoer der er brugt, og hvorfor de har valgt de værktøjer, de har

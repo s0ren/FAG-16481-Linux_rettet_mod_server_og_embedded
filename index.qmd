@@ -24,7 +24,7 @@ I faget arbejder du på samme måde med en Raspberry Pi 4 med et Sense HAT. Du i
 +-----------+-------------------------------------------------------------------------------------------------------------+
 | Dag       | Indhold                                                                                                     |
 +===========+=============================================================================================================+
-| Dag 1     | - Intro og [slides om embedded Linux](Slides/embedded-linux.qmd)                           |
+| Dag 1     | - Intro og [slides om embedded Linux](Slides/embedded-linux.qmd) \|                                         |
 |           | - [Opgave 1: Undersøgelse og fremlæggelse](Opgaver/Opgave_1_Undersoegelse.qmd)                              |
 |           | - [Øvelse 1: Opsætning af Raspberry Pi og Sense HAT](Oevelser/Oevelse_1_Opsaetning.qmd)                     |
 +-----------+-------------------------------------------------------------------------------------------------------------+
@@ -52,6 +52,14 @@ Til demonstrationen skal du forklare:
 - hvilke kommandoer der udføres for at bygge, teste, konfigurere osv.
 - om du har valgt nogle værktøjer frem for andre, og hvorfor
 - forskellen på systemd og init.d
+
+::: {.callout-note}
+## Gammel bedømmelsessform
+
+Bedømmelsesformen, som den er beskrevet her, tager udgangspunkt i det produkt du/I har bygget i opgaverne. Her især opgave 3 og 4.\
+Fremover skal bedømmelserne mere vurdere hvordan opgaverne er løst, og hvilken viden du/I har fået ud af det. \
+Principielt har det altid været sådan at bedømmelsen handler om lærlingens viden og evne, men vi har antaget at når opgaven var udført, af lærlingen, har man demonstreret den viden der skal til, for at løse opgaven. Når produktet, som her, har en skriftlig og digital opbygning, kan man ikke bare konkludere sådan.
+:::
 
 Hver opgave har en checkliste. Brug den til at tjekke, at du har det hele med, før du fremlægger eller demonstrerer.
 

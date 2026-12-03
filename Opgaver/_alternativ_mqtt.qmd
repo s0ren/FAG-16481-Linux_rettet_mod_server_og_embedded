@@ -1,0 +1,74 @@
+```{=html}
+<!-- MIDLERTIDIG KLADDE: alternativ til Opgave 3 med MQTT-data på Sense HAT'ens display.
+     Ikke inkluderet nogen steder endnu. Når den er klar, bliver den en egen opgaveside
+     eller et afsnit "Alternativ opgave" i Opgave_3_Service.qmd.
+
+     TJEK før brug:
+     1. Broker: IoT-fagets broker eller en, eleven selv installerer på Pi'en (Mosquitto)? Kan Pi'en nå IoT-fagets broker på skolens WiFi?
+     2. Hvilke topics og hvilket dataformat (JSON, tal som tekst) publicerer IoT-faget?
+     3. Ét program eller to services (subscriber + display)? Hvis to: hvordan flyttes data mellem dem?
+     4. Er paho-mqtt (python3-paho-mqtt) og mosquitto/mosquitto-clients i Raspberry Pi OS Trixie, og hvilken paho-version (API'et ændrede sig i 2.0)?
+     5. Målpinde: samme som Opgave 3 (1, 5, 6, 7, 8, 9, 10)?
+-->
+```
+
+## Alternativ opgave: MQTT-data på Sense HAT'ens display
+
+Opgaven dækker de samme [faglige elementer](#faglige-elementer) som Opgave 3. Forskellen er datakilden: I stedet for Sense HAT'ens sensorer viser appen data, der bliver publiceret til en MQTT-broker, f.eks. data fra IoT-faget. Displayet, joysticket og nedlukningen er de samme som i Opgave 3.
+
+### Opgaven
+
+Skriv en Python-app til Raspberry Pi med Sense HAT, der abonnerer ([subscribe]{lang="en"}) på et eller flere MQTT-topics og viser de modtagne data på LED-matrixen. Appen skal både kunne startes fra kommandolinjen og køre som service.
+
+Du kan vælge mellem to opbygninger:
+
+- **Ét program**, der både abonnerer og viser data. Det er den enkleste løsning.
+- **To services**: en subscriber, der modtager data, og et display-program, der viser dem. Så skal du selv finde ud af, hvordan data kommer fra den ene til den anden (f.eks. en fil, en socket eller et lokalt MQTT-topic), og hvordan de to services afhænger af hinanden i systemd (`After=`, `Requires=`, `Wants=`).
+
+Du kan bruge IoT-fagets broker eller selv installere en broker (Mosquitto) på Pi'en. Den er så en service mere, som du skal konfigurere og administrere, men ikke selv skrive.
+
+### Krav
+
+Kravene svarer til 3.1–3.7 i Opgave 3:
+
+1.  **Eksekverbar ved navn:** appen (eller hvert program) startes med sit navn alene.
+2.  **Kill-signaler:** SIGTERM og SIGINT fanges. Displayet viser, at appen stopper (tekst eller animation), og er slukket bagefter, både fra kommandolinjen og som service.
+3.  **Service:** appen kører som systemd-service. Med to programmer er der to unit-filer, og afhængigheden mellem dem er sat op. Du skal kunne forklare forskellen på systemd og init.d.
+4.  **Kommandolinjeparameter:** en parameter vælger, hvad der vises, f.eks. `-t <topic>`. En ugyldig værdi giver en fejlmeddelelse, og appen afslutter.
+5.  **Makefile:** targets til at installere, stoppe og starte alle egne services (og evt. installere brokeren), og et `all`-target, der kalder dem alle.
+6.  **Man page:** en man page for hvert program (eller én fælles, hvis det er ét program), så `man <app>` virker.
+7.  **Joystick:** tryk i midten skifter mellem to topics eller felter, og retningerne roterer visningen (op 0, højre 90, ned 180 og venstre 270 grader).
+
+### Test uden IoT-faget
+
+Opgaven skal kunne demonstreres, også selvom der ikke kommer data fra IoT-faget den dag. Publicer selv testdata med `mosquitto_pub` (fra pakken `mosquitto-clients`), f.eks.:
+
+``` bash
+mosquitto_pub -h <broker> -t <topic> -m "21.5"
+```
+
+### Bedømmelse
+
+Som i Opgave 3. Til demonstrationen viser du desuden, at data kommer ind og bliver vist, f.eks. med `mosquitto_pub` fra en pc eller fra Pi'en selv.
+
+### De 10 punkter, kun overskrifter
+
+1.  Programmer, der køres som kommandoer
+
+2.  Filsystemet og installation (FHS)
+
+3.  Processer og signaler
+
+4.  Services
+
+5.  Kommandolinjeparametre
+
+6.  Byg og administration med Makefile
+
+7.  Dokumentation med man page
+
+8.  Sense HAT som brugerflade
+
+9.  Datakilde (kan skiftes ud)
+
+10. Demonstration og forklaring

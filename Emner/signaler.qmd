@@ -272,6 +272,8 @@ def ryd_op():
     sense.clear()
 ```
 
+I Opgave 3 skal appen desuden vise på displayet, at den stopper, inden det slukkes: en kort tekst eller animation i `ryd_op()`, før `sense.clear()`. Hold den på et par sekunder. systemd venter som standard 90 sekunder efter SIGTERM (`TimeoutStopSec`), før den sender SIGKILL, så en kort animation når at blive vist.
+
 Stykket kræver en Pi med Sense HAT og pakken `sense-hat` (se [Øvelse 2](../Oevelser/Oevelse_2_Sense_HAT.qmd)). Det kan ikke køres i dev containeren.
 
 ::: {.billede-mangler}

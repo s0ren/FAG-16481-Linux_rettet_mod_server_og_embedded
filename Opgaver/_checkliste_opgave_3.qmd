@@ -6,6 +6,8 @@
 -   [ ] 3.2 Kill-signaler
     -   [ ] SIGTERM fanges, og appen lukker pænt ned
     -   [ ] SIGINT fanges, og appen lukker pænt ned
+    -   [ ] LED-matrixen viser, at appen stopper (tekst eller animation), og er slukket bagefter
+    -   [ ] Det virker både fra kommandolinjen (Ctrl+C) og som service (`systemctl stop`)
 -   [ ] 3.3 Service
     -   [ ] Appen kan køre som systemd-service
 -   [ ] 3.4 Kommandolinjeparameter `-p`
