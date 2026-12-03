@@ -325,13 +325,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Eksempel (slides)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Embedded Linux og embedded software</span></a>
   </div>
 </li>
@@ -405,7 +405,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Ændret</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">1. december 2026</p>
+      <p class="date-modified">3. december 2026</p>
     </div>
   </div>
     
@@ -698,6 +698,7 @@ Rydder op</code></pre>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ryd_op():</span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># LED'erne beholder deres sidste farve, når programmet slutter, så de skal slukkes udtrykkeligt.</span></span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    sense.clear()</span></code></pre></div><button title="Kopier til udklipsholder" class="code-copy-button"><i class="bi"></i></button></div>
+<p>I Opgave 3 skal appen desuden vise på displayet, at den stopper, inden det slukkes: en kort tekst eller animation i <code>ryd_op()</code>, før <code>sense.clear()</code>. Hold den på et par sekunder. systemd venter som standard 90 sekunder efter SIGTERM (<code>TimeoutStopSec</code>), før den sender SIGKILL, så en kort animation når at blive vist.</p>
 <p>Stykket kræver en Pi med Sense HAT og pakken <code>sense-hat</code> (se <a href="../Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2</a>). Det kan ikke køres i dev containeren.</p>
 <div class="billede-mangler">
 <p>Sense HAT’en før og efter: først med tal eller tekst på displayet, så helt slukket efter <code>kill &lt;PID&gt;</code>. Se lignende billeder: <a href="https://www.raspberrypi.com/documentation/accessories/sense-hat.html">Sense HAT hos Raspberry Pi</a>.</p>
@@ -833,7 +834,7 @@ Rydder op</code></pre>
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/s0ren\.github\.io\/FAG-16481-Linux_rettet_mod_server_og_embedded\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

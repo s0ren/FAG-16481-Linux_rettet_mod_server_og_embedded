@@ -349,13 +349,13 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Eksempel (slides)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Embedded Linux og embedded software</span></a>
   </div>
 </li>
@@ -466,7 +466,7 @@ Underoverskrift
 
 <tr data-index="0" data-listing-date-sort="1795910400000" data-listing-file-modified-sort="1796145751000" data-listing-date-modified-sort="1796145751000" data-listing-reading-time-sort="1" data-listing-word-count-sort="102" data-listing-title-sort="Eksempel (slides)" data-listing-filename-sort="eksempel_slides.qmd">
 <td>
-<a href="../Slides/eksempel_slides.html" class="title listing-title">Eksempel (slides)</a>
+<a href="../Slides/eksempel_slides.html" class="title listing-title" target="_blank">Eksempel (slides)</a>
 </td>
 <td>
 <span class="listing-subtitle">Skabelon: kopier filen og omdøb den</span>
@@ -479,7 +479,7 @@ Underoverskrift
 
 <tr data-index="1" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796145751000" data-listing-date-modified-sort="1796145751000" data-listing-reading-time-sort="4" data-listing-word-count-sort="750" data-listing-title-sort="Embedded Linux og embedded software" data-listing-filename-sort="embedded-linux.qmd">
 <td>
-<a href="../Slides/embedded-linux.html" class="title listing-title">Embedded Linux og embedded software</a>
+<a href="../Slides/embedded-linux.html" class="title listing-title" target="_blank">Embedded Linux og embedded software</a>
 </td>
 <td>
 <span class="listing-subtitle">&nbsp;</span>
@@ -567,7 +567,7 @@ Underoverskrift
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/s0ren\.github\.io\/FAG-16481-Linux_rettet_mod_server_og_embedded\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

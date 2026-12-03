@@ -325,13 +325,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Eksempel (slides)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Embedded Linux og embedded software</span></a>
   </div>
 </li>
@@ -360,6 +360,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#aflevering" id="toc-aflevering" class="nav-link" data-scroll-target="#aflevering">Aflevering</a></li>
   <li><a href="#bedømmelse" id="toc-bedømmelse" class="nav-link" data-scroll-target="#bedømmelse">Bedømmelse</a></li>
+  <li><a href="#faglige-elementer" id="toc-faglige-elementer" class="nav-link" data-scroll-target="#faglige-elementer">Faglige elementer</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Andre formater</h2><ul><li><a href="Opgave_3_Service.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
@@ -400,7 +401,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Ændret</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">1. december 2026</p>
+      <p class="date-modified">3. december 2026</p>
     </div>
   </div>
     
@@ -448,7 +449,9 @@ Note
 </section>
 <section id="fange-kill-signaler" class="level3">
 <h3 class="anchored" data-anchor-id="fange-kill-signaler">3.2 Fange kill-signaler</h3>
-<p>Appen skal fange mindst SIGTERM og SIGINT og lukke pænt ned (f.eks. slukke LED-matrixen).</p>
+<p>Appen skal fange mindst SIGTERM og SIGINT og lukke pænt ned.</p>
+<p>Inden appen slutter, skal den vise på LED-matrixen, at den stopper, så det kan ses, når den lukker ned. Det kan være en kort tekst eller en kort animation, f.eks. at alle LED’er lyser rødt og fader ud til sort over 1–2 sekunder. Til sidst skal matrixen være slukket.</p>
+<p>Det skal virke, både når appen er startet fra kommandolinjen og stoppes med Ctrl+C (SIGINT), og når den kører som service og stoppes med <code>systemctl stop</code> (SIGTERM).</p>
 <p>Se <a href="../Emner/signaler.html">Signaler</a>.</p>
 </section>
 <section id="kørsel-som-service" class="level3">
@@ -510,6 +513,7 @@ Note
 <ul>
 <li>appen kører fra kommandolinjen</li>
 <li>appen kører som service</li>
+<li>LED-matrixen viser, at appen stopper, både når du stopper den fra kommandolinjen, og når du stopper servicen</li>
 <li>Makefile’en virker</li>
 <li>man page’en virker</li>
 </ul>
@@ -532,6 +536,8 @@ Note
 <ul class="task-list">
 <li><label><input type="checkbox">SIGTERM fanges, og appen lukker pænt ned</label></li>
 <li><label><input type="checkbox">SIGINT fanges, og appen lukker pænt ned</label></li>
+<li><label><input type="checkbox">LED-matrixen viser, at appen stopper (tekst eller animation), og er slukket bagefter</label></li>
+<li><label><input type="checkbox">Det virker både fra kommandolinjen (Ctrl+C) og som service (<code>systemctl stop</code>)</label></li>
 </ul></li>
 <li><label><input type="checkbox">3.3 Service</label>
 <ul class="task-list">
@@ -575,6 +581,65 @@ Note
 <li><label><input type="checkbox">Forskellen på systemd og init.d</label></li>
 </ul></li>
 </ul>
+<!-- Faglige elementer i Opgave 2 og 3.
+     Inkluderes nederst i Opgave_3_Service.qmd. Ret kun her.
+     En alternativ opgave skal dække de samme elementer (eller næsten). -->
+</section>
+<section id="faglige-elementer" class="level2">
+<h2 class="anchored" data-anchor-id="faglige-elementer">Faglige elementer</h2>
+<p>Listen viser, hvad opgaven skal dække fagligt. Hvis du eller læreren laver en alternativ opgave, skal den dække de samme elementer. Sense HAT’ens display og joystick er faste. Datakilden og det, der vises, kan skiftes ud.</p>
+<ol type="1">
+<li><strong>Programmer, der køres som kommandoer</strong>
+<ul>
+<li>shebang-linje, eksekverbar fil, ingen <code>.py</code>-endelse</li>
+<li>startes med navnet alene, uden <code>python</code> og <code>./</code></li>
+</ul></li>
+<li><strong>Filsystemet og installation (FHS)</strong>
+<ul>
+<li>programmet placeres efter FHS, med <code>/opt/&lt;pakke&gt;/bin</code> og et symlink i <code>/usr/local/bin</code></li>
+<li><code>PATH</code> og symlinks</li>
+<li>rettigheder og <code>sudo</code></li>
+</ul></li>
+<li><strong>Processer og signaler</strong>
+<ul>
+<li>fange SIGTERM og SIGINT og lukke pænt ned</li>
+<li>vise synligt på displayet, at programmet stopper, både fra kommandolinjen (Ctrl+C) og som service (<code>systemctl stop</code>)</li>
+</ul></li>
+<li><strong>Services</strong>
+<ul>
+<li>mindst én egen systemd-service med en unit-fil, som kan startes, stoppes og slås til ved opstart</li>
+<li>kunne forklare forskellen på systemd og init.d</li>
+</ul></li>
+<li><strong>Kommandolinjeparametre</strong>
+<ul>
+<li>mindst én parameter, der vælger, hvad programmet viser</li>
+<li>ugyldige værdier afvises med en fejlmeddelelse, og programmet afslutter</li>
+</ul></li>
+<li><strong>Byg og administration med Makefile</strong>
+<ul>
+<li>targets til at installere, stoppe og starte, og et <code>all</code>-target, der kalder dem alle</li>
+</ul></li>
+<li><strong>Dokumentation med man page</strong>
+<ul>
+<li>en man page efter konventionerne (NAME, SYNOPSIS, DESCRIPTION, OPTIONS osv.), så <code>man &lt;app&gt;</code> virker</li>
+</ul></li>
+<li><strong>Sense HAT som brugerflade</strong>
+<ul>
+<li>vise data på LED-matrixen som tekst eller grafik</li>
+<li>joysticket: tryk i midten skifter visning, og retningerne roterer visningen (0, 90, 180 og 270 grader)</li>
+<li>nedlukningen vises med tekst eller animation, og til sidst er matrixen slukket</li>
+</ul></li>
+<li><strong>Datakilde</strong> (kan skiftes ud)
+<ul>
+<li>programmet henter data fra en kilde og viser dem løbende</li>
+<li>i denne opgave er kilden Sense HAT’ens sensorer for temperatur og luftfugtighed</li>
+</ul></li>
+<li><strong>Demonstration og forklaring</strong>
+<ul>
+<li>vise, at det hele virker, også nedlukningen begge veje</li>
+<li>forklare, hvordan kravene er løst, hvilke kommandoer der er brugt, og hvorfor de har valgt de værktøjer, de har</li>
+</ul></li>
+</ol>
 
 
 </section>
@@ -653,7 +718,7 @@ Note
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/s0ren\.github\.io\/FAG-16481-Linux_rettet_mod_server_og_embedded\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

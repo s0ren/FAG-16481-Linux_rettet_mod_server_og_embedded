@@ -349,13 +349,13 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Eksempel (slides)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Embedded Linux og embedded software</span></a>
   </div>
 </li>
@@ -464,7 +464,7 @@ Underoverskrift
 </thead>
 <tbody class="list">
 
-<tr data-index="0" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796145751000" data-listing-date-modified-sort="1796145751000" data-listing-reading-time-sort="2" data-listing-word-count-sort="322" data-listing-title-sort="Opgave 1: Undersøgelse og fremlæggelse" data-listing-filename-sort="Opgave_1_Undersoegelse.qmd">
+<tr data-index="0" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796206820000" data-listing-date-modified-sort="1796206820000" data-listing-reading-time-sort="2" data-listing-word-count-sort="322" data-listing-title-sort="Opgave 1: Undersøgelse og fremlæggelse" data-listing-filename-sort="Opgave_1_Undersoegelse.qmd">
 <td>
 <a href="../Opgaver/Opgave_1_Undersoegelse.html" class="title listing-title">Opgave 1: Undersøgelse og fremlæggelse</a>
 </td>
@@ -490,7 +490,7 @@ Underoverskrift
 
 </tr>
 
-<tr data-index="2" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796146565000" data-listing-date-modified-sort="1796146565000" data-listing-reading-time-sort="3" data-listing-word-count-sort="476" data-listing-title-sort="Opgave 3: Programmering af service på Raspberry Pi med Sense HAT" data-listing-filename-sort="Opgave_3_Service.qmd">
+<tr data-index="2" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796283442820" data-listing-date-modified-sort="1796283442000" data-listing-reading-time-sort="3" data-listing-word-count-sort="567" data-listing-title-sort="Opgave 3: Programmering af service på Raspberry Pi med Sense HAT" data-listing-filename-sort="Opgave_3_Service.qmd">
 <td>
 <a href="../Opgaver/Opgave_3_Service.html" class="title listing-title">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</a>
 </td>
@@ -580,7 +580,7 @@ Underoverskrift
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/s0ren\.github\.io\/FAG-16481-Linux_rettet_mod_server_og_embedded\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

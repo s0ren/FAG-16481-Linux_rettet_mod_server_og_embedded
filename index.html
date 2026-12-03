@@ -289,13 +289,13 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+  <a href="./Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Eksempel (slides)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+  <a href="./Slides/embedded-linux.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Embedded Linux og embedded software</span></a>
   </div>
 </li>
@@ -353,7 +353,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Ændret</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">1. december 2026</p>
+      <p class="date-modified">3. december 2026</p>
     </div>
   </div>
     
@@ -364,7 +364,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Her er faget <strong><em>Linux rettet mod server og embedded</em></strong>. Det handler om Linux i små, indbyggede computere: embedded Linux. Embedded Linux er en minimal udgave af Linux, der styrer computere bygget ind i elektroniske enheder, som ikke er en pc. Det er stadig Linux, men skåret ned til det, enheden har brug for.</p>
+<p>Her er faget Linux rettet mod server og embedded. Det handler om Linux i små, indbyggede computere: embedded Linux. Embedded Linux er en minimal udgave af Linux, der styrer computere bygget ind i elektroniske enheder, som ikke er en pc. Det er stadig Linux, men skåret ned til det, enheden har brug for.</p>
 <p>Embedded Linux findes mange steder, hvor man ikke tænker på det: i bilens infotainmentsystem, i opvaskemaskinen, i robotter på et lager, i overvågningskameraer, i klimastyringen i et datacenter og i industrirobotter og produktionslinjer. Ingen af dem ligner en computer, men alle har en indbygget computer, der løser én bestemt opgave. De har sjældent skærm og mus, så de styres fra terminalen, ofte over SSH.</p>
 <p>I faget arbejder du på samme måde med en Raspberry Pi 4 med et Sense HAT. Du installerer selv Raspberry Pi OS Lite, som er uden grafisk brugerflade, og styrer den fra din egen computer over SSH. Undervejs skriver du scripts og programmer, der bruger Sense HAT’ets sensorer og display, og gør dem til en service, der kører på Pi’en.</p>
 <p><a href="./Slides/embedded-linux.html" target="_blank">Slides: Embedded Linux og embedded software</a></p>
@@ -389,15 +389,27 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>Dag 1</td>
-<td>Intro og <a href="./Slides/embedded-linux.html" target="_blank">slides om embedded Linux</a> · <a href="./Opgaver/Opgave_1_Undersoegelse.html">Opgave 1: Undersøgelse og fremlæggelse</a> · <a href="./Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</a></td>
+<td><ul>
+<li>Intro og <a href="./Slides/embedded-linux.html" target="_blank">slides om embedded Linux</a> |</li>
+<li><a href="./Opgaver/Opgave_1_Undersoegelse.html">Opgave 1: Undersøgelse og fremlæggelse</a></li>
+<li><a href="./Oevelser/Oevelse_1_Opsaetning.html">Øvelse 1: Opsætning af Raspberry Pi og Sense HAT</a></li>
+</ul></td>
 </tr>
 <tr class="even">
 <td>Dag 2</td>
-<td><a href="./Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2: Sense HAT-biblioteket og displayet</a> · <a href="./Opgaver/Opgave_2_clearHat.html">Opgave 2: clearHat</a> · start på <a href="./Opgaver/Opgave_3_Service.html">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</a></td>
+<td><ul>
+<li><a href="./Oevelser/Oevelse_2_Sense_HAT.html">Øvelse 2: Sense HAT-biblioteket og displayet</a></li>
+<li><a href="./Opgaver/Opgave_2_clearHat.html">Opgave 2: clearHat</a></li>
+<li>start på <a href="./Opgaver/Opgave_3_Service.html">Opgave 3: Programmering af service på Raspberry Pi med Sense HAT</a></li>
+</ul></td>
 </tr>
 <tr class="odd">
 <td>Dag 3</td>
-<td><a href="./Opgaver/Opgave_3_Service.html">Opgave 3</a> gøres færdig · fremlæggelse af <a href="./Opgaver/Opgave_1_Undersoegelse.html">Opgave 1</a> · demonstration af <a href="./Opgaver/Opgave_2_clearHat.html">Opgave 2</a> og <a href="./Opgaver/Opgave_3_Service.html">Opgave 3</a></td>
+<td><ul>
+<li><a href="./Opgaver/Opgave_3_Service.html">Opgave 3</a> gøres færdig</li>
+<li>fremlæggelse af <a href="./Opgaver/Opgave_1_Undersoegelse.html">Opgave 1</a></li>
+<li>demonstration af <a href="./Opgaver/Opgave_2_clearHat.html">Opgave 2</a> og <a href="./Opgaver/Opgave_3_Service.html">Opgave 3</a></li>
+</ul></td>
 </tr>
 </tbody>
 </table>
@@ -417,6 +429,21 @@ ul.task-list li input[type="checkbox"] {
 <li>om du har valgt nogle værktøjer frem for andre, og hvorfor</li>
 <li>forskellen på systemd og init.d</li>
 </ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Gammel bedømmelsessform
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Bedømmelsesformen, som den er beskrevet her, tager udgangspunkt i det produkt du/I har bygget i opgaverne. Her især opgave 3 og 4.<br>
+Fremover skal bedømmelserne mere vurdere hvordan opgaverne er løst, og hvilken viden du/I har fået ud af det.<br>
+Principielt har det altid været sådan at bedømmelsen handler om lærlingens viden og evne, men vi har antaget at når opgaven var udført, af lærlingen, har man demonstreret den viden der skal til, for at løse opgaven. Når produktet, som her, har en skriftlig og digital opbygning, kan man ikke bare konkludere sådan.</p>
+</div>
+</div>
 <p>Hver opgave har en checkliste. Brug den til at tjekke, at du har det hele med, før du fremlægger eller demonstrerer.</p>
 <p>Alle opgaverne afleveres på itslearning. Hvor står på hver opgave.</p>
 <!-- TJEK: Skal alle tre opgaver være godkendt for at bestå faget? Vægtes opgaverne forskelligt? -->
@@ -498,7 +525,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/s0ren\.github\.io\/FAG-16481-Linux_rettet_mod_server_og_embedded\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

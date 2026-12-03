@@ -349,13 +349,13 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/eksempel_slides.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Eksempel (slides)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link">
+  <a href="../Slides/embedded-linux.html" class="sidebar-item-text sidebar-link" target="_blank">
  <span class="menu-text">Embedded Linux og embedded software</span></a>
   </div>
 </li>
@@ -542,7 +542,7 @@ Underoverskrift
 
 </tr>
 
-<tr data-index="6" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796146565000" data-listing-date-modified-sort="1796146565000" data-listing-reading-time-sort="14" data-listing-word-count-sort="2634" data-listing-title-sort="Signaler og pæn nedlukning" data-listing-filename-sort="signaler.qmd">
+<tr data-index="6" data-listing-date-sort="1796083200000" data-listing-file-modified-sort="1796280081368" data-listing-date-modified-sort="1796280081000" data-listing-reading-time-sort="14" data-listing-word-count-sort="2684" data-listing-title-sort="Signaler og pæn nedlukning" data-listing-filename-sort="signaler.qmd">
 <td>
 <a href="../Emner/signaler.html" class="title listing-title">Signaler og pæn nedlukning</a>
 </td>
@@ -632,7 +632,7 @@ Underoverskrift
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/s0ren\.github\.io\/FAG-16481-Linux_rettet_mod_server_og_embedded\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
